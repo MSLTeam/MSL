@@ -3171,6 +3171,9 @@ ID: {1} 远程端口: {2}</value>
   <data name="Frp_MSLFrpProfile_Wechat" xml:space="preserve">
     <value>微信</value>
   </data>
+  <data name="Frp_MSLFrpProfile_Douyinpay" xml:space="preserve">
+    <value>抖音支付</value>
+  </data>
   <data name="Frp_MSLFrpProfile_Purchase" xml:space="preserve">
     <value>购买</value>
   </data>

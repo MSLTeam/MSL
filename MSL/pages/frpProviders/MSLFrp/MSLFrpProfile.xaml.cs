@@ -26,6 +26,11 @@ namespace MSL.pages.frpProviders.MSLFrp
         }
 
         bool isInit = false;
+        private long _accountUid;
+        private int _accountScore;
+        private List<MSLFrpApi.ShopGoodInfo> _goods = [];
+        private Dictionary<int, MSLFrpApi.ShopProductQuote> _catalogQuotes = [];
+
         private async void Page_Loaded(object sender, RoutedEventArgs e)
         {
             if (isInit)
@@ -121,11 +126,13 @@ namespace MSL.pages.frpProviders.MSLFrp
             }
             LogHelper.Write.Info("获取用户信息成功，正在更新UI。");
             JObject userData = JObject.Parse(Data.ToString());
+            _accountUid = userData["uid"]?.Value<long>() ?? 0;
+            _accountScore = userData["score"]?.Value<int>() ?? 0;
             Name_Label.Content = "用户名：" + userData["username"].ToString();
-            Uid_Label.Content = "UID：" + ((int)userData["uid"]).ToString();
+            Uid_Label.Content = "UID：" + _accountUid.ToString();
             Email_Label.Content = "电子邮箱：\n" + userData["email"].ToString();
             QQ_Label.Content = "QQ：" + userData["qq"].ToString();
-            Score_Label.Content = "积分：" + userData["score"].ToString();
+            Score_Label.Content = "积分：" + _accountScore.ToString();
             RegTime_Label.Content = "注册时间：" + Functions.ConvertUnixTimeSeconds((long)userData["regTime"]);
             LastLogin_Label.Content = "最后登录：" + Functions.ConvertUnixTimeSeconds((long)userData["lastLoginTime"]);
             Perm_Label.Content = "权限组：" + (userData["permission"].ToString() == "1" ? "超级管理员" : "普通用户");
@@ -329,27 +336,72 @@ namespace MSL.pages.frpProviders.MSLFrp
             AdReward_Button.IsEnabled = true;
         }
 
+        private async Task RefreshCatalogQuotes()
+        {
+            var (code, quoteData, _) = await MSLFrpApi.GetShopQuotes();
+            if (code == 200 && quoteData != null)
+            {
+                _accountUid = quoteData.Uid;
+                _accountScore = quoteData.Score;
+                Score_Label.Content = "积分：" + _accountScore.ToString();
+                _catalogQuotes = new Dictionary<int, MSLFrpApi.ShopProductQuote>();
+                if (quoteData.Quotes != null)
+                {
+                    foreach (var q in quoteData.Quotes)
+                    {
+                        _catalogQuotes[q.Good] = q;
+                    }
+                }
+            }
+        }
+
+        private bool CanRedeemCard(MSLFrpApi.ShopGoodInfo item)
+        {
+            int needed = item.Price;
+            if (_catalogQuotes.TryGetValue(item.ID, out var quote) && string.IsNullOrEmpty(quote.BlockedReason))
+            {
+                needed = quote.TotalScore - quote.RefundScore;
+            }
+            return needed <= _accountScore;
+        }
+
+        private static string YuanForPoints(int points)
+        {
+            return (points / (double)MSLFrpApi.PointsPerYuan).ToString("0.##");
+        }
+
         private async Task GetGoods()
         {
             LogHelper.Write.Info("开始获取商品列表...");
-            var (Code, Data, Msg) = await MSLFrpApi.ApiGet("/shop/getGoods");
-            if (Code != 200)
+            var goodsTask = MSLFrpApi.GetShopGoods();
+            var quotesTask = RefreshCatalogQuotes();
+            await Task.WhenAll(goodsTask, quotesTask);
+
+            var (Code, Goods, Msg) = goodsTask.Result;
+            if (Code != 200 || Goods == null)
             {
                 LogHelper.Write.Error($"获取商品列表失败, Code: {Code}, Msg: {Msg}");
                 await MagicShow.ShowMsgDialogAsync(Window.GetWindow(this), Msg, "ERR");
                 return;
             }
             LogHelper.Write.Info("获取商品列表成功，正在渲染商品列表...");
+            _goods = Goods;
+            RenderGoods();
+            LogHelper.Write.Info("商品列表渲染完成。");
+        }
+
+        private void RenderGoods()
+        {
             GoodsList.Children.Clear();
 
-            JArray goodsData = JArray.Parse(Data.ToString());
-            foreach (var item in goodsData)
+            for (int i = 0; i < _goods.Count; i++)
             {
-                var id = item.Value<int>("id");
-                var name = item.Value<string>("name");
-                var description = item.Value<string>("description");
-                var price = item.Value<decimal>("price");
-                var originPrice = item.Value<decimal?>("originPrice");
+                var item = _goods[i];
+                var id = item.ID;
+                var name = item.Name;
+                var description = item.Description;
+                var price = item.Price;
+                var originPrice = item.OriginPrice;
 
                 Grid grid = new Grid { VerticalAlignment = VerticalAlignment.Center };
                 grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -379,8 +431,8 @@ namespace MSL.pages.frpProviders.MSLFrp
                     {
                         Background = new SolidColorBrush(Colors.MediumSeaGreen),
                         CornerRadius = new CornerRadius(3),
-                        HorizontalAlignment = HorizontalAlignment.Left, 
-                        Margin = new Thickness(0, 2, 0, 0), 
+                        HorizontalAlignment = HorizontalAlignment.Left,
+                        Margin = new Thickness(0, 2, 0, 0),
                         Padding = new Thickness(6, 2, 6, 2),
                         Child = new TextBlock
                         {
@@ -396,12 +448,10 @@ namespace MSL.pages.frpProviders.MSLFrp
                 {
                     // 折扣判断
                     bool hasDiscount = originPrice.HasValue && originPrice.Value > price;
+                    var pricePanel = new StackPanel { Orientation = Orientation.Horizontal };
 
                     if (hasDiscount)
                     {
-                        // 有折扣时的显示
-                        var pricePanel = new StackPanel { Orientation = Orientation.Horizontal };
-
                         // 现价
                         var salePriceBlock = new TextBlock
                         {
@@ -426,13 +476,14 @@ namespace MSL.pages.frpProviders.MSLFrp
                         pricePanel.Children.Add(originPriceBlock);
 
                         // 折扣百分比标签
-                        var discountPercentage = Math.Round(((originPrice.Value - price) / originPrice.Value) * 100);
+                        var discountPercentage = Math.Round(((double)(originPrice.Value - price) / originPrice.Value) * 100);
                         var discountBadge = new Border
                         {
                             Background = new SolidColorBrush(Colors.DeepPink),
                             CornerRadius = new CornerRadius(3),
-                            Margin = new Thickness(10, 0, 0, 0),
+                            Margin = new Thickness(8, 0, 0, 0),
                             Padding = new Thickness(4, 1, 4, 1),
+                            VerticalAlignment = VerticalAlignment.Center,
                             Child = new TextBlock
                             {
                                 Text = $"🌟{discountPercentage}% OFF",
@@ -442,8 +493,6 @@ namespace MSL.pages.frpProviders.MSLFrp
                             }
                         };
                         pricePanel.Children.Add(discountBadge);
-
-                        textPanel.Children.Add(pricePanel);
                     }
                     else
                     {
@@ -452,10 +501,33 @@ namespace MSL.pages.frpProviders.MSLFrp
                         {
                             Text = $"{price}积分",
                             Foreground = (Brush)FindResource("PrimaryTextBrush"),
+                            VerticalAlignment = VerticalAlignment.Center,
                             FontSize = 13
                         };
-                        textPanel.Children.Add(priceBlock);
+                        pricePanel.Children.Add(priceBlock);
                     }
+
+                    // 人民币折合价
+                    var yuanBadge = new Border
+                    {
+                        Background = (Brush)FindResource("SecondaryRegionBrush"),
+                        BorderBrush = (Brush)FindResource("BorderBrush"),
+                        BorderThickness = new Thickness(1),
+                        CornerRadius = new CornerRadius(3),
+                        Margin = new Thickness(6, 0, 0, 0),
+                        Padding = new Thickness(5, 1, 5, 1),
+                        VerticalAlignment = VerticalAlignment.Center,
+                        Child = new TextBlock
+                        {
+                            Text = $"¥{YuanForPoints(price)}",
+                            Foreground = (Brush)FindResource("PrimaryBrush"),
+                            FontSize = 11,
+                            FontWeight = FontWeights.SemiBold,
+                        }
+                    };
+                    pricePanel.Children.Add(yuanBadge);
+
+                    textPanel.Children.Add(pricePanel);
                 }
 
                 // 描述
@@ -473,26 +545,26 @@ namespace MSL.pages.frpProviders.MSLFrp
                 grid.Children.Add(textPanel);
 
                 // 购买按钮
+                bool canRedeem = price > 0 && CanRedeemCard(item);
                 var buyButton = new Button
                 {
-                    Tag = id,
-                    Content = "兑换",
-                    Width = 80,
+                    Tag = item,
+                    Content = price == 0 ? "无需兑换" : (canRedeem ? "立即兑换" : "立即购买"),
+                    MinWidth = 86,
+                    Padding = new Thickness(12, 0, 12, 0),
+                    IsEnabled = price != 0
                 };
-
-                if (price == 0)
+                if (price != 0)
                 {
-                    buyButton.IsEnabled = false;
-                    buyButton.Content = "无需兑换"; 
-                }
-                else
-                {
-                    // 绑定事件
+                    if (canRedeem)
+                    {
+                        buyButton.Style = (Style)FindResource("ButtonPrimary");
+                    }
                     buyButton.Click += async (sender, e) =>
                     {
                         var button = sender as Button;
                         button.IsEnabled = false;
-                        await BuyGood((int)button.Tag);
+                        await OpenPurchaseDialog((MSLFrpApi.ShopGoodInfo)button.Tag);
                         button.IsEnabled = true;
                     };
                 }
@@ -503,96 +575,82 @@ namespace MSL.pages.frpProviders.MSLFrp
                 GoodsList.Children.Add(grid);
 
                 // 分割线
-                if (item != goodsData.Last)
+                if (i < _goods.Count - 1)
                 {
                     var separator = new Border
                     {
-                        Height = 1, 
-                        Background = new SolidColorBrush(Color.FromRgb(230, 230, 230)), // 浅灰色
-                        Margin = new Thickness(0, 10, 0, 10), // 上下间距
-                        SnapsToDevicePixels = true // 防止虚边
+                        Height = 1,
+                        Background = (Brush)FindResource("BorderBrush"),
+                        Margin = new Thickness(0, 10, 0, 10),
+                        SnapsToDevicePixels = true
                     };
                     GoodsList.Children.Add(separator);
                 }
             }
-
-            LogHelper.Write.Info("商品列表渲染完成。");
         }
 
-        private async Task BuyGood(int id)
+        private async Task OpenPurchaseDialog(MSLFrpApi.ShopGoodInfo item)
         {
-            LogHelper.Write.Info($"用户尝试购买商品, ID: {id}");
-            var parameterData = new Dictionary<string, string> { { "good", id.ToString() } };
-            var (Code, _, Msg) = await MSLFrpApi.ApiPost("/shop/buy", HttpService.PostContentType.FormUrlEncoded, parameterData);
-            if (Code == 200)
+            LogHelper.Write.Info($"用户打开商品购买确认弹窗, ID: {item.ID}, Name: {item.Name}");
+            var dialog = new MSLFrpPurchaseDialog(item, _accountUid, _accountScore);
+            var result = await dialog.ShowDialogAsync(Window.GetWindow(this));
+            if (result.ShouldRefresh)
             {
-                LogHelper.Write.Info($"商品购买成功, ID: {id}, Msg: {Msg}");
-                MagicShow.ShowMsgDialog(Window.GetWindow(this), Msg, "提示");
                 await GetUserInfo();
+                await RefreshCatalogQuotes();
+                RenderGoods();
             }
-            else
+            if (!string.IsNullOrEmpty(result.Message))
             {
-                LogHelper.Write.Error($"商品购买失败, ID: {id}, Code: {Code}, Msg: {Msg}");
-                MagicShow.ShowMsgDialog(Window.GetWindow(this), Msg, "错误");
+                MagicShow.ShowMsgDialog(Window.GetWindow(this), result.Message, "提示");
             }
         }
 
         private async void PayOrder_Click(object sender, RoutedEventArgs e)
         {
-            PayOrder.IsEnabled = false;
-            string payMethod = "alipay";
-            if (PayMethod.SelectedIndex == 1)
+            if (!int.TryParse(AmountText.Text?.Trim(), out int amount) || amount <= 0)
             {
-                payMethod = "wxpay";
+                MagicShow.ShowMsgDialog(Window.GetWindow(this), "请输入正整数充值金额", "错误");
+                return;
             }
-            var parameterData = new Dictionary<string, string> {
-                { "price", AmountText.Text },
-                { "pay", payMethod }
-            };
-            LogHelper.Write.Info($"用户发起充值请求, 方式: {payMethod}, 金额: {AmountText.Text}");
-            var (Code, Data, Msg) = await MSLFrpApi.ApiPost("/shop/pay", HttpService.PostContentType.FormUrlEncoded, parameterData);
-            if (Code == 200)
+
+            PayOrder.IsEnabled = false;
+            try
             {
-                LogHelper.Write.Info($"创建支付订单成功, 订单号: {Data["out_trade_no"]}, 支付URL: {Data["payUrl"]}");
-                Image qrCodeImageBox = new()
+                if (_accountUid <= 0)
                 {
-                    Width = 172,
-                    Height = 172
-                };
-                QRCodeGenerator qrGenerator = new QRCodeGenerator();
-                QRCodeData qrCodeData = qrGenerator.CreateQrCode(Data["payUrl"].ToString(), QRCodeGenerator.ECCLevel.Q);
-                QRCode qrCode = new QRCode(qrCodeData);
-                using (System.Drawing.Bitmap qrCodeImage = qrCode.GetGraphic(10))
-                {
-                    qrCodeImageBox.Source = BitmapConverter.ConvertToImageSource(qrCodeImage);
-                }
-                if (await MagicShow.ShowMsgDialogAsync(Functions.GetWindow(this), "订单号：" + Data["out_trade_no"], "支付", true, "取消支付", "支付完成", qrCodeImageBox))
-                {
-                    LogHelper.Write.Info($"用户点击'支付完成'，开始查询订单支付结果, 订单号: {Data["out_trade_no"]}");
-                    (Code, _, Msg) = await MSLFrpApi.ApiGet("/shop/getPayResult?order=" + Data["out_trade_no"]);
-                    if (Code == 200)
-                    {
-                        LogHelper.Write.Info($"查询支付结果成功, Msg: {Msg}");
-                        MagicShow.ShowMsgDialog(Functions.GetWindow(this), Msg, "成功");
-                    }
-                    else
-                    {
-                        LogHelper.Write.Error($"查询支付结果失败, Code: {Code}, Msg: {Msg}");
-                        MagicShow.ShowMsgDialog(Functions.GetWindow(this), Msg, "错误");
-                    }
                     await GetUserInfo();
+                }
+
+                string payMethod = (PayMethod.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "alipay";
+                LogHelper.Write.Info($"用户发起充值请求, 方式: {payMethod}, 金额: {amount}");
+                var (code, order, msg) = await MSLFrpApi.CreateShopPayOrder(amount, payMethod, _accountUid);
+                if (code == 200 && order != null)
+                {
+                    LogHelper.Write.Info($"创建支付订单成功, 订单号: {order.OrderId}, 支付URL: {order.PayUrl}");
+                    var dialog = new MSLFrpPurchaseDialog(order);
+                    var result = await dialog.ShowDialogAsync(Window.GetWindow(this));
+                    if (result.ShouldRefresh)
+                    {
+                        await GetUserInfo();
+                        await RefreshCatalogQuotes();
+                        RenderGoods();
+                    }
+                    if (!string.IsNullOrEmpty(result.Message) && result.IsSuccess)
+                    {
+                        MagicShow.ShowMsgDialog(Window.GetWindow(this), result.Message, "成功");
+                    }
                 }
                 else
                 {
-                    LogHelper.Write.Warn($"用户在支付界面点击了'取消支付', 订单号: {Data["out_trade_no"]}");
+                    LogHelper.Write.Error($"创建支付订单失败, Code: {code}, Msg: {msg}");
+                    MagicShow.ShowMsgDialog(Window.GetWindow(this), msg, "错误");
                 }
             }
-            else
+            finally
             {
-                LogHelper.Write.Error($"创建支付订单失败, Code: {Code}, Msg: {Msg}");
-                MagicShow.ShowMsgDialog(Window.GetWindow(this), Msg, "错误");
+                PayOrder.IsEnabled = true;
             }
-            PayOrder.IsEnabled = true;
         }
 
         private void AskBtn_Click(object sender, RoutedEventArgs e)

@@ -476,6 +476,219 @@ namespace MSL.utils
             var res = await ApiPost(route, HttpService.PostContentType.Json, body);
             return (res.Code, res.Msg);
         }
+
+        // 积分商城与支付相关
+        public const int PointsPerYuan = 100;
+
+        internal class ShopGoodInfo
+        {
+            [JsonProperty("id")] public int ID { get; set; }
+            [JsonProperty("name")] public string Name { get; set; }
+            [JsonProperty("price")] public int Price { get; set; }
+            [JsonProperty("originPrice")] public int? OriginPrice { get; set; }
+            [JsonProperty("description")] public string Description { get; set; }
+            [JsonProperty("type")] public string Type { get; set; }
+            [JsonProperty("memberDay")] public int? MemberDay { get; set; }
+        }
+
+        internal class ShopProductQuote
+        {
+            [JsonProperty("good")] public int Good { get; set; }
+            [JsonProperty("count")] public int Count { get; set; }
+            [JsonProperty("name")] public string Name { get; set; }
+            [JsonProperty("type")] public string Type { get; set; }
+            [JsonProperty("memberType")] public int? MemberType { get; set; }
+            [JsonProperty("memberDay")] public int? MemberDay { get; set; }
+            [JsonProperty("totalScore")] public int TotalScore { get; set; }
+            [JsonProperty("refundScore")] public int RefundScore { get; set; }
+            [JsonProperty("missingScore")] public int MissingScore { get; set; }
+            [JsonProperty("blockedReason")] public string BlockedReason { get; set; }
+
+            public bool SameProduct(ShopProductQuote other)
+            {
+                return other != null
+                    && Good == other.Good
+                    && Count == other.Count
+                    && Name == other.Name
+                    && Type == other.Type
+                    && MemberType == other.MemberType
+                    && MemberDay == other.MemberDay;
+            }
+        }
+
+        internal class ShopQuotesResponse
+        {
+            [JsonProperty("uid")] public long Uid { get; set; }
+            [JsonProperty("score")] public int Score { get; set; }
+            [JsonProperty("quotes")] public List<ShopProductQuote> Quotes { get; set; }
+        }
+
+        internal class RechargeOrderInfo
+        {
+            public string OrderId { get; set; }
+            public long Uid { get; set; }
+            public int Amount { get; set; }
+            public string PayMethod { get; set; }
+            public string PayUrl { get; set; }
+        }
+
+        internal enum RechargeCheckStatus
+        {
+            Unpaid,
+            Crediting,
+            Credited,
+            Error
+        }
+
+        public static string ExtractApiErrorMessage(int code, string rawMsg, string fallback)
+        {
+            if (string.IsNullOrWhiteSpace(rawMsg))
+            {
+                return fallback;
+            }
+
+            string prefix = $"({code})";
+            string candidate = rawMsg.StartsWith(prefix, StringComparison.Ordinal)
+                ? rawMsg.Substring(prefix.Length).Trim()
+                : rawMsg;
+
+            if (candidate.StartsWith("{", StringComparison.Ordinal))
+            {
+                try
+                {
+                    var obj = JObject.Parse(candidate);
+                    string parsed = obj["msg"]?.ToString() ?? obj["message"]?.ToString();
+                    if (!string.IsNullOrWhiteSpace(parsed))
+                    {
+                        return parsed;
+                    }
+                }
+                catch
+                {
+                    // 非 JSON 响应体时回退到原始提示
+                }
+            }
+
+            return string.IsNullOrWhiteSpace(candidate) ? fallback : rawMsg;
+        }
+
+        public static async Task<(int Code, List<ShopGoodInfo> Goods, string Msg)> GetShopGoods()
+        {
+            var (code, data, msg) = await ApiGet("/shop/getGoods");
+            if (code == 200 && data is JArray jarr)
+            {
+                return (200, jarr.ToObject<List<ShopGoodInfo>>(), msg);
+            }
+            return (code, null, ExtractApiErrorMessage(code, msg, "获取商品列表失败"));
+        }
+
+        public static async Task<(int Code, ShopQuotesResponse Quotes, string Msg)> GetShopQuotes(int? good = null, int count = 1)
+        {
+            string route = good.HasValue
+                ? $"/shop/buyQuote?good={good.Value}&count={count}"
+                : "/shop/buyQuote";
+            var (code, data, msg) = await ApiGet(route);
+            if (code == 200 && data != null)
+            {
+                return (200, data.ToObject<ShopQuotesResponse>(), msg);
+            }
+            return (code, null, ExtractApiErrorMessage(code, msg, "获取商品报价失败"));
+        }
+
+        public static async Task<(int Code, string Msg, string RawMsg)> BuyShopGood(int good, int count = 1)
+        {
+            var body = new JObject
+            {
+                ["good"] = good,
+                ["count"] = count
+            };
+            var (code, _, msg) = await ApiPost("/shop/buy", HttpService.PostContentType.Json, body);
+            return (code, ExtractApiErrorMessage(code, msg, "兑换失败"), msg);
+        }
+
+        public static async Task<(int Code, RechargeOrderInfo Order, string Msg)> CreateShopPayOrder(int amount, string payMethod, long uid)
+        {
+            if (amount <= 0)
+            {
+                return (400, null, "请输入正整数充值金额");
+            }
+            if (uid <= 0)
+            {
+                return (401, null, "请先登录");
+            }
+
+            var body = new JObject
+            {
+                ["price"] = amount,
+                ["pay"] = payMethod,
+                ["device"] = "pc"
+            };
+            var (code, data, msg) = await ApiPost("/shop/pay", HttpService.PostContentType.Json, body);
+            if (code == 200 && data != null)
+            {
+                var order = new RechargeOrderInfo
+                {
+                    OrderId = data["out_trade_no"]?.ToString(),
+                    Uid = uid,
+                    Amount = amount,
+                    PayMethod = payMethod,
+                    PayUrl = data["payUrl"]?.ToString()
+                };
+                if (!string.IsNullOrEmpty(order.OrderId) && !string.IsNullOrEmpty(order.PayUrl))
+                {
+                    return (200, order, msg);
+                }
+            }
+            return (code, null, ExtractApiErrorMessage(code, msg, "创建支付订单失败"));
+        }
+
+        public static async Task<(RechargeCheckStatus Status, string Msg)> CheckRechargeOrder(RechargeOrderInfo order)
+        {
+            var (payCode, payData, payMsg) = await ApiGet($"/shop/getPayResult?order={Uri.EscapeDataString(order.OrderId)}");
+            if (payCode != 200)
+            {
+                string cleanMsg = ExtractApiErrorMessage(payCode, payMsg, "查询支付结果失败");
+                if (cleanMsg == "订单未支付")
+                {
+                    return (RechargeCheckStatus.Unpaid, null);
+                }
+                return (RechargeCheckStatus.Error, cleanMsg);
+            }
+
+            if (payData is not JArray payEntries)
+            {
+                return (RechargeCheckStatus.Error, "查询支付结果失败");
+            }
+
+            bool matchesOrder = payEntries.Any(entry =>
+                long.TryParse(entry["uid"]?.ToString(), out long entryUid) && entryUid == order.Uid
+                && string.Equals(entry["orderid"]?.ToString(), order.OrderId, StringComparison.Ordinal)
+                && decimal.TryParse(entry["price"]?.ToString(), out decimal entryPrice) && entryPrice == order.Amount);
+            if (!matchesOrder)
+            {
+                return (RechargeCheckStatus.Error, "支付订单与当前账户或金额不符");
+            }
+
+            // 支付回调会先将订单标记为已支付，随后再更新积分余额并写入积分流水
+            var (ledgerCode, ledgerData, ledgerMsg) = await ApiGet("/score/usage");
+            if (ledgerCode != 200)
+            {
+                return (RechargeCheckStatus.Error, ExtractApiErrorMessage(ledgerCode, ledgerMsg, "查询积分到账失败"));
+            }
+            if (ledgerData is not JArray ledgerEntries)
+            {
+                return (RechargeCheckStatus.Error, "查询积分到账失败");
+            }
+
+            string expectedAction = $"积分充值，订单号：{order.OrderId}";
+            decimal expectedScore = order.Amount * PointsPerYuan;
+            bool credited = ledgerEntries.Any(entry =>
+                long.TryParse(entry["uid"]?.ToString(), out long entryUid) && entryUid == order.Uid
+                && string.Equals(entry["actions"]?.ToString(), expectedAction, StringComparison.Ordinal)
+                && decimal.TryParse(entry["price"]?.ToString(), out decimal entryScore) && entryScore == expectedScore);
+
+            return (credited ? RechargeCheckStatus.Credited : RechargeCheckStatus.Crediting, null);
+        }
     }
 
 

@@ -1920,6 +1920,15 @@ namespace MSL.langs {
         }
         
         /// <summary>
+        ///   查找类似 抖音支付 的本地化字符串。
+        /// </summary>
+        public static string Frp_MSLFrpProfile_Douyinpay {
+            get {
+                return ResourceManager.GetString("Frp_MSLFrpProfile_Douyinpay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   查找类似 请在打开的浏览器网页中确认授权…… 的本地化字符串。
         /// </summary>
         public static string Frp_OpenFrp_BrowserAuth {

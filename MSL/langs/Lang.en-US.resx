@@ -3164,6 +3164,9 @@ Login with your MSL account to start using.</value>
   <data name="Frp_MSLFrpProfile_Wechat" xml:space="preserve">
     <value>WeChat</value>
   </data>
+  <data name="Frp_MSLFrpProfile_Douyinpay" xml:space="preserve">
+    <value>Douyin Pay</value>
+  </data>
   <data name="Frp_MSLFrpProfile_Purchase" xml:space="preserve">
     <value>Purchase</value>
   </data>

@@ -1,0 +1,321 @@
+<UserControl x:Class="MSL.pages.frpProviders.MSLFrp.MSLFrpPurchaseDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:hc="https://handyorg.github.io/handycontrol"
+             xmlns:langs="clr-namespace:MSL.langs"
+             mc:Ignorable="d"
+             Margin="20"
+             Width="430"
+             Loaded="UserControl_Loaded">
+    <UserControl.Resources>
+        <Style x:Key="CardRadioButtonStyle" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="12,9"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="CardBorder"
+                                CornerRadius="7"
+                                BorderThickness="1.5"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                Background="{DynamicResource RegionBrush}"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                <Border x:Name="CheckDot"
+                                        Width="8"
+                                        Height="8"
+                                        CornerRadius="4"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Top"
+                                        Background="{DynamicResource PrimaryBrush}"
+                                        Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource SecondaryRegionBrush}"/>
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource SideMenuBrush}"/>
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter TargetName="CheckDot" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="CardBorder" Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Border CornerRadius="10"
+            Background="{DynamicResource RegionBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- 标题栏 -->
+            <Border Grid.Row="0" Padding="20,14" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+                <TextBlock x:Name="DialogTitleText"
+                           Text="确认购买"
+                           FontSize="18"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource PrimaryTextBrush}"/>
+            </Border>
+
+            <!-- 主体内容 -->
+            <ScrollViewer x:Name="ContentScrollViewer" Grid.Row="1" MaxHeight="300" VerticalScrollBarVisibility="Auto" Padding="20,14">
+                <Grid>
+                    <!-- 1. 确认购买与补差配置 -->
+                    <hc:UniformSpacingPanel x:Name="ConfirmPanel" Orientation="Vertical" Spacing="12">
+                        <Border Padding="12" CornerRadius="7" Background="{DynamicResource SecondaryRegionBrush}">
+                            <StackPanel>
+                                <TextBlock x:Name="ProductNameText"
+                                           FontSize="15"
+                                           FontWeight="Bold"
+                                           TextWrapping="Wrap"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <TextBlock x:Name="UnitPriceText"
+                                           Margin="0,4,0,0"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 规格选择 -->
+                        <StackPanel x:Name="OptionsSection" Visibility="Collapsed">
+                            <TextBlock Text="选择规格"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                       Margin="0,0,0,6"/>
+                            <UniformGrid x:Name="OptionsGrid" Columns="2" Margin="-4,0,-4,0"/>
+                        </StackPanel>
+
+                        <!-- 报价加载中 -->
+                        <TextBlock x:Name="QuoteLoadingText"
+                                   Text="正在查询报价…"
+                                   FontSize="13"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   Visibility="Collapsed"/>
+
+                        <!-- 报价查询失败 -->
+                        <StackPanel x:Name="QuoteErrorPanel" Orientation="Horizontal" Visibility="Collapsed">
+                            <TextBlock x:Name="QuoteErrorText"
+                                       Foreground="{DynamicResource DangerBrush}"
+                                       FontSize="13"
+                                       VerticalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       MaxWidth="300"/>
+                            <Button x:Name="RetryQuoteBtn"
+                                    Content="重试"
+                                    Margin="8,0,0,0"
+                                    Click="RetryQuoteBtn_Click"/>
+                        </StackPanel>
+
+                        <!-- 报价详情 -->
+                        <Grid x:Name="QuoteDetailsGrid" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="所需积分" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" x:Name="TotalScoreText" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" HorizontalAlignment="Right" Margin="0,2"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="账户余额" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="AccountScoreText" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Right" Margin="0,2"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" x:Name="RefundLabelText" Text="会员升级折算" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2" Visibility="Collapsed"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" x:Name="RefundScoreText" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" HorizontalAlignment="Right" Margin="0,2" Visibility="Collapsed"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" x:Name="MissingLabelText" Text="缺少积分" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2" Visibility="Collapsed"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" x:Name="MissingScoreText" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" HorizontalAlignment="Right" Margin="0,2" Visibility="Collapsed"/>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" x:Name="PayAmountLabelText" Text="实付金额" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,2" Visibility="Collapsed"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" x:Name="PayAmountText" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" HorizontalAlignment="Right" Margin="0,2" Visibility="Collapsed"/>
+                        </Grid>
+
+                        <!-- 拦截提示 -->
+                        <Border x:Name="BlockedWarningBorder"
+                                Visibility="Collapsed"
+                                Padding="10"
+                                CornerRadius="6"
+                                Background="{DynamicResource SecondaryRegionBrush}"
+                                BorderBrush="{DynamicResource WarningBrush}"
+                                BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="暂无法兑换" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource WarningBrush}"/>
+                                <TextBlock x:Name="BlockedReasonText" Margin="0,4,0,0" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 超出整元提示 -->
+                        <TextBlock x:Name="ExtraPointsTipText"
+                                   Visibility="Collapsed"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+
+                        <!-- 支付方式选择 -->
+                        <StackPanel x:Name="PaymentMethodSection" Visibility="Collapsed">
+                            <TextBlock Text="选择支付方式"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                       Margin="0,0,0,8"/>
+                            <UniformGrid Columns="3" Margin="-4,0,-4,0">
+                                <RadioButton x:Name="PayAlipayRadio"
+                                             Style="{StaticResource CardRadioButtonStyle}"
+                                             HorizontalContentAlignment="Center"
+                                             GroupName="DirectPayMethod"
+                                             Content="{Binding [Frp_MSLFrpProfile_Alipay], Source={x:Static langs:LanguageManager.Instance}}"
+                                             Tag="alipay"
+                                             IsChecked="True"
+                                             Margin="4"/>
+                                <RadioButton x:Name="PayWxpayRadio"
+                                             Style="{StaticResource CardRadioButtonStyle}"
+                                             HorizontalContentAlignment="Center"
+                                             GroupName="DirectPayMethod"
+                                             Content="{Binding [Frp_MSLFrpProfile_Wechat], Source={x:Static langs:LanguageManager.Instance}}"
+                                             Tag="wxpay"
+                                             Margin="4"/>
+                                <RadioButton x:Name="PayDouyinRadio"
+                                             Style="{StaticResource CardRadioButtonStyle}"
+                                             HorizontalContentAlignment="Center"
+                                             GroupName="DirectPayMethod"
+                                             Content="{Binding [Frp_MSLFrpProfile_Douyinpay], Source={x:Static langs:LanguageManager.Instance}}"
+                                             Tag="douyinpay"
+                                             Margin="4"/>
+                            </UniformGrid>
+                        </StackPanel>
+
+                        <TextBlock x:Name="ActionErrorText"
+                                   Visibility="Collapsed"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource DangerBrush}"/>
+                    </hc:UniformSpacingPanel>
+
+                    <!-- 2. 收银台扫码 -->
+                    <hc:UniformSpacingPanel x:Name="CheckoutPanel" Orientation="Vertical" Spacing="10" Visibility="Collapsed" HorizontalAlignment="Center">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock x:Name="CheckoutAmountText"
+                                       FontSize="26"
+                                       FontWeight="Bold"
+                                       HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock x:Name="CheckoutPointsText"
+                                       FontSize="13"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,2,0,0"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
+                        </StackPanel>
+
+                        <Border x:Name="QrCodeBorder"
+                                HorizontalAlignment="Center"
+                                Padding="8"
+                                CornerRadius="8"
+                                Background="White"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1">
+                            <Image x:Name="CheckoutQrImage" Width="172" Height="172"/>
+                        </Border>
+
+                        <TextBlock x:Name="PayAppHintText"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+
+                        <TextBlock x:Name="OrderIdText"
+                                   FontSize="11"
+                                   HorizontalAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+
+                        <TextBlock x:Name="PurchaseContinueHintText"
+                                   Text="积分到账后将完成兑换。"
+                                   FontSize="12"
+                                   HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   Visibility="Collapsed"/>
+
+                        <TextBlock x:Name="CheckoutStatusText"
+                                   FontSize="12"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource PrimaryBrush}"
+                                   Visibility="Collapsed"/>
+                    </hc:UniformSpacingPanel>
+
+                    <!-- 3. 兑换结算 -->
+                    <hc:UniformSpacingPanel x:Name="SettlementPanel" Orientation="Vertical" Spacing="10" Visibility="Collapsed">
+                        <TextBlock x:Name="SettlementProductText"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                        <TextBlock x:Name="SettlementStatusText"
+                                   FontSize="13"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                        <TextBlock x:Name="SettlementHintText"
+                                   Text="本次充值积分已到账，可在商城重新发起兑换。"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   Visibility="Collapsed"/>
+                    </hc:UniformSpacingPanel>
+                </Grid>
+            </ScrollViewer>
+
+            <!-- 底部操作栏 -->
+            <Border Grid.Row="2" Padding="20,12" CornerRadius="0,0,10,10" Background="{DynamicResource SecondaryRegionBrush}">
+                <Grid>
+                    <!-- 确认购买按钮组 -->
+                    <StackPanel x:Name="ConfirmFooter" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="CancelConfirmBtn" Content="取消" MinWidth="80" Margin="0,0,10,0" Click="CancelConfirmBtn_Click"/>
+                        <Button x:Name="SubmitConfirmBtn" Content="确认兑换" MinWidth="110" Style="{StaticResource ButtonPrimary}" Click="SubmitConfirmBtn_Click"/>
+                    </StackPanel>
+
+                    <!-- 收银台按钮组 -->
+                    <StackPanel x:Name="CheckoutFooter" Orientation="Horizontal" HorizontalAlignment="Right" Visibility="Collapsed">
+                        <Button x:Name="CancelCheckoutBtn" Content="取消兑换" MinWidth="90" Margin="0,0,10,0" Click="CancelCheckoutBtn_Click"/>
+                        <Button x:Name="CheckPaymentBtn" Content="我已付款，查收积分" MinWidth="130" Style="{StaticResource ButtonPrimary}" Click="CheckPaymentBtn_Click"/>
+                    </StackPanel>
+
+                    <!-- 结算按钮组 -->
+                    <StackPanel x:Name="SettlementFooter" Orientation="Horizontal" HorizontalAlignment="Right" Visibility="Collapsed">
+                        <Button x:Name="CancelSettlementBtn" Content="取消兑换" MinWidth="90" Margin="0,0,10,0" Visibility="Collapsed" Click="CancelSettlementBtn_Click"/>
+                        <Button x:Name="RetrySettlementBtn" Content="继续兑换" MinWidth="90" Style="{StaticResource ButtonPrimary}" Visibility="Collapsed" Click="RetrySettlementBtn_Click"/>
+                        <Button x:Name="CloseSettlementBtn" Content="返回商城" MinWidth="90" Style="{StaticResource ButtonPrimary}" Visibility="Collapsed" Click="CloseSettlementBtn_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

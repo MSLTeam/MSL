@@ -144,6 +144,9 @@
     <Compile Include="pages\frpProviders\MSLFrp\MSLFrpProfile.xaml.cs">
       <DependentUpon>MSLFrpProfile.xaml</DependentUpon>
     </Compile>
+    <Compile Include="pages\frpProviders\MSLFrp\MSLFrpPurchaseDialog.xaml.cs">
+      <DependentUpon>MSLFrpPurchaseDialog.xaml</DependentUpon>
+    </Compile>
     <Compile Include="pages\frpProviders\SakuraFrp.xaml.cs">
       <DependentUpon>SakuraFrp.xaml</DependentUpon>
     </Compile>
@@ -376,6 +379,10 @@
       <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="pages\frpProviders\MSLFrp\MSLFrpProfile.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="pages\frpProviders\MSLFrp\MSLFrpPurchaseDialog.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>

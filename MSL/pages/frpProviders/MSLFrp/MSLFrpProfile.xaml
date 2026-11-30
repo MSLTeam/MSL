@@ -78,8 +78,9 @@
                             </Grid.ColumnDefinitions>
                             <Label Grid.Column="0" Style="{StaticResource MagicLabel14}" Content="{Binding [Frp_MSLFrpProfile_SelectPayMethod], Source={x:Static langs:LanguageManager.Instance}}"/>
                             <ComboBox Grid.Column="1" SelectedIndex="0" x:Name="PayMethod">
-                                <ComboBoxItem Content="{Binding [Frp_MSLFrpProfile_Alipay], Source={x:Static langs:LanguageManager.Instance}}"/>
-                                <ComboBoxItem Content="{Binding [Frp_MSLFrpProfile_Wechat], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                <ComboBoxItem Content="{Binding [Frp_MSLFrpProfile_Alipay], Source={x:Static langs:LanguageManager.Instance}}" Tag="alipay"/>
+                                <ComboBoxItem Content="{Binding [Frp_MSLFrpProfile_Wechat], Source={x:Static langs:LanguageManager.Instance}}" Tag="wxpay"/>
+                                <ComboBoxItem Content="{Binding [Frp_MSLFrpProfile_Douyinpay], Source={x:Static langs:LanguageManager.Instance}}" Tag="douyinpay"/>
                             </ComboBox>
                             <Button Grid.Column="2" x:Name="PayOrder" Click="PayOrder_Click" MinWidth="100" Content="{Binding [Frp_MSLFrpProfile_Purchase], Source={x:Static langs:LanguageManager.Instance}}"/>
                         </Grid>
