@@ -263,8 +263,8 @@ namespace MSL.controls.dialogs
                 Title = "MSL用户中心 - 信息",
                 MinHeight = 450,
                 MinWidth = 750,
-                Height = 450,
-                Width = 750,
+                Height = 540,
+                Width = 900,
                 ResizeMode = ResizeMode.CanResize,
                 ShowMinButton = false,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner

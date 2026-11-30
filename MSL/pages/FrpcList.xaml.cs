@@ -113,8 +113,8 @@ namespace MSL.pages
                 Title = Lang.Page_FrpcList_MslUserCenter,
                 MinHeight = 450,
                 MinWidth = 750,
-                Height = 450,
-                Width = 750,
+                Height = 540,
+                Width = 900,
                 ResizeMode = ResizeMode.CanResize,
                 ShowMinButton = false,
                 WindowStartupLocation = WindowStartupLocation.CenterOwner
