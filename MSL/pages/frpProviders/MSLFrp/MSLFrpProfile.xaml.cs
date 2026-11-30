@@ -1,4 +1,5 @@
-﻿using MSL.controls;
+﻿using MahApps.Metro.IconPacks;
+using MSL.controls;
 using MSL.utils;
 using MSL.utils.Config;
 using Newtonsoft.Json.Linq;
@@ -128,24 +129,32 @@ namespace MSL.pages.frpProviders.MSLFrp
             JObject userData = JObject.Parse(Data.ToString());
             _accountUid = userData["uid"]?.Value<long>() ?? 0;
             _accountScore = userData["score"]?.Value<int>() ?? 0;
-            Name_Label.Content = "用户名：" + userData["username"].ToString();
-            Uid_Label.Content = "UID：" + _accountUid.ToString();
-            Email_Label.Content = "电子邮箱：\n" + userData["email"].ToString();
-            QQ_Label.Content = "QQ：" + userData["qq"].ToString();
-            Score_Label.Content = "积分：" + _accountScore.ToString();
-            RegTime_Label.Content = "注册时间：" + Functions.ConvertUnixTimeSeconds((long)userData["regTime"]);
-            LastLogin_Label.Content = "最后登录：" + Functions.ConvertUnixTimeSeconds((long)userData["lastLoginTime"]);
-            Perm_Label.Content = "权限组：" + (userData["permission"].ToString() == "1" ? "超级管理员" : "普通用户");
-            RealnameVerify_Label.Content = "实名认证：" + ((bool)userData["realName"] == true ? "已通过" : "未通过");
-            if ((bool)userData["realName"])
+
+            string username = userData["username"]?.ToString() ?? "--";
+            string email = userData["email"]?.ToString() ?? "--";
+            bool isAdmin = userData["permission"]?.ToString() == "1";
+            bool isVerified = userData["realName"]?.Value<bool>() ?? false;
+
+            NameText.Text = username;
+            NameText.ToolTip = username;
+            UidText.Text = $"UID {_accountUid}";
+            EmailText.Text = email;
+            EmailText.ToolTip = email;
+            QQText.Text = userData["qq"]?.ToString() ?? "--";
+            ScoreText.Text = _accountScore.ToString();
+
+            RegTimeText.Text = Functions.ConvertUnixTimeSeconds((long)userData["regTime"]).ToString("yyyy-MM-dd HH:mm");
+            LastLoginText.Text = Functions.ConvertUnixTimeSeconds((long)userData["lastLoginTime"]).ToString("yyyy-MM-dd HH:mm");
+            PermText.Text = isAdmin ? "超级管理员" : "普通用户";
+
+            RealnameText.Text = isVerified ? "已通过" : "未通过";
+            RealnameText.Foreground = (Brush)FindResource(isVerified ? "SuccessBrush" : "WarningBrush");
+            RealnameVerify_Button.Visibility = isVerified ? Visibility.Collapsed : Visibility.Visible;
+
+            if (Uri.TryCreate(userData["avatar"]?.ToString(), UriKind.Absolute, out var avatarUri))
             {
-                RealnameVerify_Button.Visibility = Visibility.Collapsed;
+                HeadImageBrush.ImageSource = BitmapFrame.Create(avatarUri, BitmapCreateOptions.None, BitmapCacheOption.Default);
             }
-            else
-            {
-                RealnameVerify_Button.Visibility = Visibility.Visible;
-            }
-            HeadImage.Source = BitmapFrame.Create(new Uri(userData["avatar"].ToString()), BitmapCreateOptions.None, BitmapCacheOption.Default);
         }
 
         private async void RealnameVerify_Button_Click(object sender, RoutedEventArgs e)
@@ -343,7 +352,7 @@ namespace MSL.pages.frpProviders.MSLFrp
             {
                 _accountUid = quoteData.Uid;
                 _accountScore = quoteData.Score;
-                Score_Label.Content = "积分：" + _accountScore.ToString();
+                ScoreText.Text = _accountScore.ToString();
                 _catalogQuotes = new Dictionary<int, MSLFrpApi.ShopProductQuote>();
                 if (quoteData.Quotes != null)
                 {
@@ -390,131 +399,195 @@ namespace MSL.pages.frpProviders.MSLFrp
             LogHelper.Write.Info("商品列表渲染完成。");
         }
 
+        private static PackIconMaterialKind ResolveGoodIconKind(string type)
+        {
+            return type switch
+            {
+                "frp" => PackIconMaterialKind.DiamondStone,
+                "frp_extra_tunnels" => PackIconMaterialKind.LayersOutline,
+                "ai_tokens" => PackIconMaterialKind.MessageTextOutline,
+                _ => PackIconMaterialKind.ShoppingOutline
+            };
+        }
+
         private void RenderGoods()
         {
             GoodsList.Children.Clear();
 
-            for (int i = 0; i < _goods.Count; i++)
+            foreach (var item in _goods)
             {
-                var item = _goods[i];
-                var id = item.ID;
                 var name = item.Name;
                 var description = item.Description;
                 var price = item.Price;
                 var originPrice = item.OriginPrice;
+                bool hasDiscount = price > 0 && originPrice.HasValue && originPrice.Value > price;
+                bool canRedeem = price > 0 && CanRedeemCard(item);
 
-                Grid grid = new Grid { VerticalAlignment = VerticalAlignment.Center };
-                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                var cardContent = new StackPanel();
 
-                // 存放所有文字信息的垂直面板
-                var textPanel = new StackPanel
+                // 顶部：图标 + 商品名 + 状态徽章
+                var headerGrid = new Grid();
+                headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                headerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                var iconBadge = new Border
                 {
+                    Width = 28,
+                    Height = 28,
+                    CornerRadius = new CornerRadius(6),
+                    Background = (Brush)FindResource("SideMenuBrush"),
                     VerticalAlignment = VerticalAlignment.Center,
-                    Margin = new Thickness(0, 0, 10, 0) // 与购买按钮留出间距
+                    Margin = new Thickness(0, 0, 8, 0),
+                    Child = new PackIconMaterial
+                    {
+                        Kind = ResolveGoodIconKind(item.Type),
+                        Width = 14,
+                        Height = 14,
+                        Foreground = (Brush)FindResource("PrimaryBrush"),
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center
+                    }
                 };
+                Grid.SetColumn(iconBadge, 0);
+                headerGrid.Children.Add(iconBadge);
 
-                // 商品名称
                 var nameBlock = new TextBlock
                 {
-                    Text = $"{name}",
+                    Text = name,
                     Foreground = (Brush)FindResource("PrimaryTextBrush"),
                     FontWeight = FontWeights.Bold,
-                    FontSize = 14
+                    FontSize = 14,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    ToolTip = name
                 };
-                textPanel.Children.Add(nameBlock);
+                Grid.SetColumn(nameBlock, 1);
+                headerGrid.Children.Add(nameBlock);
 
                 if (price == 0)
                 {
-                    // 免费商品
                     var freeBadge = new Border
                     {
-                        Background = new SolidColorBrush(Colors.MediumSeaGreen),
-                        CornerRadius = new CornerRadius(3),
-                        HorizontalAlignment = HorizontalAlignment.Left,
-                        Margin = new Thickness(0, 2, 0, 0),
-                        Padding = new Thickness(6, 2, 6, 2),
+                        Background = (Brush)FindResource("SuccessBrush"),
+                        CornerRadius = new CornerRadius(10),
+                        Padding = new Thickness(8, 2, 8, 2),
+                        VerticalAlignment = VerticalAlignment.Center,
+                        Margin = new Thickness(8, 0, 0, 0),
                         Child = new TextBlock
                         {
-                            Text = "✨FREE 免费",
-                            Foreground = new SolidColorBrush(Colors.White),
-                            FontSize = 11,
-                            FontWeight = FontWeights.Bold,
+                            Text = "免费",
+                            Foreground = Brushes.White,
+                            FontSize = 10.5,
+                            FontWeight = FontWeights.Bold
                         }
                     };
-                    textPanel.Children.Add(freeBadge);
+                    Grid.SetColumn(freeBadge, 2);
+                    headerGrid.Children.Add(freeBadge);
+                }
+                else if (hasDiscount)
+                {
+                    var discountPercentage = Math.Round(((double)(originPrice.Value - price) / originPrice.Value) * 100);
+                    var discountBadge = new Border
+                    {
+                        Background = (Brush)FindResource("DangerBrush"),
+                        CornerRadius = new CornerRadius(10),
+                        Padding = new Thickness(8, 2, 8, 2),
+                        VerticalAlignment = VerticalAlignment.Center,
+                        Margin = new Thickness(8, 0, 0, 0),
+                        Child = new TextBlock
+                        {
+                            Text = $"特惠 {discountPercentage}% OFF",
+                            Foreground = Brushes.White,
+                            FontSize = 10.5,
+                            FontWeight = FontWeights.Bold
+                        }
+                    };
+                    Grid.SetColumn(discountBadge, 2);
+                    headerGrid.Children.Add(discountBadge);
+                }
+
+                cardContent.Children.Add(headerGrid);
+
+                // 中部：商品描述
+                if (!string.IsNullOrWhiteSpace(description))
+                {
+                    var descriptionBlock = new TextBlock
+                    {
+                        Text = description,
+                        Foreground = (Brush)FindResource("SecondaryTextBrush"),
+                        FontSize = 12,
+                        TextWrapping = TextWrapping.Wrap,
+                        Margin = new Thickness(0, 7, 0, 9)
+                    };
+                    cardContent.Children.Add(descriptionBlock);
+                }
+
+                // 底部：价格与兑换/购买按钮
+                var footerGrid = new Grid { Margin = new Thickness(0, 2, 0, 0) };
+                footerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                footerGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                var pricePanel = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+
+                if (price == 0)
+                {
+                    pricePanel.Children.Add(new TextBlock
+                    {
+                        Text = "0 积分",
+                        Foreground = (Brush)FindResource("SuccessBrush"),
+                        FontWeight = FontWeights.SemiBold,
+                        FontSize = 13,
+                        VerticalAlignment = VerticalAlignment.Center
+                    });
                 }
                 else
                 {
-                    // 折扣判断
-                    bool hasDiscount = originPrice.HasValue && originPrice.Value > price;
-                    var pricePanel = new StackPanel { Orientation = Orientation.Horizontal };
+                    Brush priceBrush = !canRedeem
+                        ? (Brush)FindResource("DangerBrush")
+                        : (hasDiscount ? new SolidColorBrush(Colors.OrangeRed) : (Brush)FindResource("PrimaryBrush"));
+
+                    pricePanel.Children.Add(new TextBlock
+                    {
+                        Text = price.ToString(),
+                        Foreground = priceBrush,
+                        FontWeight = FontWeights.Bold,
+                        FontSize = 16,
+                        VerticalAlignment = VerticalAlignment.Bottom
+                    });
+                    pricePanel.Children.Add(new TextBlock
+                    {
+                        Text = " 积分",
+                        Foreground = (Brush)FindResource("SecondaryTextBrush"),
+                        FontSize = 11.5,
+                        VerticalAlignment = VerticalAlignment.Bottom,
+                        Margin = new Thickness(1, 0, 0, 2)
+                    });
 
                     if (hasDiscount)
                     {
-                        // 现价
-                        var salePriceBlock = new TextBlock
+                        pricePanel.Children.Add(new TextBlock
                         {
-                            Text = $"{price}积分 ",
-                            Foreground = new SolidColorBrush(Colors.OrangeRed),
-                            FontWeight = FontWeights.Bold,
-                            VerticalAlignment = VerticalAlignment.Center,
-                            FontSize = 13
-                        };
-                        pricePanel.Children.Add(salePriceBlock);
-
-                        // 原价
-                        var originPriceBlock = new TextBlock
-                        {
-                            Text = $"{originPrice.Value}积分",
+                            Text = originPrice.Value.ToString(),
                             Foreground = (Brush)FindResource("SecondaryTextBrush"),
                             TextDecorations = TextDecorations.Strikethrough,
-                            VerticalAlignment = VerticalAlignment.Center,
-                            Margin = new Thickness(5, 0, 0, 0),
-                            FontSize = 12
-                        };
-                        pricePanel.Children.Add(originPriceBlock);
-
-                        // 折扣百分比标签
-                        var discountPercentage = Math.Round(((double)(originPrice.Value - price) / originPrice.Value) * 100);
-                        var discountBadge = new Border
-                        {
-                            Background = new SolidColorBrush(Colors.DeepPink),
-                            CornerRadius = new CornerRadius(3),
-                            Margin = new Thickness(8, 0, 0, 0),
-                            Padding = new Thickness(4, 1, 4, 1),
-                            VerticalAlignment = VerticalAlignment.Center,
-                            Child = new TextBlock
-                            {
-                                Text = $"🌟{discountPercentage}% OFF",
-                                Foreground = new SolidColorBrush(Colors.White),
-                                FontSize = 10,
-                                FontWeight = FontWeights.Bold,
-                            }
-                        };
-                        pricePanel.Children.Add(discountBadge);
-                    }
-                    else
-                    {
-                        // 无折扣
-                        var priceBlock = new TextBlock
-                        {
-                            Text = $"{price}积分",
-                            Foreground = (Brush)FindResource("PrimaryTextBrush"),
-                            VerticalAlignment = VerticalAlignment.Center,
-                            FontSize = 13
-                        };
-                        pricePanel.Children.Add(priceBlock);
+                            VerticalAlignment = VerticalAlignment.Bottom,
+                            Margin = new Thickness(6, 0, 0, 2),
+                            FontSize = 11.5
+                        });
                     }
 
-                    // 人民币折合价
-                    var yuanBadge = new Border
+                    pricePanel.Children.Add(new Border
                     {
-                        Background = (Brush)FindResource("SecondaryRegionBrush"),
+                        Background = (Brush)FindResource("SideMenuBrush"),
                         BorderBrush = (Brush)FindResource("BorderBrush"),
                         BorderThickness = new Thickness(1),
-                        CornerRadius = new CornerRadius(3),
-                        Margin = new Thickness(6, 0, 0, 0),
+                        CornerRadius = new CornerRadius(4),
+                        Margin = new Thickness(7, 0, 0, 0),
                         Padding = new Thickness(5, 1, 5, 1),
                         VerticalAlignment = VerticalAlignment.Center,
                         Child = new TextBlock
@@ -522,44 +595,26 @@ namespace MSL.pages.frpProviders.MSLFrp
                             Text = $"¥{YuanForPoints(price)}",
                             Foreground = (Brush)FindResource("PrimaryBrush"),
                             FontSize = 11,
-                            FontWeight = FontWeights.SemiBold,
+                            FontWeight = FontWeights.SemiBold
                         }
-                    };
-                    pricePanel.Children.Add(yuanBadge);
-
-                    textPanel.Children.Add(pricePanel);
+                    });
                 }
 
-                // 描述
-                var descriptionBlock = new TextBlock
-                {
-                    Text = description,
-                    Foreground = (Brush)FindResource("SecondaryTextBrush"),
-                    TextWrapping = TextWrapping.Wrap,
-                    Margin = new Thickness(0, 5, 0, 0)
-                };
-                textPanel.Children.Add(descriptionBlock);
+                Grid.SetColumn(pricePanel, 0);
+                footerGrid.Children.Add(pricePanel);
 
-                // 文字面板添加到Grid第一列
-                Grid.SetColumn(textPanel, 0);
-                grid.Children.Add(textPanel);
-
-                // 购买按钮
-                bool canRedeem = price > 0 && CanRedeemCard(item);
                 var buyButton = new Button
                 {
                     Tag = item,
                     Content = price == 0 ? "无需兑换" : (canRedeem ? "立即兑换" : "立即购买"),
-                    MinWidth = 86,
+                    MinWidth = 84,
+                    Height = 28,
                     Padding = new Thickness(12, 0, 12, 0),
                     IsEnabled = price != 0
                 };
                 if (price != 0)
                 {
-                    if (canRedeem)
-                    {
-                        buyButton.Style = (Style)FindResource("ButtonPrimary");
-                    }
+                    buyButton.Style = (Style)FindResource("ButtonPrimary");
                     buyButton.Click += async (sender, e) =>
                     {
                         var button = sender as Button;
@@ -570,22 +625,64 @@ namespace MSL.pages.frpProviders.MSLFrp
                 }
 
                 Grid.SetColumn(buyButton, 1);
-                grid.Children.Add(buyButton);
+                footerGrid.Children.Add(buyButton);
+                cardContent.Children.Add(footerGrid);
 
-                GoodsList.Children.Add(grid);
-
-                // 分割线
-                if (i < _goods.Count - 1)
+                var itemCard = new Border
                 {
-                    var separator = new Border
-                    {
-                        Height = 1,
-                        Background = (Brush)FindResource("BorderBrush"),
-                        Margin = new Thickness(0, 10, 0, 10),
-                        SnapsToDevicePixels = true
-                    };
-                    GoodsList.Children.Add(separator);
-                }
+                    CornerRadius = new CornerRadius(8),
+                    BorderThickness = new Thickness(1),
+                    BorderBrush = (Brush)FindResource("BorderBrush"),
+                    Background = (Brush)FindResource("RegionBrush"),
+                    Padding = new Thickness(12, 10, 12, 10),
+                    Child = cardContent
+                };
+                GoodsList.Children.Add(itemCard);
+            }
+        }
+
+        private async void RefreshGoodsBtn_Click(object sender, RoutedEventArgs e)
+        {
+            RefreshGoodsBtn.IsEnabled = false;
+            try
+            {
+                await GetUserInfo();
+                await GetGoods();
+            }
+            finally
+            {
+                RefreshGoodsBtn.IsEnabled = true;
+            }
+        }
+
+        private void QuickAmount_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.Tag != null)
+            {
+                AmountText.Text = btn.Tag.ToString();
+            }
+        }
+
+        private void AmountText_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (PreviewPointsText == null) return;
+            if (int.TryParse(AmountText.Text?.Trim(), out int amount) && amount > 0)
+            {
+                PreviewPointsText.Text = $"= {amount * MSLFrpApi.PointsPerYuan} 积分";
+            }
+            else
+            {
+                PreviewPointsText.Text = "= -- 积分";
+            }
+        }
+
+        private string SelectedRechargePayMethod
+        {
+            get
+            {
+                if (RechargeWxpayRadio.IsChecked == true) return "wxpay";
+                if (RechargeDouyinRadio.IsChecked == true) return "douyinpay";
+                return "alipay";
             }
         }
 
@@ -622,7 +719,7 @@ namespace MSL.pages.frpProviders.MSLFrp
                     await GetUserInfo();
                 }
 
-                string payMethod = (PayMethod.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "alipay";
+                string payMethod = SelectedRechargePayMethod;
                 LogHelper.Write.Info($"用户发起充值请求, 方式: {payMethod}, 金额: {amount}");
                 var (code, order, msg) = await MSLFrpApi.CreateShopPayOrder(amount, payMethod, _accountUid);
                 if (code == 200 && order != null)
