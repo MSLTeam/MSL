@@ -4,50 +4,338 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:hc="https://handyorg.github.io/handycontrol"
+        xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+        xmlns:controls="clr-namespace:MSL.controls"
         xmlns:local="clr-namespace:MSL.pages"
         xmlns:langs="clr-namespace:MSL.langs"
         mc:Ignorable="d" Title="CreateServer"
         d:DesignHeight="460" d:DesignWidth="750" Style="{StaticResource AnimationPage}"
         Loaded="Page_Loaded">
+    <Page.Resources>
+        <!-- 模式选择大卡片按钮样式（对齐 MSLFrp ModernListCardItemStyle 风格） -->
+        <Style x:Key="ModeCardButtonStyle" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="{DynamicResource RegionBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1.2"/>
+            <Setter Property="Padding" Value="16,14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="CardBorder"
+                                CornerRadius="10"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource SideMenuBrush}"/>
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="CardBorder" Property="Opacity" Value="0.84"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 推荐模式微高亮卡片样式 -->
+        <Style x:Key="ModeCardPrimaryButtonStyle" BasedOn="{StaticResource ModeCardButtonStyle}" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource SideMenuBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+        </Style>
+    </Page.Resources>
+
     <Grid x:Name="BodyGrid">
-        <Grid x:Name="MainGrid" Visibility="Visible">
+        <Grid x:Name="MainGrid" Visibility="Visible" Margin="14,12,14,12">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition/>
+                <RowDefinition Height="12"/>
+                <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="10,10,10,0" VerticalAlignment="Top">
-                <Button x:Name="CancelBtn" hc:IconElement.Geometry="{StaticResource LeftGeometry}" Content="{Binding [Page_CreateServer_BackToList], Source={x:Static langs:LanguageManager.Instance}}" Click="CancelBtn_Click"/>
-                <Label Content="{Binding [Page_CreateServer_CreatingSteps], Source={x:Static langs:LanguageManager.Instance}}" Margin="5,0,0,0" Foreground="{DynamicResource DarkPrimaryBrush}" FontSize="14"/>
-                <Button Name="WikiButton" Margin="5" Content="{Binding [Page_CreateServer_DocsTutorial], Source={x:Static langs:LanguageManager.Instance}}" FontSize="14" Foreground="{DynamicResource DarkPrimaryBrush}" Command="hc:ControlCommands.OpenLink" CommandParameter="https://www.mslmc.cn/docs/mc-server/start/"/>
-            </StackPanel>
-            <Border Grid.Row="1" Style="{StaticResource MagicBorder}" Margin="10" VerticalAlignment="Stretch">
+
+            <!-- 顶部引导栏 -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="CancelBtn"
+                        Grid.Column="0"
+                        Height="32"
+                        Padding="11,0"
+                        hc:BorderElement.CornerRadius="8"
+                        hc:IconElement.Geometry="{StaticResource LeftGeometry}"
+                        hc:IconElement.Width="10"
+                        FontSize="12.5"
+                        Cursor="Hand"
+                        Content="{Binding [Page_CreateServer_BackToList], Source={x:Static langs:LanguageManager.Instance}}"
+                        Click="CancelBtn_Click"/>
+
+                <TextBlock Grid.Column="1"
+                           Text="{Binding [Page_CreateServer_CreatingSteps], Source={x:Static langs:LanguageManager.Instance}}"
+                           Margin="12,0,12,0"
+                           FontSize="13.5"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource PrimaryTextBrush}"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"/>
+
+                <Button x:Name="WikiButton"
+                        Grid.Column="2"
+                        Height="32"
+                        Padding="11,0"
+                        hc:BorderElement.CornerRadius="8"
+                        FontSize="12.5"
+                        Cursor="Hand"
+                        Command="hc:ControlCommands.OpenLink"
+                        CommandParameter="https://www.mslmc.cn/docs/mc-server/start/">
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Kind="BookOpenPageVariantOutline"
+                                                    Width="13" Height="13"
+                                                    Foreground="{DynamicResource PrimaryBrush}"
+                                                    VerticalAlignment="Center"
+                                                    Margin="0,0,5,0"/>
+                        <TextBlock Text="{Binding [Page_CreateServer_DocsTutorial], Source={x:Static langs:LanguageManager.Instance}}"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!-- 模式选择主体卡片 -->
+            <controls:MagicCard Grid.Row="2" Title="" Padding="18,16">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="auto"/>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                        <RowDefinition Height="auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <Label Grid.Row="0" Content="{Binding [Page_CreateServer_SelectCreateMode], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource BorderTitle}" FontWeight="Normal" Margin="10" FontSize="16"/>
-                    <Button Grid.Row="1" x:Name="FastModeBtn" Content="{Binding [Page_CreateServer_FastMode], Source={x:Static langs:LanguageManager.Instance}}" FontSize="18" hc:BorderElement.CornerRadius="10" Style="{StaticResource ButtonPrimary}" Click="FastModeBtn_Click" Width="250" Height="80" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="50,0,0,0"/>
-                    <Button Grid.Row="2" x:Name="CustomModeBtn" Content="{Binding [Page_CreateServer_CustomMode], Source={x:Static langs:LanguageManager.Instance}}" FontSize="18" hc:BorderElement.CornerRadius="10" Width="250" Height="80" Click="CustomModeBtn_Click" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="50,0,0,0"/>
-                    <ComboBox Grid.Row="3" Name="ImportPack" FontSize="18" hc:BorderElement.CornerRadius="10" VerticalAlignment="Center" Width="250" HorizontalAlignment="Left" Height="80" Margin="50,0,0,0" HorizontalContentAlignment="Center" SelectionChanged="ImportPack_SelectionChanged">
-                        <ComboBoxItem IsSelected="True" Content="{Binding [Page_CreateServer_ImportPackMode], Source={x:Static langs:LanguageManager.Instance}}" FontSize="14"/>
-                        <ComboBoxItem Content="{Binding [Page_CreateServer_DownloadPack], Source={x:Static langs:LanguageManager.Instance}}" FontSize="14"/>
-                        <ComboBoxItem Content="{Binding [Page_CreateServer_SelectLocalPack], Source={x:Static langs:LanguageManager.Instance}}" FontSize="14"/>
-                    </ComboBox>
-                    <TextBlock Grid.Row="1" Text="{Binding [Page_CreateServer_FastModeDesc], Source={x:Static langs:LanguageManager.Instance}}" FontSize="16" VerticalAlignment="Center" TextWrapping="Wrap" Margin="320,0,50,0"/>
-                    <TextBlock Grid.Row="2" Text="{Binding [Page_CreateServer_CustomModeDesc], Source={x:Static langs:LanguageManager.Instance}}" FontSize="16" VerticalAlignment="Center" TextWrapping="Wrap" Margin="320,0,50,0"/>
-                    <TextBlock Grid.Row="3" Text="{Binding [Page_CreateServer_ImportPackModeDesc], Source={x:Static langs:LanguageManager.Instance}}" FontSize="16" VerticalAlignment="Center" TextWrapping="Wrap" Margin="320,0,50,0"/>
-                    <TextBlock Grid.Row="4"  FontSize="16" VerticalAlignment="Center" TextWrapping="Wrap" Margin="10,0,50,0">
-                        <Run x:Name="BDSTipRun" FontSize="16" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <Hyperlink Command="hc:ControlCommands.OpenLink" CommandParameter="https://www.mslmc.cn/docs/mc-server/launch-bds/"><Run x:Name="BDSTutorialLinkRun"/></Hyperlink>
-                        <Run Text="！"/>
-                    </TextBlock>
-                    <Image Grid.Row="4" Source="/icon.ico" VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="50"/>
+
+                    <!-- 卡片标题 -->
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,14">
+                        <iconPacks:PackIconMaterial Kind="Creation"
+                                                    Width="16" Height="16"
+                                                    Foreground="{DynamicResource PrimaryBrush}"
+                                                    VerticalAlignment="Center"
+                                                    Margin="0,0,7,0"/>
+                        <TextBlock Text="{Binding [Page_CreateServer_SelectCreateMode], Source={x:Static langs:LanguageManager.Instance}}"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- 三种创建模式卡片 -->
+                    <hc:ScrollViewer Grid.Row="1" IsInertiaEnabled="True" VerticalScrollBarVisibility="Auto">
+                        <hc:UniformSpacingPanel Orientation="Vertical" Spacing="10" VerticalAlignment="Center" Margin="0,0,2,0">
+                            <!-- 1. 快速模式 -->
+                            <Button x:Name="FastModeBtn"
+                                    Style="{StaticResource ModeCardPrimaryButtonStyle}"
+                                    Click="FastModeBtn_Click">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="0"
+                                            Width="42" Height="42"
+                                            CornerRadius="10"
+                                            Background="{DynamicResource PrimaryBrush}"
+                                            VerticalAlignment="Center"
+                                            Margin="0,0,14,0">
+                                        <iconPacks:PackIconMaterial Kind="RocketLaunchOutline"
+                                                                    Width="20" Height="20"
+                                                                    Foreground="White"
+                                                                    HorizontalAlignment="Center"
+                                                                    VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding [Page_CreateServer_FastMode], Source={x:Static langs:LanguageManager.Instance}}"
+                                                   FontSize="15"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="{Binding [Page_CreateServer_FastModeDesc], Source={x:Static langs:LanguageManager.Instance}}"
+                                                   Margin="0,4,0,0"
+                                                   FontSize="12.5"
+                                                   LineHeight="19"
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                                   TextWrapping="Wrap"/>
+                                    </StackPanel>
+
+                                    <iconPacks:PackIconMaterial Grid.Column="2"
+                                                                Kind="ChevronRight"
+                                                                Width="18" Height="18"
+                                                                Foreground="{DynamicResource PrimaryBrush}"
+                                                                VerticalAlignment="Center"/>
+                                </Grid>
+                            </Button>
+
+                            <!-- 2. 自定义模式 -->
+                            <Button x:Name="CustomModeBtn"
+                                    Style="{StaticResource ModeCardButtonStyle}"
+                                    Click="CustomModeBtn_Click">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="0"
+                                            Width="42" Height="42"
+                                            CornerRadius="10"
+                                            Background="{DynamicResource SecondaryRegionBrush}"
+                                            BorderBrush="{DynamicResource BorderBrush}"
+                                            BorderThickness="1"
+                                            VerticalAlignment="Center"
+                                            Margin="0,0,14,0">
+                                        <iconPacks:PackIconMaterial Kind="TuneVariant"
+                                                                    Width="20" Height="20"
+                                                                    Foreground="{DynamicResource PrimaryBrush}"
+                                                                    HorizontalAlignment="Center"
+                                                                    VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding [Page_CreateServer_CustomMode], Source={x:Static langs:LanguageManager.Instance}}"
+                                                   FontSize="15"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="{Binding [Page_CreateServer_CustomModeDesc], Source={x:Static langs:LanguageManager.Instance}}"
+                                                   Margin="0,4,0,0"
+                                                   FontSize="12.5"
+                                                   LineHeight="19"
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                                   TextWrapping="Wrap"/>
+                                    </StackPanel>
+
+                                    <iconPacks:PackIconMaterial Grid.Column="2"
+                                                                Kind="ChevronRight"
+                                                                Width="18" Height="18"
+                                                                Foreground="{DynamicResource SecondaryTextBrush}"
+                                                                VerticalAlignment="Center"/>
+                                </Grid>
+                            </Button>
+
+                            <!-- 3. 导入整合包模式 -->
+                            <Border CornerRadius="10"
+                                    BorderThickness="1.2"
+                                    BorderBrush="{DynamicResource BorderBrush}"
+                                    Background="{DynamicResource RegionBrush}"
+                                    Padding="16,14"
+                                    SnapsToDevicePixels="True">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="0"
+                                            Width="42" Height="42"
+                                            CornerRadius="10"
+                                            Background="{DynamicResource SecondaryRegionBrush}"
+                                            BorderBrush="{DynamicResource BorderBrush}"
+                                            BorderThickness="1"
+                                            VerticalAlignment="Center"
+                                            Margin="0,0,14,0">
+                                        <iconPacks:PackIconMaterial Kind="PackageVariantClosed"
+                                                                    Width="20" Height="20"
+                                                                    Foreground="{DynamicResource PrimaryBrush}"
+                                                                    HorizontalAlignment="Center"
+                                                                    VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
+                                        <TextBlock Text="{Binding [Page_CreateServer_ImportPackMode], Source={x:Static langs:LanguageManager.Instance}}"
+                                                   FontSize="15"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock Text="{Binding [Page_CreateServer_ImportPackModeDesc], Source={x:Static langs:LanguageManager.Instance}}"
+                                                   Margin="0,4,0,0"
+                                                   FontSize="12.5"
+                                                   LineHeight="19"
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                                   TextWrapping="Wrap"/>
+                                    </StackPanel>
+
+                                    <ComboBox Grid.Column="2"
+                                              x:Name="ImportPack"
+                                              MinWidth="160"
+                                              Height="34"
+                                              FontSize="12.5"
+                                              VerticalAlignment="Center"
+                                              HorizontalContentAlignment="Center"
+                                              hc:BorderElement.CornerRadius="8"
+                                              Cursor="Hand"
+                                              SelectionChanged="ImportPack_SelectionChanged">
+                                        <ComboBoxItem IsSelected="True" Content="{Binding [Page_CreateServer_ImportPackMode], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5"/>
+                                        <ComboBoxItem Content="{Binding [Page_CreateServer_DownloadPack], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5"/>
+                                        <ComboBoxItem Content="{Binding [Page_CreateServer_SelectLocalPack], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5"/>
+                                    </ComboBox>
+                                </Grid>
+                            </Border>
+                        </hc:UniformSpacingPanel>
+                    </hc:ScrollViewer>
+
+                    <!-- 底部基岩版提示条 -->
+                    <Border Grid.Row="2"
+                            Margin="0,14,0,0"
+                            CornerRadius="8"
+                            Padding="12,9"
+                            Background="{DynamicResource SecondaryRegionBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <iconPacks:PackIconMaterial Grid.Column="0"
+                                                        Kind="InformationOutline"
+                                                        Width="14" Height="14"
+                                                        Foreground="{DynamicResource PrimaryBrush}"
+                                                        VerticalAlignment="Center"
+                                                        Margin="0,0,8,0"/>
+
+                            <TextBlock Grid.Column="1"
+                                       FontSize="12.5"
+                                       VerticalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource SecondaryTextBrush}">
+                                <Run x:Name="BDSTipRun"/>
+                                <Hyperlink Command="hc:ControlCommands.OpenLink" CommandParameter="https://www.mslmc.cn/docs/mc-server/launch-bds/"><Run x:Name="BDSTutorialLinkRun"/></Hyperlink>
+                                <Run Text="！"/>
+                            </TextBlock>
+
+                            <Image Grid.Column="2"
+                                   Source="/icon.ico"
+                                   Width="24" Height="24"
+                                   Margin="10,0,0,0"
+                                   VerticalAlignment="Center"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Grid>
+                    </Border>
                 </Grid>
-            </Border>
+            </controls:MagicCard>
         </Grid>
         <ScrollViewer x:Name="FastModeGrid" Visibility="Hidden">
             <StackPanel>
