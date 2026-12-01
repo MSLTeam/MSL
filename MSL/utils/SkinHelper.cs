@@ -24,8 +24,9 @@ namespace MSL.utils
         /// </summary>
         /// <param name="window">目标窗口</param>
         /// <param name="sideMenuPanel">侧边栏面板（可为 null）</param>
-        /// <param name="contentBorder">内容区域边框控件（可为 null，用于背景图时去除边框）</param>
-        public static void ApplySkin(Window window, Panel sideMenuPanel = null, FrameworkElement contentBorder = null)
+        /// <param name="contentBorder">内容区域容器（可为 null）</param>
+        /// <param name="shellBodyGrid">外壳主体容器（用于无背景图时托出内容区四角圆角，可为 null）</param>
+        public static void ApplySkin(Window window, Panel sideMenuPanel = null, FrameworkElement contentBorder = null, Panel shellBodyGrid = null)
         {
             try
             {
@@ -37,10 +38,16 @@ namespace MSL.utils
                     ThemeManager.Current.UsingSystemTheme = true;
                     window.SetValue(HandyControl.Controls.Window.SystemBackdropTypeProperty, BackdropType.Auto);
                     window.SetValue(HandyControl.Controls.Window.SystemBackdropTypeProperty, BackdropType.Mica);
+                    if (shellBodyGrid != null)
+                        shellBodyGrid.Background = Brushes.Transparent;
                     if (sideMenuPanel != null)
                         sideMenuPanel.Background = Brushes.Transparent;
                     if (contentBorder is Border micaContentBorder)
+                    {
                         micaContentBorder.SetResourceReference(Border.BackgroundProperty, "ContentRegionBrush");
+                        micaContentBorder.BorderThickness = new Thickness(1);
+                        micaContentBorder.Margin = new Thickness(0, 0, 8, 8);
+                    }
                 }
                 else
                 {
@@ -48,8 +55,27 @@ namespace MSL.utils
                     window.SetResourceReference(Control.BackgroundProperty, "BackgroundBrush");
                     bool hasBackImage = File.Exists("MSL\\Background.png");
                     bool useTranslucentShell = hasBackImage || cfg.SemitransparentTitle;
-                    if (sideMenuPanel != null)
-                        sideMenuPanel.SetResourceReference(Panel.BackgroundProperty, useTranslucentShell ? "SideMenuBrush" : "ShellSideMenuBrush");
+
+                    if (hasBackImage)
+                    {
+                        // 有自定义背景图时：外层容器完全透明不叠白纱，只保留左侧栏自身 0.7 半透明，让壁纸完整透出内容区
+                        if (shellBodyGrid != null)
+                            shellBodyGrid.Background = Brushes.Transparent;
+                        if (sideMenuPanel != null)
+                            sideMenuPanel.SetResourceReference(Panel.BackgroundProperty, "SideMenuBrush");
+                    }
+                    else
+                    {
+                        if (shellBodyGrid != null)
+                            shellBodyGrid.SetResourceReference(Panel.BackgroundProperty, useTranslucentShell ? "SideMenuBrush" : "ShellSideMenuBrush");
+                        if (sideMenuPanel != null)
+                        {
+                            if (shellBodyGrid != null)
+                                sideMenuPanel.Background = Brushes.Transparent;
+                            else
+                                sideMenuPanel.SetResourceReference(Panel.BackgroundProperty, useTranslucentShell ? "SideMenuBrush" : "ShellSideMenuBrush");
+                        }
+                    }
 
                     if (cfg.DarkTheme != "Auto")
                         ThemeManager.Current.UsingSystemTheme = false;
@@ -69,15 +95,25 @@ namespace MSL.utils
                         };
                         window.Background = BackImageBrush;
                         if (contentBorder is Border bgContentBorder)
+                        {
                             bgContentBorder.Background = Brushes.Transparent;
+                            bgContentBorder.BorderThickness = new Thickness(0);
+                            bgContentBorder.Margin = new Thickness(0);
+                        }
                         else if (contentBorder is Control ctrl)
+                        {
                             ctrl.BorderThickness = new Thickness(0);
+                        }
                     }
                     else
                     {
                         DisposeBackImage(window, contentBorder);
                         if (contentBorder is Border normalContentBorder)
+                        {
                             normalContentBorder.SetResourceReference(Border.BackgroundProperty, "BackgroundBrush");
+                            normalContentBorder.BorderThickness = new Thickness(1);
+                            normalContentBorder.Margin = new Thickness(0, 0, 8, 8);
+                        }
                     }
                 }
             }

@@ -74,7 +74,7 @@ namespace MSL
             Topmost = false;
 
             ConfigStore.MSLVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
-            VersionBadgeText.Text = $"v{ConfigStore.MSLVersion.ToString(3)}";
+            VersionBadgeText.Text = $"v{ConfigStore.MSLVersion.ToString(4)}";
 
             try
             {
@@ -749,7 +749,7 @@ namespace MSL
         #region 皮肤
         private void ChangeSkinStyle()
         {
-            SkinHelper.ApplySkin(this, ShellBodyGrid, ContentBorder);
+            SkinHelper.ApplySkin(this, SideMenuPanel, ContentBorder, ShellBodyGrid);
             UpdateQuickThemeButton();
         }
 

@@ -251,7 +251,7 @@ namespace MSL
         #region 皮肤
         private void ChangeSkinStyle()
         {
-            SkinHelper.ApplySkin(this, ShellBodyGrid, ContentBorder);
+            SkinHelper.ApplySkin(this, SideMenuPanel, ContentBorder, ShellBodyGrid);
         }
         #endregion
 

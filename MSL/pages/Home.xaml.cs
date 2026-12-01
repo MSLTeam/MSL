@@ -1,4 +1,4 @@
-﻿using MSL.utils;
+using MSL.utils;
 using MSL.utils.Config;
 using MSL.langs;
 using Newtonsoft.Json.Linq;

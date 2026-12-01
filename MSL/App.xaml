@@ -16,6 +16,23 @@
                 <hc:ThemeResources>
                     <hc:ThemeResources.ThemeDictionaries>
                         <ResourceDictionary x:Key="Light" hc:ThemeDictionary.Key="Light">
+                            <!-- 全局浅色语义色板：与 #EEF4F9 冷灰蓝外壳对齐，消除默认暖灰割裂感 -->
+                            <Color x:Key="BackgroundColor">#F7FAFC</Color>
+                            <Color x:Key="RegionColor">#FFFFFF</Color>
+                            <Color x:Key="SecondaryRegionColor">#F1F5F9</Color>
+                            <Color x:Key="BorderColor">#DCE4EE</Color>
+                            <Color x:Key="SecondaryBorderColor">#CBD5E1</Color>
+                            <Color x:Key="PrimaryTextColor">#1E293B</Color>
+                            <Color x:Key="SecondaryTextColor">#64748B</Color>
+
+                            <SolidColorBrush x:Key="BackgroundBrush" Color="#F7FAFC" />
+                            <SolidColorBrush x:Key="RegionBrush" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="SecondaryRegionBrush" Color="#F1F5F9" />
+                            <SolidColorBrush x:Key="BorderBrush" Color="#DCE4EE" />
+                            <SolidColorBrush x:Key="SecondaryBorderBrush" Color="#CBD5E1" />
+                            <SolidColorBrush x:Key="PrimaryTextBrush" Color="#1E293B" />
+                            <SolidColorBrush x:Key="SecondaryTextBrush" Color="#64748B" />
+
                             <SolidColorBrush x:Key="BorderBackground" Color="White" Opacity="0.7" />
                             <SolidColorBrush x:Key="BorderFullBackground" Color="White"/>
                             <SolidColorBrush x:Key="ContentRegionBrush" Color="#FFF7FAFC" Opacity="0.7" />
@@ -26,9 +43,9 @@
                             <SolidColorBrush x:Key="ShellTitleBarBrush" Color="#EEF4F9" />
                             <SolidColorBrush x:Key="ShellSideMenuBrush" Color="#EEF4F9" />
                             <SolidColorBrush x:Key="SideMenuHoverBrush" Color="#E3ECF5" />
-                            <SolidColorBrush x:Key="SideMenuSelectedBrush" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="SideMenuSelectedBrush" Color="#FFFFFF" Opacity="0.82" />
                             <SolidColorBrush x:Key="SideMenuSelectedBorderBrush" Color="#D6E0EB" />
-                            <SolidColorBrush x:Key="ShellPillBackgroundBrush" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="ShellPillBackgroundBrush" Color="#FFFFFF" Opacity="0.82" />
                             <SolidColorBrush x:Key="ShellDividerBrush" Color="#DCE4EE" />
                             <SolidColorBrush x:Key="GoldSponsorBackground" Color="#FFFDF7" />
                             <SolidColorBrush x:Key="GoldSponsorBorder" Color="#F8CA8E" />
@@ -37,18 +54,35 @@
                         </ResourceDictionary>
 
                         <ResourceDictionary x:Key="Dark" hc:ThemeDictionary.Key="Dark">
-                            <SolidColorBrush x:Key="BorderBackground" Color="#232323" Opacity="0.7" />
-                            <SolidColorBrush x:Key="BorderFullBackground" Color="#232323"/>
-                            <SolidColorBrush x:Key="ContentRegionBrush" Color="#141414" Opacity="0.7" />
+                            <!-- 全局深色语义色板：与 #1C1D1F 冷炭外壳对齐，提升次级底色与文字对比度 -->
+                            <Color x:Key="BackgroundColor">#151618</Color>
+                            <Color x:Key="RegionColor">#1E2023</Color>
+                            <Color x:Key="SecondaryRegionColor">#25282C</Color>
+                            <Color x:Key="BorderColor">#2D3138</Color>
+                            <Color x:Key="SecondaryBorderColor">#3E434D</Color>
+                            <Color x:Key="PrimaryTextColor">#E6E9EF</Color>
+                            <Color x:Key="SecondaryTextColor">#94A3B8</Color>
+
+                            <SolidColorBrush x:Key="BackgroundBrush" Color="#151618" />
+                            <SolidColorBrush x:Key="RegionBrush" Color="#1E2023" />
+                            <SolidColorBrush x:Key="SecondaryRegionBrush" Color="#25282C" />
+                            <SolidColorBrush x:Key="BorderBrush" Color="#2D3138" />
+                            <SolidColorBrush x:Key="SecondaryBorderBrush" Color="#3E434D" />
+                            <SolidColorBrush x:Key="PrimaryTextBrush" Color="#E6E9EF" />
+                            <SolidColorBrush x:Key="SecondaryTextBrush" Color="#94A3B8" />
+
+                            <SolidColorBrush x:Key="BorderBackground" Color="#1E2023" Opacity="0.72" />
+                            <SolidColorBrush x:Key="BorderFullBackground" Color="#1E2023"/>
+                            <SolidColorBrush x:Key="ContentRegionBrush" Color="#151618" Opacity="0.75" />
                             <SolidColorBrush x:Key="SideMenuBrush" Color="#1D1E1F" Opacity="0.7" />
                             <!-- 深色模式保持原来 Gray 的观感 -->
                             <SolidColorBrush x:Key="SideMenuItemBrush" Color="#808080" Opacity="0" />
                             <SolidColorBrush x:Key="ShellTitleBarBrush" Color="#1C1D1F" />
                             <SolidColorBrush x:Key="ShellSideMenuBrush" Color="#1C1D1F" />
                             <SolidColorBrush x:Key="SideMenuHoverBrush" Color="#25272B" />
-                            <SolidColorBrush x:Key="SideMenuSelectedBrush" Color="#2A2D32" />
+                            <SolidColorBrush x:Key="SideMenuSelectedBrush" Color="#2A2D32" Opacity="0.86" />
                             <SolidColorBrush x:Key="SideMenuSelectedBorderBrush" Color="#35383F" />
-                            <SolidColorBrush x:Key="ShellPillBackgroundBrush" Color="#27292D" />
+                            <SolidColorBrush x:Key="ShellPillBackgroundBrush" Color="#27292D" Opacity="0.86" />
                             <SolidColorBrush x:Key="ShellDividerBrush" Color="#2B2E33" />
                             <SolidColorBrush x:Key="GoldSponsorBackground" Color="#2A2218" />
                             <SolidColorBrush x:Key="GoldSponsorBorder" Color="#D97706" />
