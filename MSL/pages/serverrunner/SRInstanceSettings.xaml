@@ -10,139 +10,273 @@
         xmlns:local="clr-namespace:MSL" Style="{StaticResource AnimationControl}"
         mc:Ignorable="d">
     <Grid>
-        <TabControl Margin="5,10,10,10" Style="{StaticResource TabControlCapsuleInLine}" Background="Transparent" BorderThickness="0">
+        <TabControl Margin="12,10,12,10" Style="{StaticResource TabControlCapsuleInLine}" Background="Transparent" BorderThickness="0">
             <TabItem Header="{Binding [SR_InstanceSettings], Source={x:Static langs:LanguageManager.Instance}}">
-                <hc:ScrollViewer IsInertiaEnabled="True">
-                    <controls:MagicCard>
-                        <StackPanel>
-                            <Border Grid.Row="0" Margin="5" Background="#15FF5722" BorderBrush="#40FF5722" BorderThickness="1" CornerRadius="6" Padding="15,10">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Path Grid.Column="0" Data="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zm1,15h-2v-2h2v2zm0,-4h-2V7h2v6z" Fill="#FF5722" Stretch="Uniform" Width="14" Height="14" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding [SR_InstanceSettings_Announce], Source={x:Static langs:LanguageManager.Instance}}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="13" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                                </Grid>
-                            </Border>
-                            <StackPanel>
-                                <Label Content="{Binding [SR_InstanceInfo], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource BorderTitle}"/>
-                                <Grid>
-                                    <Label Content="{Binding [SR_InstanceName], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}"/>
-                                    <TextBox x:Name="nAme" MaxLines="1" AutoWordSelection="True" Margin="125,0,0,0" VerticalAlignment="Top"/>
-                                    <Label Content="{Binding [SR_InstanceDir], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}" Margin="0,35,0,0" />
-                                    <TextBox x:Name="bAse" MaxLines="1" AutoWordSelection="True" VerticalAlignment="Top" Margin="125,35,65,0"/>
-                                    <Button x:Name="a0" Content="{Binding [SR_Browse], Source={x:Static langs:LanguageManager.Instance}}" MinWidth="60" Padding="8,0" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,35,0,0" Click="a0_Click"/>
-                                </Grid>
-                            </StackPanel>
-                            <StackPanel Margin="0,10,0,0">
-                                <Label Content="{Binding [SR_InstanceSettingsCard], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource BorderTitle}"/>
-                                <Grid x:Name="GridJavaSet">
-                                    <Label Content="{Binding [SR_JavaPath], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}"/>
-                                    <RadioButton x:Name="useSelf" Content="{Binding [SR_ManualJava], Source={x:Static langs:LanguageManager.Instance}}" IsChecked="True" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="125,5,0,0"/>
-                                    <TextBox x:Name="jAva" MaxLines="1" AutoWordSelection="True" VerticalAlignment="Top" Margin="250,0,65,0"/>
-                                    <Button x:Name="a03" Content="{Binding [SR_Browse], Source={x:Static langs:LanguageManager.Instance}}" MinWidth="60" Padding="8,0" Click="a03_Click" FontWeight="Normal" FontSize="12" Height="28" VerticalAlignment="Top" HorizontalAlignment="Right"/>
-                                    <RadioButton x:Name="useDownJv" Content="{Binding [SR_OnlineDownload], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="125,40,0,0"/>
-                                    <ComboBox x:Name="selectJava" Width="200" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="250,35,0,0"/>
-                                    <RadioButton x:Name="usecheckedjv" Content="{Binding [SR_LocalJava], Source={x:Static langs:LanguageManager.Instance}}" Margin="125,75,0,0" VerticalAlignment="Top" HorizontalAlignment="Left" Checked="usecheckedjv_Checked"/>
-                                    <ComboBox x:Name="selectCheckedJavaComb" Margin="250,70,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Width="200"/>
-                                    <Button x:Name="ScanJava" Content="{Binding [SR_ScanJava], Source={x:Static langs:LanguageManager.Instance}}" HorizontalAlignment="Left" Margin="455,70,0,0" VerticalAlignment="Top" Click="ScanJava_Click"/>
-                                    <RadioButton x:Name="useJvpath" Content="{Binding [SR_UseEnvVar], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="125,110,0,0" Click="useJvpath_Click"/>
-                                </Grid>
-                                <hc:Divider Margin="0,10,0,10" x:Name="DivJavaSet"/>
-                                <Grid x:Name="GridServerCore">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Label Content="{Binding [SR_ServerCore], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}"/>
-                                    <TextBox Grid.Column="1" x:Name="server" MaxLines="1" AutoWordSelection="True"/>
-                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
-                                        <Button x:Name="a01" Margin="5,0,5,0" Content="{Binding [SR_Browse], Source={x:Static langs:LanguageManager.Instance}}" MinWidth="60" Padding="8,0" Click="a01_Click" HorizontalAlignment="Right"/>
-                                        <Button x:Name="downloadServer" hc:IconElement.Geometry="{StaticResource DownloadGeometry}" Content="{Binding [SR_DownloadServer], Source={x:Static langs:LanguageManager.Instance}}" MinWidth="120" Padding="10,0" Click="downloadServer_Click" HorizontalAlignment="Right"/>
+                <Grid Margin="0,8,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <hc:ScrollViewer Grid.Row="0" IsInertiaEnabled="True" VerticalScrollBarVisibility="Auto">
+                        <controls:MagicCard Padding="18,16" Margin="0,0,0,4">
+                            <StackPanel Grid.IsSharedSizeScope="True">
+                                <!-- Compact Top Notice -->
+                                <Border Background="#14FF5722" BorderBrush="#35FF5722" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,14">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <iconPacks:PackIconMaterial Grid.Column="0" Kind="AlertCircleOutline" Foreground="#FF5722" Width="15" Height="15" VerticalAlignment="Center"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding [SR_InstanceSettings_Announce], Source={x:Static langs:LanguageManager.Instance}}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="12.5" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Instance Info -->
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                        <iconPacks:PackIconMaterial Kind="ServerOutline" Width="17" Height="17" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <Label Content="{Binding [SR_InstanceInfo], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource BorderTitle}" Margin="0" VerticalAlignment="Center"/>
                                     </StackPanel>
-                                </Grid>
-                                <hc:Divider Margin="0,10,0,10" x:Name="DivRemSet"/>
-                                <Grid x:Name="GridJavaRem">
-                                    <Label Content="{Binding [SR_ServerMemory], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}"/>
-                                    <ToggleButton x:Name="autoSetMemory" Content="{Binding [SR_AutoAlloc], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="125,0,0,0" Style="{StaticResource ToggleButtonSwitch}" Click="autoSetMemory_Click"/>
-                                    <hc:RangeSlider x:Name="memorySlider" ValueChanged="memorySlider_ValueChanged" Height="18" VerticalAlignment="Top" Margin="125,35,180,5"/>
-                                    <TextBox x:Name="memoryInfo" Foreground="{DynamicResource DarkPrimaryBrush}" TextAlignment="Center" TextChanged="memoryInfo_TextChanged" MinWidth="120" Padding="8,0" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
-                                </Grid>
-                                <hc:Divider Margin="0,10,0,10" x:Name="DivJvmSet"/>
-                                <Grid>
-                                    <Label x:Name="LabelArgsText" Content="{Binding [SR_JvmArgs], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}"/>
-                                    <StackPanel Margin="125,0,0,0">
-                                        <TextBox x:Name="jVMcmd" AutoWordSelection="True" VerticalAlignment="Top" AcceptsReturn="True" TextWrapping="Wrap"/>
-                                        <Border Margin="0,5" Style="{StaticResource BorderTipPrimary}">
-                                            <TextBlock x:Name="TextArgsTips" Text="{Binding [SR_JvmArgsHint], Source={x:Static langs:LanguageManager.Instance}}" TextWrapping="Wrap" Foreground="{DynamicResource DarkPrimaryBrush}" FontSize="14" HorizontalAlignment="Left" VerticalAlignment="Top"/>
-                                        </Border>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="SettingLabel" MinWidth="135"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <Label Grid.Row="0" Grid.Column="0" Content="{Binding [SR_InstanceName], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}" Padding="0" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                        <TextBox Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" x:Name="nAme" MaxLines="1" AutoWordSelection="True" VerticalAlignment="Center"/>
+
+                                        <Label Grid.Row="1" Grid.Column="0" Content="{Binding [SR_InstanceDir], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}" Padding="0" VerticalAlignment="Center" Margin="0,10,12,0"/>
+                                        <TextBox Grid.Row="1" Grid.Column="1" x:Name="bAse" MaxLines="1" AutoWordSelection="True" VerticalAlignment="Center" Margin="0,10,0,0"/>
+                                        <Button Grid.Row="1" Grid.Column="2" x:Name="a0" Content="{Binding [SR_Browse], Source={x:Static langs:LanguageManager.Instance}}" MinWidth="68" Padding="10,0" VerticalAlignment="Center" Margin="8,10,0,0" Click="a0_Click"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <!-- Instance Settings -->
+                                <StackPanel Margin="0,18,0,0">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                        <iconPacks:PackIconMaterial Kind="TuneVariant" Width="17" Height="17" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <Label Content="{Binding [SR_InstanceSettingsCard], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource BorderTitle}" Margin="0" VerticalAlignment="Center"/>
                                     </StackPanel>
-                                </Grid>
-                                <hc:Divider Margin="0,10,0,10" x:Name="DivYggdrasilSet"/>
-                                <Grid x:Name="GridYggdrasilSet">
-                                    <StackPanel Margin="0,0,0,0">
-                                        <Label x:Name="LabelYggdrasilText" Content="{Binding [SR_YggdrasilConfig], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}"/>
-                                        <TextBox x:Name="YggdrasilAddr" AutoWordSelection="True" VerticalAlignment="Top" AcceptsReturn="True" TextWrapping="Wrap"/>
-                                        <StackPanel Margin="0,5" Orientation="Horizontal">
-                                            <Button Content="{Binding [SR_SetMSLAuth], Source={x:Static langs:LanguageManager.Instance}}" x:Name="YggMSL" Margin="0,0,5,0" Click="YggMSL_Click" />
-                                            <Button Content="{Binding [SR_SetLittleskin], Source={x:Static langs:LanguageManager.Instance}}" x:Name="YggLittleskin" Margin="0,0,5,0" Click="YggLittleskin_Click"/>
-                                            <Button Content="{Binding [SR_YggDocs], Source={x:Static langs:LanguageManager.Instance}}" x:Name="YggDocs" Margin="0,0,5,0" Click="YggDocs_Click"/>
-                                        </StackPanel>
-                                        <Border Margin="0,5" Style="{StaticResource BorderTipPrimary}">
-                                            <TextBlock x:Name="TextYggdrasilTips" Text="{Binding [SR_YggHint], Source={x:Static langs:LanguageManager.Instance}}" TextWrapping="Wrap" Foreground="{DynamicResource DarkPrimaryBrush}" FontSize="14" HorizontalAlignment="Left" VerticalAlignment="Top"/>
-                                        </Border>
-                                    </StackPanel>
-                                </Grid>
-                                <hc:Divider Margin="0,10,0,10"/>
-                                <Label Content="{Binding [SR_BackupSettings], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource BorderTitle}"/>
-                                <Grid x:Name="GridBackupSet">
-                                    <StackPanel Margin="0,0,0,0">
-                                        <StackPanel Orientation="Horizontal">
-                                            <Label Content="{Binding [SR_MaxBackups], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}"/>
-                                            <TextBox x:Name="TextBackupMaxLimitCount" Text="20" InputMethod.IsInputMethodEnabled="False" PreviewTextInput="NumberValidationTextBox" Width="50" Margin="2,0,0,0" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-                                            <Label Content="{Binding [SR_BackupWaitSec], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}"/>
-                                            <TextBox x:Name="TextBackupDelay" Text="10" InputMethod.IsInputMethodEnabled="False" PreviewTextInput="NumberValidationTextBox" Width="50" Margin="2,0,0,0" />
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-                                            <Label Content="{Binding [SR_BackupLocation], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}"/>
-                                            <ComboBox x:Name="ComboBackupPath" SelectionChanged="ComboBackupPath_SelectionChanged">
-                                                <ComboBoxItem Content="{Binding [SR_BackupLocInServer], Source={x:Static langs:LanguageManager.Instance}}" />
-                                                <ComboBoxItem Content="{Binding [SR_BackupLocOutServer], Source={x:Static langs:LanguageManager.Instance}}"/>
-                                                <ComboBoxItem Content="{Binding [SR_BackupLocCustom], Source={x:Static langs:LanguageManager.Instance}}"/>
-                                            </ComboBox>
-                                            <Button Content="{Binding [SR_OpenBackupDir], Source={x:Static langs:LanguageManager.Instance}}" x:Name="BtnOpenBackupFolder" Margin="3,0,0,0" Click="BtnOpenBackupFolder_Click"/>
-                                        </StackPanel>
-                                        <Grid Margin="0,3,0,0" x:Name="GridSelBackupPath">
+
+                                    <Grid x:Name="GridJavaSet">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="SettingLabel" MinWidth="135"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Label Grid.Column="0" Content="{Binding [SR_JavaPath], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}" Padding="0" VerticalAlignment="Top" Margin="0,6,12,0"/>
+                                        <Grid Grid.Column="1">
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto" MinWidth="130"/>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <Label Content="{Binding [SR_CustomBackupPathLabel], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}"/>
-                                            <TextBox x:Name="TextBackupPath" Grid.Column="1" MaxLines="1" Margin="2,0,6,0" VerticalAlignment="Top"/>
-                                            <Button x:Name="BtnSelBackupPath" Content="{Binding [SR_Browse], Source={x:Static langs:LanguageManager.Instance}}" Grid.Column="2" VerticalAlignment="Top" HorizontalAlignment="Right" Click="BtnSelBackupPath_Click" />
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+
+                                            <RadioButton Grid.Row="0" Grid.Column="0" x:Name="useSelf" Content="{Binding [SR_ManualJava], Source={x:Static langs:LanguageManager.Instance}}" IsChecked="True" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="0,0,12,0"/>
+                                            <TextBox Grid.Row="0" Grid.Column="1" x:Name="jAva" MaxLines="1" AutoWordSelection="True" VerticalAlignment="Center"/>
+                                            <Button Grid.Row="0" Grid.Column="2" x:Name="a03" Content="{Binding [SR_Browse], Source={x:Static langs:LanguageManager.Instance}}" MinWidth="68" Padding="10,0" Click="a03_Click" VerticalAlignment="Center" Margin="8,0,0,0"/>
+
+                                            <RadioButton Grid.Row="1" Grid.Column="0" x:Name="useDownJv" Content="{Binding [SR_OnlineDownload], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="0,10,12,0"/>
+                                            <ComboBox Grid.Row="1" Grid.Column="1" x:Name="selectJava" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="0,10,0,0"/>
+
+                                            <RadioButton Grid.Row="2" Grid.Column="0" x:Name="usecheckedjv" Content="{Binding [SR_LocalJava], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="0,10,12,0" Checked="usecheckedjv_Checked"/>
+                                            <ComboBox Grid.Row="2" Grid.Column="1" x:Name="selectCheckedJavaComb" HorizontalAlignment="Stretch" VerticalAlignment="Center" Margin="0,10,0,0"/>
+                                            <Button Grid.Row="2" Grid.Column="2" x:Name="ScanJava" Content="{Binding [SR_ScanJava], Source={x:Static langs:LanguageManager.Instance}}" MinWidth="68" Padding="10,0" VerticalAlignment="Center" Margin="8,10,0,0" Click="ScanJava_Click"/>
+
+                                            <RadioButton Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" x:Name="useJvpath" Content="{Binding [SR_UseEnvVar], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="0,10,0,0" Click="useJvpath_Click"/>
                                         </Grid>
-                                        <Border Margin="0,5" Style="{StaticResource BorderTipPrimary}">
-                                            <TextBlock Text="{Binding [SR_BackupCronTip], Source={x:Static langs:LanguageManager.Instance}}" TextWrapping="Wrap" Foreground="{DynamicResource DarkPrimaryBrush}" FontSize="14" HorizontalAlignment="Left" VerticalAlignment="Top"/>
-                                        </Border>
+                                    </Grid>
+
+                                    <hc:Divider Margin="0,14" x:Name="DivJavaSet"/>
+
+                                    <Grid x:Name="GridServerCore">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="SettingLabel" MinWidth="135"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Label Grid.Column="0" Content="{Binding [SR_ServerCore], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}" Padding="0" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                        <TextBox Grid.Column="1" x:Name="server" MaxLines="1" AutoWordSelection="True" VerticalAlignment="Center"/>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                                            <Button x:Name="a01" Content="{Binding [SR_Browse], Source={x:Static langs:LanguageManager.Instance}}" MinWidth="68" Padding="10,0" Click="a01_Click"/>
+                                            <Button x:Name="downloadServer" Margin="8,0,0,0" hc:IconElement.Geometry="{StaticResource DownloadGeometry}" Content="{Binding [SR_DownloadServer], Source={x:Static langs:LanguageManager.Instance}}" MinWidth="112" Padding="12,0" Click="downloadServer_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <hc:Divider Margin="0,14" x:Name="DivRemSet"/>
+
+                                    <Grid x:Name="GridJavaRem">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="SettingLabel" MinWidth="135"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Label Grid.Column="0" Content="{Binding [SR_ServerMemory], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}" Padding="0" VerticalAlignment="Top" Margin="0,4,12,0"/>
+                                        <Grid Grid.Column="1">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <ToggleButton Grid.Row="0" x:Name="autoSetMemory" Content="{Binding [SR_AutoAlloc], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center" HorizontalAlignment="Left" Style="{StaticResource ToggleButtonSwitch}" Click="autoSetMemory_Click"/>
+                                            <Grid Grid.Row="1" Margin="0,10,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <hc:RangeSlider Grid.Column="0" x:Name="memorySlider" ValueChanged="memorySlider_ValueChanged" Height="18" VerticalAlignment="Center"/>
+                                                <TextBox Grid.Column="1" x:Name="memoryInfo" Foreground="{DynamicResource DarkPrimaryBrush}" TextAlignment="Center" TextChanged="memoryInfo_TextChanged" MinWidth="136" Padding="10,0" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Grid>
+                                    </Grid>
+
+                                    <hc:Divider Margin="0,14" x:Name="DivJvmSet"/>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="SettingLabel" MinWidth="135"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Label Grid.Column="0" x:Name="LabelArgsText" Content="{Binding [SR_JvmArgs], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}" Padding="0" VerticalAlignment="Top" Margin="0,6,12,0"/>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBox x:Name="jVMcmd" AutoWordSelection="True" VerticalAlignment="Top" AcceptsReturn="True" TextWrapping="Wrap"/>
+                                            <Grid Margin="0,6,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <iconPacks:PackIconMaterial Grid.Column="0" Kind="InformationOutline" Width="13" Height="13" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Top" Margin="0,2,6,0"/>
+                                                <TextBlock Grid.Column="1" x:Name="TextArgsTips" Text="{Binding [SR_JvmArgsHint], Source={x:Static langs:LanguageManager.Instance}}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12.5" VerticalAlignment="Top"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <hc:Divider Margin="0,14" x:Name="DivYggdrasilSet"/>
+
+                                    <Grid x:Name="GridYggdrasilSet">
+                                        <StackPanel>
+                                            <Label x:Name="LabelYggdrasilText" Content="{Binding [SR_YggdrasilConfig], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}" Padding="0" Margin="0,0,0,8"/>
+                                            <TextBox x:Name="YggdrasilAddr" AutoWordSelection="True" VerticalAlignment="Top" AcceptsReturn="True" TextWrapping="Wrap"/>
+                                            <WrapPanel Margin="0,8,0,0">
+                                                <Button Content="{Binding [SR_SetMSLAuth], Source={x:Static langs:LanguageManager.Instance}}" x:Name="YggMSL" Margin="0,0,8,4" Click="YggMSL_Click"/>
+                                                <Button Content="{Binding [SR_SetLittleskin], Source={x:Static langs:LanguageManager.Instance}}" x:Name="YggLittleskin" Margin="0,0,8,4" Click="YggLittleskin_Click"/>
+                                                <Button Content="{Binding [SR_YggDocs], Source={x:Static langs:LanguageManager.Instance}}" x:Name="YggDocs" Margin="0,0,0,4" Click="YggDocs_Click"/>
+                                            </WrapPanel>
+                                            <Grid Margin="0,4,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <iconPacks:PackIconMaterial Grid.Column="0" Kind="InformationOutline" Width="13" Height="13" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Top" Margin="0,2,6,0"/>
+                                                <TextBlock Grid.Column="1" x:Name="TextYggdrasilTips" Text="{Binding [SR_YggHint], Source={x:Static langs:LanguageManager.Instance}}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12.5" VerticalAlignment="Top"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <hc:Divider Margin="0,14"/>
+
+                                    <!-- Backup Settings -->
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                        <iconPacks:PackIconMaterial Kind="BackupRestore" Width="17" Height="17" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                        <Label Content="{Binding [SR_BackupSettings], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource BorderTitle}" Margin="0" VerticalAlignment="Center"/>
                                     </StackPanel>
-                                </Grid>
-                                <Grid>
-                                    <Button x:Name="refreahConfig" Content="{Binding [SR_Refresh], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource ButtonPrimary}" MinWidth="100" Padding="10,0" Height="35" FontSize="14" Click="refreahConfig_Click" HorizontalAlignment="Center" Margin="0,0,350,0"/>
-                                    <Button x:Name="doneBtn1" Content="{Binding [SR_SaveApply], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource ButtonPrimary}" MinWidth="100" Padding="10,0" Click="doneBtn1_Click" Height="35" FontSize="14" HorizontalAlignment="Center" />
-                                    <Button x:Name="getLaunchercode" Content="{Binding [SR_GenLaunchScript], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource ButtonPrimary}" MinWidth="100" Padding="10,0" Height="35" FontSize="14" Click="getLaunchercode_Click" HorizontalAlignment="Center" Margin="350,0,0,0"/>
-                                </Grid>
+                                    <Grid x:Name="GridBackupSet">
+                                        <StackPanel Grid.IsSharedSizeScope="True">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Label Grid.Column="0" Content="{Binding [SR_MaxBackups], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}" Padding="0" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                                <TextBox Grid.Column="1" x:Name="TextBackupMaxLimitCount" Text="20" InputMethod.IsInputMethodEnabled="False" PreviewTextInput="NumberValidationTextBox" Width="80" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                            </Grid>
+                                            <Grid Margin="0,10,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Label Grid.Column="0" Content="{Binding [SR_BackupWaitSec], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}" Padding="0" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                                <TextBox Grid.Column="1" x:Name="TextBackupDelay" Text="10" InputMethod.IsInputMethodEnabled="False" PreviewTextInput="NumberValidationTextBox" Width="80" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                            </Grid>
+                                            <Grid Margin="0,10,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="BackupPathLabel" MinWidth="135"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Label Grid.Column="0" Content="{Binding [SR_BackupLocation], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}" Padding="0" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                                <ComboBox Grid.Column="1" x:Name="ComboBackupPath" MinWidth="200" VerticalAlignment="Center" SelectionChanged="ComboBackupPath_SelectionChanged">
+                                                    <ComboBoxItem Content="{Binding [SR_BackupLocInServer], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                                    <ComboBoxItem Content="{Binding [SR_BackupLocOutServer], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                                    <ComboBoxItem Content="{Binding [SR_BackupLocCustom], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                                </ComboBox>
+                                                <Button Grid.Column="2" Content="{Binding [SR_OpenBackupDir], Source={x:Static langs:LanguageManager.Instance}}" x:Name="BtnOpenBackupFolder" Margin="8,0,0,0" Padding="12,0" VerticalAlignment="Center" Click="BtnOpenBackupFolder_Click"/>
+                                            </Grid>
+                                            <Grid Margin="0,10,0,0" x:Name="GridSelBackupPath">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="BackupPathLabel" MinWidth="135"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Label Grid.Column="0" Content="{Binding [SR_CustomBackupPathLabel], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}" Padding="0" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                                <TextBox x:Name="TextBackupPath" Grid.Column="1" MaxLines="1" VerticalAlignment="Center"/>
+                                                <Button x:Name="BtnSelBackupPath" Content="{Binding [SR_Browse], Source={x:Static langs:LanguageManager.Instance}}" Grid.Column="2" MinWidth="68" Padding="10,0" Margin="8,0,0,0" VerticalAlignment="Center" Click="BtnSelBackupPath_Click"/>
+                                            </Grid>
+                                            <Grid Margin="0,10,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <iconPacks:PackIconMaterial Grid.Column="0" Kind="InformationOutline" Width="13" Height="13" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Top" Margin="0,2,6,0"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding [SR_BackupCronTip], Source={x:Static langs:LanguageManager.Instance}}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12.5" VerticalAlignment="Top"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
                             </StackPanel>
-                        </StackPanel>
+                        </controls:MagicCard>
+                    </hc:ScrollViewer>
+
+                    <!-- Sticky Action Footer -->
+                    <controls:MagicCard Grid.Row="1" Margin="0,8,0,0" Padding="16,10">
+                        <DockPanel LastChildFill="False">
+                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="refreahConfig" MinWidth="96" Height="34" Padding="14,0" FontSize="13.5" Click="refreahConfig_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <iconPacks:PackIconMaterial Kind="Refresh" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding [SR_Refresh], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="getLaunchercode" MinWidth="120" Height="34" Padding="14,0" FontSize="13.5" Margin="8,0,0,0" Click="getLaunchercode_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <iconPacks:PackIconMaterial Kind="ScriptTextOutline" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding [SR_GenLaunchScript], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                            <Button x:Name="doneBtn1" DockPanel.Dock="Right" Style="{StaticResource ButtonPrimary}" MinWidth="130" Height="34" Padding="18,0" FontSize="13.5" FontWeight="SemiBold" Click="doneBtn1_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="ContentSaveOutline" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding [SR_SaveApply], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </DockPanel>
                     </controls:MagicCard>
-                </hc:ScrollViewer>
+                </Grid>
             </TabItem>
             <TabItem Header="{Binding [SR_ServerConfig], Source={x:Static langs:LanguageManager.Instance}}">
-                <hc:ScrollViewer x:Name="SettingsGrid" IsInertiaEnabled="True"/>
+                <ContentControl x:Name="SettingsGrid" Margin="0,8,0,0"/>
             </TabItem>
         </TabControl>
     </Grid>
