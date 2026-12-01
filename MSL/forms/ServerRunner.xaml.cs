@@ -766,7 +766,7 @@ namespace MSL
                 GetServerInfoLine = 0;
                 ServerPlayerList.Items.Clear();
                 ServerStateText = LanguageManager.Instance["SR_Running"];
-                ServerStateLab.Foreground = Brushes.Red;
+                ServerStateLab.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "SuccessBrush");
                 SolveProblemBtn.IsEnabled = false;
                 DashboardControlToggle.IsChecked = true;
                 ConsoleControlToggle.IsChecked = true;
@@ -796,7 +796,7 @@ namespace MSL
                 UpdateTitleServerState(isRunning: false, isLaunching: false);
 
                 ServerStateText = LanguageManager.Instance["SR_Closed"];
-                ServerStateLab.Foreground = Brushes.Green;
+                ServerStateLab.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "SecondaryTextBrush");
                 SolveProblemBtn.IsEnabled = true;
                 DashboardControlToggle.IsChecked = false;
                 ConsoleControlToggle.IsChecked = false;

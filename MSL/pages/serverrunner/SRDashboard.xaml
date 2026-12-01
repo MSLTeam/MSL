@@ -7,120 +7,482 @@
         xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
         xmlns:controls="clr-namespace:MSL.controls"
         xmlns:langs="clr-namespace:MSL.langs"
-        xmlns:local="clr-namespace:MSL" Style="{StaticResource AnimationControl}"
+        xmlns:local="clr-namespace:MSL"
+        Style="{StaticResource AnimationControl}"
         mc:Ignorable="d">
-    <Grid>
+    <UserControl.Resources>
+        <!-- 纯文本 Label 样式（兼容代码端 .Content 赋值并支持多行自动换行） -->
+        <Style x:Key="FlatInfoLabelStyle" TargetType="Label">
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Label">
+                        <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   FontSize="{TemplateBinding FontSize}"
+                                   FontWeight="{TemplateBinding FontWeight}"
+                                   LineHeight="17"
+                                   TextWrapping="Wrap"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 细长圆角胶囊进度条 -->
+        <Style x:Key="ModernFlatProgressBarStyle" TargetType="ProgressBar">
+            <Setter Property="Height" Value="7"/>
+            <Setter Property="Background" Value="{DynamicResource SecondaryRegionBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid x:Name="TemplateRoot" SnapsToDevicePixels="True">
+                            <Rectangle x:Name="PART_Track"
+                                       RadiusX="3.5" RadiusY="3.5"
+                                       Fill="{TemplateBinding Background}"/>
+                            <Decorator x:Name="PART_Indicator" HorizontalAlignment="Left">
+                                <Rectangle x:Name="Indicator"
+                                           RadiusX="3.5" RadiusY="3.5"
+                                           Fill="{TemplateBinding Foreground}"/>
+                            </Decorator>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 克制的次级危险描边按钮（崩溃检测） -->
+        <Style x:Key="SoftDangerOutlineButtonStyle" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                CornerRadius="8"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource LightDangerBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.78"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="14,12,14,12">
         <Grid.RowDefinitions>
-            <RowDefinition/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <Grid>
+
+        <!-- 第 1 层：运行状态与核心操作顶栏 -->
+        <controls:MagicCard Grid.Row="0" Title="" Padding="15,11">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 左侧：实例运行状态 -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="34" Height="34"
+                            CornerRadius="8"
+                            Background="{DynamicResource SideMenuBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            VerticalAlignment="Center">
+                        <iconPacks:PackIconMaterial Kind="ServerOutline"
+                                                    Width="16" Height="16"
+                                                    Foreground="{DynamicResource PrimaryBrush}"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding [SR_ServerStatus], Source={x:Static langs:LanguageManager.Instance}}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+                        <TextBlock FontSize="15" FontWeight="Bold" Margin="0,1,0,0">
+                            <Run x:Name="serverStateLab" Text="{Binding ServerStateText, Mode=OneWay}" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                        </TextBlock>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- 右侧：主操作按钮组 -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ToggleButton x:Name="controlServer1"
+                                  Height="36"
+                                  MinWidth="112"
+                                  Padding="14,0"
+                                  hc:BorderElement.CornerRadius="8"
+                                  hc:IconElement.Geometry="{StaticResource CheckedGeometry}"
+                                  hc:IconElement.Width="14"
+                                  FontSize="13"
+                                  FontWeight="SemiBold"
+                                  Cursor="Hand"
+                                  Click="controlServer1_Click"
+                                  MouseDoubleClick="controlServer1_MouseDoubleClick">
+                        <ToggleButton.Style>
+                            <Style TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonPrimary.NoCheckedBorder}">
+                                <Style.Triggers>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter Property="Content" Value="{Binding [Form_ServerRunner_Stop], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsChecked" Value="False">
+                                        <Setter Property="Content" Value="{Binding [Form_ServerRunner_Launch], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ToggleButton.Style>
+                    </ToggleButton>
+
+                    <Button x:Name="solveProblemBtn"
+                            Margin="8,0,0,0"
+                            Style="{StaticResource SoftDangerOutlineButtonStyle}"
+                            Click="solveProblemBtn_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="AlertCircleCheckOutline" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding [SR_CrashDetect], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="openServerDir"
+                            Margin="8,0,0,0"
+                            Height="36"
+                            Padding="13,0"
+                            hc:BorderElement.CornerRadius="8"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"
+                            Click="openServerDir_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="FolderOutline" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding [SR_OpenServerDir], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </controls:MagicCard>
+
+        <!-- 第 2 层：实时性能遥测三联卡（统一 3 行等高紧凑结构，消除下方留白） -->
+        <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="10"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <controls:MagicCard Grid.Column="0" Margin="5,10,5,10" Padding="0">
-                <hc:ScrollViewer IsInertiaEnabled="True" Margin="5" Padding="5">
-                    <StackPanel>
-                        <Label Content="{Binding [SR_ServerBasicInfo], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource BorderTitle}"/>
-                        <Grid>
-                            <Grid.Resources>
-                                <Style TargetType="Label" BasedOn="{StaticResource {x:Type Label}}">
-                                    <Setter Property="HorizontalAlignment" Value="Stretch"/>
-                                    <Setter Property="VerticalAlignment" Value="Center"/>
-                                    <Setter Property="Height" Value="32"/>
-                                    <Setter Property="Margin" Value="10,0,0,0"/>
-                                    <Setter Property="FontSize" Value="14"/>
-                                </Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-                                    <Setter Property="VerticalAlignment" Value="Center"/>
-                                    <Setter Property="Margin" Value="10,0,0,0"/>
-                                    <Setter Property="FontSize" Value="14"/>
-                                </Style>
-                            </Grid.Resources>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="45"/>
-                                <RowDefinition Height="45"/>
-                                <RowDefinition Height="45"/>
-                                <RowDefinition Height="45"/>
-                                <RowDefinition Height="45"/>
-                                <RowDefinition Height="45"/>
-                                <RowDefinition Height="45"/>
-                            </Grid.RowDefinitions>
-                            <Label Grid.Row="0">
-                                <TextBlock>
-                                    <Run Text="{Binding [SR_ServerStatus], Source={x:Static langs:LanguageManager.Instance}, Mode=OneWay}"/>
-                                    <Run Text=": "/>
-                                    <Run x:Name="serverStateLab" Text="{Binding ServerStateText, Mode=OneWay}" Foreground="Green"/>
-                                </TextBlock>
-                            </Label>
-                            <Label Grid.Row="1" x:Name="onlineModeLab">
-                                <TextBlock>
-                                    <Run Text="{Binding [SR_OnlineMode], Source={x:Static langs:LanguageManager.Instance}, Mode=OneWay}"/>
-                                    <Run Text=": "/>
-                                    <Run Text="{Binding OnlineModeText, Mode=OneWay}" Foreground="{DynamicResource DarkPrimaryBrush}"/>
-                                </TextBlock>
-                            </Label>
-                            <Label Grid.Row="2" x:Name="gameTypeLab">
-                                <TextBlock>
-                                    <Run Text="{Binding [SR_GameMode], Source={x:Static langs:LanguageManager.Instance}, Mode=OneWay}"/>
-                                    <Run Text=": "/>
-                                    <Run Text="{Binding GameTypeText, Mode=OneWay}" Foreground="{DynamicResource DarkPrimaryBrush}"/>
-                                </TextBlock>
-                            </Label>
-                            <Label Grid.Row="3" x:Name="gameDifficultyLab">
-                                <TextBlock>
-                                    <Run Text="{Binding [SR_GameDifficulty], Source={x:Static langs:LanguageManager.Instance}, Mode=OneWay}"/>
-                                    <Run Text=": "/>
-                                    <Run Text="{Binding GameDifficultyText, Mode=OneWay}" Foreground="{DynamicResource DarkPrimaryBrush}"/>
-                                </TextBlock>
-                            </Label>
-                            <Label Grid.Row="4" x:Name="serverIPLab">
-                                <TextBlock>
-                                    <Run Text="{Binding [SR_ServerIP], Source={x:Static langs:LanguageManager.Instance}, Mode=OneWay}"/>
-                                    <Run Text=": "/>
-                                    <Run Text="{Binding ServerIPText, Mode=OneWay}" Foreground="{DynamicResource DarkPrimaryBrush}"/>
-                                </TextBlock>
-                            </Label>
-                            <Label Grid.Row="5" x:Name="localServerIPLab">
-                                <TextBlock>
-                                    <Run Text="{Binding [SR_LocalIP], Source={x:Static langs:LanguageManager.Instance}, Mode=OneWay}"/>
-                                    <Run Text=": "/>
-                                    <Run Text="{Binding LocalIPText, Mode=OneWay}" Foreground="{DynamicResource DarkPrimaryBrush}"/>
-                                </TextBlock>
-                            </Label>
-                            <TextBlock Grid.Row="6" Text="{Binding [SR_RemoteIP], Source={x:Static langs:LanguageManager.Instance}}"/>
-                            <Button Grid.Row="6" x:Name="gotoFrpc" HorizontalAlignment="Stretch" Margin="90,0,0,0" VerticalAlignment="Center" Height="32" Content="{Binding [SR_ClickToGet], Source={x:Static langs:LanguageManager.Instance}}" FontSize="14" Click="gotoFrpc_Click"/>
+
+            <!-- CPU 卡 -->
+            <controls:MagicCard Grid.Column="0" Title="" Padding="13,11">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <iconPacks:PackIconMaterial Kind="Cpu64Bit" Width="12.5" Height="12.5" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBlock Text="CPU" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Label x:Name="cpuInfoLab"
+                           Grid.Row="1"
+                           Margin="0,4,0,7"
+                           Style="{StaticResource FlatInfoLabelStyle}"
+                           FontSize="13.5"
+                           FontWeight="Bold"
+                           Content="{Binding [SR_CPUUsage], Source={x:Static langs:LanguageManager.Instance}}"/>
+                    <ProgressBar x:Name="cpuInfoBar"
+                                 Grid.Row="2"
+                                 Style="{StaticResource ModernFlatProgressBarStyle}"/>
+                </Grid>
+            </controls:MagicCard>
+
+            <!-- 系统内存卡 -->
+            <controls:MagicCard Grid.Column="2" Title="" Padding="13,11">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <iconPacks:PackIconMaterial Grid.Column="0" Kind="Memory" Width="12.5" Height="12.5" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <Label x:Name="memoryInfoLab"
+                               Grid.Column="1"
+                               Style="{StaticResource FlatInfoLabelStyle}"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               FontSize="11"
+                               Content="{Binding [SR_MemUsage], Source={x:Static langs:LanguageManager.Instance}}"/>
+                    </Grid>
+                    <Label x:Name="usedMemoryLab"
+                           Grid.Row="1"
+                           Margin="0,4,0,7"
+                           Style="{StaticResource FlatInfoLabelStyle}"
+                           FontSize="13.5"
+                           FontWeight="Bold"
+                           Content="{Binding [SR_SysMemUsed], Source={x:Static langs:LanguageManager.Instance}}"/>
+                    <ProgressBar x:Name="memoryInfoBar"
+                                 Grid.Row="2"
+                                 Style="{StaticResource ModernFlatProgressBarStyle}"/>
+                </Grid>
+            </controls:MagicCard>
+
+            <!-- 服务端进程内存卡 -->
+            <controls:MagicCard Grid.Column="4" Title="" Padding="13,11">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <iconPacks:PackIconMaterial Kind="ApplicationCogOutline" Width="12.5" Height="12.5" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <TextBlock Text="JVM / Process" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Label x:Name="processMemoryInfoLab"
+                           Grid.Row="1"
+                           Margin="0,4,0,7"
+                           Style="{StaticResource FlatInfoLabelStyle}"
+                           FontSize="13.5"
+                           FontWeight="Bold"
+                           Content="{Binding [SR_SysMemFree], Source={x:Static langs:LanguageManager.Instance}}"/>
+                    <ProgressBar x:Name="processMemoryInfoBar"
+                                 Grid.Row="2"
+                                 Style="{StaticResource ModernFlatProgressBarStyle}"/>
+                </Grid>
+            </controls:MagicCard>
+        </Grid>
+
+        <!-- 第 3 层：左栏连接/实例属性 + 右栏实时日志与玩家列表 -->
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.92*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="1.15*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 左栏：实例详细信息 -->
+            <controls:MagicCard Grid.Column="0" Title="" Padding="15,12">
+                <hc:ScrollViewer IsInertiaEnabled="True" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,4,0">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <iconPacks:PackIconMaterial Kind="InformationOutline"
+                                                        Width="15" Height="15"
+                                                        Foreground="{DynamicResource PrimaryBrush}"
+                                                        VerticalAlignment="Center"
+                                                        Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding [SR_ServerBasicInfo], Source={x:Static langs:LanguageManager.Instance}}"
+                                       FontSize="14.5"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- 直接排在 MagicCard 内的干净键值行（避免多余灰框嵌套） -->
+                        <Grid Margin="2,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <iconPacks:PackIconMaterial Kind="IpNetworkOutline" Width="12.5" Height="12.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{Binding [SR_ServerIP], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" x:Name="serverIPLab" Text="{Binding ServerIPText, Mode=OneWay}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </Grid>
-                        <Label Margin="0,20,0,0" Content="{Binding [SR_SysUsage], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource BorderTitle}"/>
-                        <Grid Margin="0,10,0,20">
-                            <Label x:Name="cpuInfoLab" Content="{Binding [SR_CPUUsage], Source={x:Static langs:LanguageManager.Instance}}" Height="30" VerticalAlignment="Top" HorizontalAlignment="Stretch"/>
-                            <ProgressBar x:Name="cpuInfoBar" Style="{StaticResource ProgressBarFlat}" Height="25" Margin="0,40,0,0" VerticalAlignment="Top"/>
-                            <Label x:Name="memoryInfoLab" Content="{Binding [SR_MemUsage], Source={x:Static langs:LanguageManager.Instance}}" Height="60" Margin="0,80,0,0" VerticalAlignment="Top" HorizontalAlignment="Stretch"/>
-                            <Label x:Name="usedMemoryLab" Content="{Binding [SR_SysMemUsed], Source={x:Static langs:LanguageManager.Instance}}" Height="30" Margin="0,150,0,0" VerticalAlignment="Top" HorizontalAlignment="Stretch"/>
-                            <ProgressBar x:Name="memoryInfoBar" Style="{StaticResource ProgressBarFlat}" Height="25" Margin="0,190,0,0" VerticalAlignment="Top"/>
-                            <Label x:Name="processMemoryInfoLab" Content="{Binding [SR_SysMemFree], Source={x:Static langs:LanguageManager.Instance}}" Height="30" Margin="0,225,0,0" HorizontalAlignment="Stretch" VerticalAlignment="Top"/>
-                            <ProgressBar x:Name="processMemoryInfoBar" Style="{StaticResource ProgressBarFlat}" Height="25" Margin="0,265,0,0" VerticalAlignment="Top"/>
+
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Opacity="0.65"/>
+
+                        <Grid Margin="2,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <iconPacks:PackIconMaterial Kind="LanConnect" Width="12.5" Height="12.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{Binding [SR_LocalIP], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" x:Name="localServerIPLab" Text="{Binding LocalIPText, Mode=OneWay}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Opacity="0.65"/>
+
+                        <Grid Margin="2,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <iconPacks:PackIconMaterial Kind="Earth" Width="12.5" Height="12.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{Binding [SR_RemoteIP], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    x:Name="gotoFrpc"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Height="24"
+                                    Padding="10,0"
+                                    FontSize="11.5"
+                                    Cursor="Hand"
+                                    hc:BorderElement.CornerRadius="6"
+                                    Content="{Binding [SR_ClickToGet], Source={x:Static langs:LanguageManager.Instance}}"
+                                    Click="gotoFrpc_Click"/>
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Opacity="0.65"/>
+
+                        <Grid Margin="2,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <iconPacks:PackIconMaterial Kind="ShieldAccountOutline" Width="12.5" Height="12.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{Binding [SR_OnlineMode], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" x:Name="onlineModeLab" Text="{Binding OnlineModeText, Mode=OneWay}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Opacity="0.65"/>
+
+                        <Grid Margin="2,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <iconPacks:PackIconMaterial Kind="GamepadVariantOutline" Width="12.5" Height="12.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{Binding [SR_GameMode], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" x:Name="gameTypeLab" Text="{Binding GameTypeText, Mode=OneWay}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Opacity="0.65"/>
+
+                        <Grid Margin="2,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <iconPacks:PackIconMaterial Kind="TuneVariant" Width="12.5" Height="12.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{Binding [SR_GameDifficulty], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" x:Name="gameDifficultyLab" Text="{Binding GameDifficultyText, Mode=OneWay}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                         </Grid>
                     </StackPanel>
                 </hc:ScrollViewer>
             </controls:MagicCard>
-            <Grid Grid.Column="1">
+
+            <!-- 右栏：日志预览 + 玩家列表 -->
+            <Grid Grid.Column="2">
                 <Grid.RowDefinitions>
-                    <RowDefinition/>
-                    <RowDefinition/>
+                    <RowDefinition Height="1.15*"/>
+                    <RowDefinition Height="10"/>
+                    <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <Border Grid.Row="0" Style="{StaticResource MagicBorder}" Margin="0,10,10,10" VerticalAlignment="Stretch" >
+
+                <!-- 日志输出 -->
+                <controls:MagicCard Grid.Row="0" Title="" Padding="14,11">
                     <Grid>
-                        <Label Content="{Binding [SR_LogOutput], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource BorderTitle}"/>
-                        <TextBox x:Name="previewOutlog" Margin="5,35,5,5" IsReadOnly="True" TextWrapping="Wrap" VerticalContentAlignment="Top" FontSize="14" Padding="10" VerticalScrollBarVisibility="Auto"/>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                            <iconPacks:PackIconMaterial Kind="ConsoleLine"
+                                                        Width="15" Height="15"
+                                                        Foreground="{DynamicResource PrimaryBrush}"
+                                                        VerticalAlignment="Center"
+                                                        Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding [SR_LogOutput], Source={x:Static langs:LanguageManager.Instance}}"
+                                       FontSize="14.5"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <TextBox x:Name="previewOutlog"
+                                 Grid.Row="1"
+                                 IsReadOnly="True"
+                                 TextWrapping="Wrap"
+                                 VerticalContentAlignment="Top"
+                                 FontSize="12"
+                                 Padding="10,8"
+                                 Background="{DynamicResource SecondaryRegionBrush}"
+                                 BorderBrush="{DynamicResource BorderBrush}"
+                                 BorderThickness="1"
+                                 hc:BorderElement.CornerRadius="8"
+                                 VerticalScrollBarVisibility="Auto"/>
                     </Grid>
-                </Border>
-                <Border Grid.Row="1" Style="{StaticResource MagicBorder}" VerticalAlignment="Stretch" Margin="0,0,10,10" >
+                </controls:MagicCard>
+
+                <!-- 玩家列表 -->
+                <controls:MagicCard Grid.Row="2" Title="" Padding="14,11">
                     <Grid>
-                        <Label Content="{Binding [SR_PlayerList], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource BorderTitle}"/>
-                        <ListBox x:Name="serverPlayerList" hc:ScrollViewer.HorizontalScrollBarVisibility="Auto" hc:Empty.ShowEmpty="true" Margin="5,35,5,5">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                            <iconPacks:PackIconMaterial Kind="AccountGroupOutline"
+                                                        Width="15" Height="15"
+                                                        Foreground="{DynamicResource PrimaryBrush}"
+                                                        VerticalAlignment="Center"
+                                                        Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding [SR_PlayerList], Source={x:Static langs:LanguageManager.Instance}}"
+                                       FontSize="14.5"
+                                       FontWeight="Bold"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <ListBox x:Name="serverPlayerList"
+                                 Grid.Row="1"
+                                 Background="{DynamicResource SecondaryRegionBrush}"
+                                 BorderBrush="{DynamicResource BorderBrush}"
+                                 BorderThickness="1"
+                                 hc:BorderElement.CornerRadius="8"
+                                 Padding="4"
+                                 hc:ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                 hc:Empty.ShowEmpty="true">
                             <ListBox.ContextMenu>
                                 <ContextMenu>
                                     <MenuItem x:Name="copyPlayer" Click="copyPlayer_Click" Header="{Binding [SR_CopyInfo], Source={x:Static langs:LanguageManager.Instance}}">
@@ -142,38 +504,8 @@
                             </ListBox.ContextMenu>
                         </ListBox>
                     </Grid>
-                </Border>
+                </controls:MagicCard>
             </Grid>
-        </Grid>
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <ToggleButton x:Name="controlServer1" Grid.Column="0" hc:IconElement.Geometry="{StaticResource CheckedGeometry}" hc:IconElement.Width="18" FontSize="14" Margin="10,0,10,10" Click="controlServer1_Click" MouseDoubleClick="controlServer1_MouseDoubleClick">
-                <ToggleButton.Style>
-                    <Style TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonPrimary.NoCheckedBorder}">
-                        <Style.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter Property="Content" Value="{Binding [Form_ServerRunner_Stop], Source={x:Static langs:LanguageManager.Instance}}" />
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="False">
-                                <Setter Property="Content" Value="{Binding [Form_ServerRunner_Launch], Source={x:Static langs:LanguageManager.Instance}}" />
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </ToggleButton.Style>
-            </ToggleButton>
-            <Button x:Name="solveProblemBtn" Grid.Column="1" hc:IconElement.Geometry="{StaticResource AskGeometry}" hc:IconElement.Height="18" Style="{StaticResource ButtonDanger}" Content="{Binding [SR_CrashDetect], Source={x:Static langs:LanguageManager.Instance}}"  Click="solveProblemBtn_Click" FontSize="14" VerticalAlignment="Stretch" Margin="0,0,10,10" HorizontalAlignment="Stretch"/>
-            <Button x:Name="openServerDir" Grid.Column="2" Height="60" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" Margin="0,0,10,10" FontSize="14" Click="openServerDir_Click">
-                <Button.Content>
-                    <hc:UniformSpacingPanel Orientation="Horizontal" Spacing="5">
-                        <iconPacks:PackIconMaterial Kind="Folder"/>
-                        <TextBlock Text="{Binding [SR_OpenServerDir], Source={x:Static langs:LanguageManager.Instance}}"/>
-                    </hc:UniformSpacingPanel>
-                </Button.Content>
-            </Button>
         </Grid>
     </Grid>
 </UserControl>

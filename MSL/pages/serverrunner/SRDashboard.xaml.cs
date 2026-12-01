@@ -11,6 +11,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -269,7 +270,8 @@ namespace MSL.pages.serverrunner
                 double allMemory = data.TotalMemoryGB;
                 double usedMemory = allMemory - (data.RamAvailableMB / 1024.0);
 
-                memoryInfoLab.Content = string.Format(LanguageManager.Instance["SR_MemInfoFormat"], $"{allMemory:f2}", $"{usedMemory:f2}", $"{data.RamAvailableMB / 1024f:f2}");
+                string rawMemInfo = string.Format(LanguageManager.Instance["SR_MemInfoFormat"], $"{allMemory:f2}", $"{usedMemory:f2}", $"{data.RamAvailableMB / 1024f:f2}");
+                memoryInfoLab.Content = rawMemInfo.Replace("\r\n", " · ").Replace("\n", " · ");
                 double usedPct = usedMemory / allMemory;
                 memoryInfoBar.Value = usedPct * 100;
                 processMemoryInfoBar.Value = (processMem / allMemory) * 100;
@@ -345,7 +347,7 @@ namespace MSL.pages.serverrunner
             if (isRunning)
             {
                 ServerStateText = LanguageManager.Instance["SR_Running"];
-                serverStateLab.Foreground = Brushes.Red;
+                serverStateLab.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "SuccessBrush");
                 solveProblemBtn.IsEnabled = false;
                 controlServer1.IsChecked = true;
 
@@ -357,7 +359,7 @@ namespace MSL.pages.serverrunner
             else
             {
                 ServerStateText = LanguageManager.Instance["SR_Closed"];
-                serverStateLab.Foreground = Brushes.Green;
+                serverStateLab.SetResourceReference(System.Windows.Documents.TextElement.ForegroundProperty, "SecondaryTextBrush");
                 solveProblemBtn.IsEnabled = true;
                 controlServer1.IsChecked = false;
             }
