@@ -19,6 +19,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -250,7 +251,7 @@ namespace MSL
         #region 皮肤
         private void ChangeSkinStyle()
         {
-            SkinHelper.ApplySkin(this, SideMenuPanel);
+            SkinHelper.ApplySkin(this, ShellBodyGrid, ContentBorder);
         }
         #endregion
 
@@ -279,6 +280,7 @@ namespace MSL
                 _consolePage.ServerStartedEvent();
                 _dashboardPage.UpdateServerState(true);
                 _dashboardPage.ServerStateText = LanguageManager.Instance["SR_Launched"];
+                UpdateTitleServerState(isRunning: true, isLaunching: false);
                 _dashboardPage.GetServerInfoSys();
             });
         }
@@ -722,6 +724,35 @@ namespace MSL
 
         #region 控件状态
 
+        private void UpdateTitleServerState(bool isRunning, bool isLaunching)
+        {
+            if (TitleStateDot == null || TitleStateText == null) return;
+
+            string langKey = !isRunning ? "SR_Closed" : (isLaunching ? "SR_Launching" : "SR_Launched");
+            TitleStateText.SetBinding(
+                TextBlock.TextProperty,
+                new Binding($"[{langKey}]") { Source = LanguageManager.Instance });
+
+            if (!isRunning)
+            {
+                TitleStateDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "SecondaryTextBrush");
+                TitleStateDot.Opacity = 0.6;
+                TitleStateText.SetResourceReference(TextBlock.ForegroundProperty, "SecondaryTextBrush");
+            }
+            else if (isLaunching)
+            {
+                TitleStateDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "WarningBrush");
+                TitleStateDot.Opacity = 1.0;
+                TitleStateText.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryTextBrush");
+            }
+            else
+            {
+                TitleStateDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "SuccessBrush");
+                TitleStateDot.Opacity = 1.0;
+                TitleStateText.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryTextBrush");
+            }
+        }
+
         public void ChangeControlsState(bool isEnable = true)
         {
             if (isEnable)
@@ -731,6 +762,7 @@ namespace MSL
                     ServerList.RunningServers.Add(RserverID);
                 }
                 NotifyServerStateChange();
+                UpdateTitleServerState(isRunning: true, isLaunching: true);
                 GetServerInfoLine = 0;
                 ServerPlayerList.Items.Clear();
                 ServerStateText = LanguageManager.Instance["SR_Running"];
@@ -761,6 +793,7 @@ namespace MSL
                     ServerList.RunningServers.Remove(RserverID);
                 }
                 NotifyServerStateChange();
+                UpdateTitleServerState(isRunning: false, isLaunching: false);
 
                 ServerStateText = LanguageManager.Instance["SR_Closed"];
                 ServerStateLab.Foreground = Brushes.Green;

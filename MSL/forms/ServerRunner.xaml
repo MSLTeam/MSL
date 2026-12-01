@@ -12,18 +12,39 @@
         Title="ServerRunner"
         Height="500" Width="800"
         MinHeight="500" MinWidth="800"
+        Style="{StaticResource ModernShellWindowStyle}"
         Background="{DynamicResource BackgroundBrush}"
-        NonClientAreaBackground="{DynamicResource DarkPrimaryBrush}"
-        NonClientAreaHeight="40" NonClientAreaFontsize="14" NonClientAreaIconWidth="20" NonClientAreaIconHeight="20"
         Icon="../icon.ico" WindowStartupLocation="CenterScreen"
         Loaded="Window_Loaded" Closing="Window_Closing" Activated="Window_Activated" Deactivated="Window_Deactivated">
+    <hc:Window.NonClientAreaContent>
+        <Grid Margin="10,0,8,0">
+            <Border Style="{StaticResource ShellHeaderPillStyle}"
+                    HorizontalAlignment="Left"
+                    IsHitTestVisible="False">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse x:Name="TitleStateDot"
+                             Width="7" Height="7"
+                             Margin="0,0,6,0"
+                             VerticalAlignment="Center"
+                             Fill="{DynamicResource SecondaryTextBrush}"
+                             Opacity="0.6"/>
+                    <TextBlock x:Name="TitleStateText"
+                               Text="{Binding [SR_Closed], Source={x:Static langs:LanguageManager.Instance}}"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </hc:Window.NonClientAreaContent>
     <Grid x:Name="MainGrid">
-        <Grid>
+        <Grid x:Name="ShellBodyGrid" Background="{DynamicResource ShellSideMenuBrush}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <StackPanel x:Name="SideMenuPanel" Background="{DynamicResource SideMenuBrush}">
+            <Grid x:Name="SideMenuPanel" Background="Transparent">
                 <ListBox x:Name="SideMenu" Style="{StaticResource ListBoxSideMenuStyle}" SelectionChanged="SideMenu_SelectionChanged">
                     <ListBoxItem>
                         <controls:ListBoxSideMenu IconKind="HomeOutline" Text="{Binding [SR_Dashboard], Source={x:Static langs:LanguageManager.Instance}}"/>
@@ -44,11 +65,17 @@
                         <controls:ListBoxSideMenu IconKind="TimerOutline" Text="{Binding [SR_ScheduledTasks], Source={x:Static langs:LanguageManager.Instance}}"/>
                     </ListBoxItem>
                 </ListBox>
-            </StackPanel>
-            <ContentControl x:Name="pageContent" Grid.Column="1"/>
-            <ScrollViewer x:Name="GrowlScrollViewer" Grid.Column="1" VerticalScrollBarVisibility="Hidden" HorizontalAlignment="Right" VerticalAlignment="Top">
-                <StackPanel x:Name="GrowlPanel" hc:Growl.GrowlParent="True" VerticalAlignment="Top" Margin="0,0,0,10" />
-            </ScrollViewer>
+            </Grid>
+            <Border x:Name="ContentBorder" Grid.Column="1" Style="{StaticResource ShellContentContainerStyle}">
+                <Border Style="{StaticResource ShellContentClipStyle}">
+                    <Grid>
+                        <ContentControl x:Name="pageContent"/>
+                        <ScrollViewer x:Name="GrowlScrollViewer" VerticalScrollBarVisibility="Hidden" HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <StackPanel x:Name="GrowlPanel" hc:Growl.GrowlParent="True" VerticalAlignment="Top" Margin="0,6,0,10" />
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Border>
         </Grid>
     </Grid>
 </hc:Window>

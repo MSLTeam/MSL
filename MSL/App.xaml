@@ -23,6 +23,13 @@
                             <!-- 侧边栏项底色：基础透明度 0（平时不可见），hover 时模板只动画透明度。
                                  浅色模式用比原来 Gray 更浅的灰，避免压浅色背景。 -->
                             <SolidColorBrush x:Key="SideMenuItemBrush" Color="#C8C8C8" Opacity="0" />
+                            <SolidColorBrush x:Key="ShellTitleBarBrush" Color="#EEF4F9" />
+                            <SolidColorBrush x:Key="ShellSideMenuBrush" Color="#EEF4F9" />
+                            <SolidColorBrush x:Key="SideMenuHoverBrush" Color="#E3ECF5" />
+                            <SolidColorBrush x:Key="SideMenuSelectedBrush" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="SideMenuSelectedBorderBrush" Color="#D6E0EB" />
+                            <SolidColorBrush x:Key="ShellPillBackgroundBrush" Color="#FFFFFF" />
+                            <SolidColorBrush x:Key="ShellDividerBrush" Color="#DCE4EE" />
                             <SolidColorBrush x:Key="GoldSponsorBackground" Color="#FFFDF7" />
                             <SolidColorBrush x:Key="GoldSponsorBorder" Color="#F8CA8E" />
                             <SolidColorBrush x:Key="NormalSponsorBackground" Color="#F6F6F7" />
@@ -36,6 +43,13 @@
                             <SolidColorBrush x:Key="SideMenuBrush" Color="#1D1E1F" Opacity="0.7" />
                             <!-- 深色模式保持原来 Gray 的观感 -->
                             <SolidColorBrush x:Key="SideMenuItemBrush" Color="#808080" Opacity="0" />
+                            <SolidColorBrush x:Key="ShellTitleBarBrush" Color="#1C1D1F" />
+                            <SolidColorBrush x:Key="ShellSideMenuBrush" Color="#1C1D1F" />
+                            <SolidColorBrush x:Key="SideMenuHoverBrush" Color="#25272B" />
+                            <SolidColorBrush x:Key="SideMenuSelectedBrush" Color="#2A2D32" />
+                            <SolidColorBrush x:Key="SideMenuSelectedBorderBrush" Color="#35383F" />
+                            <SolidColorBrush x:Key="ShellPillBackgroundBrush" Color="#27292D" />
+                            <SolidColorBrush x:Key="ShellDividerBrush" Color="#2B2E33" />
                             <SolidColorBrush x:Key="GoldSponsorBackground" Color="#2A2218" />
                             <SolidColorBrush x:Key="GoldSponsorBorder" Color="#D97706" />
                             <SolidColorBrush x:Key="NormalSponsorBackground" Color="#282828" />
@@ -44,6 +58,7 @@
                     </hc:ThemeResources.ThemeDictionaries>
                 </hc:ThemeResources>
                 <hc:Theme/>
+                <ResourceDictionary Source="controls/ShellStyles.xaml"/>
                 <!-- Other merged dictionaries here -->
             </ResourceDictionary.MergedDictionaries>
             <!-- Other app resources here -->

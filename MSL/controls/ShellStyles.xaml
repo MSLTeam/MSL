@@ -1,0 +1,366 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:hc="https://handyorg.github.io/handycontrol"
+                    xmlns:hcConverter="clr-namespace:HandyControl.Tools.Converter;assembly=HandyControl"
+                    xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks">
+
+    <hcConverter:BorderClipConverter x:Key="ShellBorderClipConverter"/>
+
+    <!-- 内容区外框：四角 12px 内凹圆角 + 1px 连续冷调边框，配合右/下 8px 外框留白形成完整悬浮圆角画布 -->
+    <Style x:Key="ShellContentContainerStyle" TargetType="Border">
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Margin" Value="0,0,8,8"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ShellDividerBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+    </Style>
+
+    <!-- 内容区内部裁剪层：按四角 11px 圆角裁剪 Frame/滚动视图，防止子页面内容溢出任意圆角边界 -->
+    <Style x:Key="ShellContentClipStyle" TargetType="Border">
+        <Setter Property="CornerRadius" Value="11"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Clip">
+            <Setter.Value>
+                <MultiBinding Converter="{StaticResource ShellBorderClipConverter}">
+                    <Binding Path="ActualWidth" RelativeSource="{RelativeSource Self}"/>
+                    <Binding Path="ActualHeight" RelativeSource="{RelativeSource Self}"/>
+                    <Binding Path="CornerRadius" RelativeSource="{RelativeSource Self}"/>
+                </MultiBinding>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 顶栏轻量化胶囊标签样式（对齐整体外壳层级） -->
+    <Style x:Key="ShellHeaderPillStyle" TargetType="Border">
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="Padding" Value="8,2.5"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Background" Value="{DynamicResource ShellPillBackgroundBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource SideMenuSelectedBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+
+    <!-- 顶栏图标快捷按钮样式（主题切换等） -->
+    <Style x:Key="ShellHeaderIconButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="30"/>
+        <Setter Property="Height" Value="28"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="BtnBorder"
+                            CornerRadius="7"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource SideMenuHoverBrush}"/>
+                            <Setter TargetName="BtnBorder" Property="BorderBrush" Value="{DynamicResource ShellDividerBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="BtnBorder" Property="Opacity" Value="0.72"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="BtnBorder" Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 顶栏右上角窗口控制按钮基础模板：与 NonClientAreaHeight 等高，修复 HandyControl 默认 29px 悬空错位 -->
+    <Style x:Key="ShellCaptionButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="46"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 现代外壳窗口样式：供 MainWindow 与 ServerRunner 共用 -->
+    <Style x:Key="ModernShellWindowStyle" BasedOn="{hc:StaticResource WindowWin10}" TargetType="hc:Window">
+        <Setter Property="NonClientAreaHeight" Value="42"/>
+        <Setter Property="NonClientAreaFontsize" Value="13.5"/>
+        <Setter Property="NonClientAreaIconWidth" Value="18"/>
+        <Setter Property="NonClientAreaIconHeight" Value="18"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource ShellDividerBrush}"/>
+        <Setter Property="NonClientAreaBackground" Value="{DynamicResource ShellTitleBarBrush}"/>
+        <Setter Property="NonClientAreaForeground" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="CloseButtonForeground" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="CloseButtonHoverBackground" Value="#E81123"/>
+        <Setter Property="CloseButtonHoverForeground" Value="White"/>
+        <Setter Property="OtherButtonForeground" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="OtherButtonHoverBackground" Value="{DynamicResource SideMenuHoverBrush}"/>
+        <Setter Property="OtherButtonHoverForeground" Value="{DynamicResource PrimaryTextBrush}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="hc:Window">
+                    <Border SnapsToDevicePixels="True"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            Background="{TemplateBinding Background}">
+                        <Grid Margin="{TemplateBinding Padding}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- 顶部栏（保持 PART_NonClientArea 名称以兼容 HandyControl Window 逻辑） -->
+                            <Grid x:Name="PART_NonClientArea"
+                                  Grid.Row="0"
+                                  Height="{TemplateBinding NonClientAreaHeight}"
+                                  Background="{TemplateBinding NonClientAreaBackground}"
+                                  TextElement.Foreground="{TemplateBinding NonClientAreaForeground}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <!-- 左侧：应用图标 + 窗口标题 + 自定义顶栏内容 -->
+                                <Grid Grid.Column="0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Button x:Name="ButtonIcon"
+                                            Grid.Column="0"
+                                            Command="{x:Static SystemCommands.ShowSystemMenuCommand}"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Padding="0"
+                                            Margin="14,0,0,0"
+                                            VerticalAlignment="Center"
+                                            WindowChrome.IsHitTestVisibleInChrome="True">
+                                        <Button.InputBindings>
+                                            <MouseBinding MouseAction="LeftDoubleClick" Command="{x:Static SystemCommands.CloseWindowCommand}"/>
+                                        </Button.InputBindings>
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="Transparent">
+                                                    <ContentPresenter/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                        <Image IsHitTestVisible="False"
+                                               Source="{TemplateBinding Icon}"
+                                               VerticalAlignment="Center"
+                                               RenderOptions.BitmapScalingMode="HighQuality"
+                                               Width="{TemplateBinding NonClientAreaIconWidth}"
+                                               Height="{TemplateBinding NonClientAreaIconHeight}"/>
+                                    </Button>
+
+                                    <TextBlock x:Name="TitleTextBlock"
+                                               Grid.Column="1"
+                                               Text="{TemplateBinding Title}"
+                                               Foreground="{TemplateBinding NonClientAreaForeground}"
+                                               Padding="9,0,0,0"
+                                               FontSize="{TemplateBinding NonClientAreaFontsize}"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center"
+                                               HorizontalAlignment="{TemplateBinding TitleAlignment}"
+                                               Margin="{TemplateBinding TitleMargin}"
+                                               TextTrimming="CharacterEllipsis"/>
+
+                                    <ContentPresenter x:Name="ContentPresenterMain"
+                                                      Grid.Column="2"
+                                                      WindowChrome.IsHitTestVisibleInChrome="True"
+                                                      VerticalAlignment="Stretch"
+                                                      Content="{TemplateBinding NonClientAreaContent}"/>
+                                </Grid>
+
+                                <!-- 右侧：等高 Win11 风格窗口控制三键 -->
+                                <StackPanel x:Name="ButtonPanel"
+                                            Grid.Column="1"
+                                            Orientation="Horizontal"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Stretch"
+                                            UseLayoutRounding="True"
+                                            WindowChrome.IsHitTestVisibleInChrome="True">
+                                    <Button x:Name="ButtonMin"
+                                            Style="{StaticResource ShellCaptionButtonStyle}"
+                                            Height="{TemplateBinding NonClientAreaHeight}"
+                                            Background="{TemplateBinding OtherButtonBackground}"
+                                            Foreground="{TemplateBinding OtherButtonForeground}"
+                                            Command="SystemCommands.MinimizeWindowCommand">
+                                        <Path Width="10" Height="10"
+                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                              StrokeThickness="1"
+                                              SnapsToDevicePixels="True"
+                                              Data="M 0,4.5 H 10"/>
+                                    </Button>
+                                    <Button x:Name="ButtonMax"
+                                            Style="{StaticResource ShellCaptionButtonStyle}"
+                                            Height="{TemplateBinding NonClientAreaHeight}"
+                                            Background="{TemplateBinding OtherButtonBackground}"
+                                            Foreground="{TemplateBinding OtherButtonForeground}"
+                                            Command="SystemCommands.MaximizeWindowCommand">
+                                        <Path Width="10" Height="10"
+                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                              StrokeThickness="1"
+                                              SnapsToDevicePixels="True"
+                                              Data="M 0.5,0.5 H 9.5 V 9.5 H 0.5 Z"/>
+                                    </Button>
+                                    <Button x:Name="ButtonRestore"
+                                            Style="{StaticResource ShellCaptionButtonStyle}"
+                                            Height="{TemplateBinding NonClientAreaHeight}"
+                                            Background="{TemplateBinding OtherButtonBackground}"
+                                            Foreground="{TemplateBinding OtherButtonForeground}"
+                                            Command="SystemCommands.RestoreWindowCommand">
+                                        <Path Width="10" Height="10"
+                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                              StrokeThickness="1"
+                                              SnapsToDevicePixels="True"
+                                              Data="M 2.5,2.5 V 0.5 H 9.5 V 7.5 H 7.5 M 0.5,2.5 H 7.5 V 9.5 H 0.5 Z"/>
+                                    </Button>
+                                    <Button x:Name="ButtonClose"
+                                            Style="{StaticResource ShellCaptionButtonStyle}"
+                                            Height="{TemplateBinding NonClientAreaHeight}"
+                                            Background="{TemplateBinding CloseButtonBackground}"
+                                            Foreground="{TemplateBinding CloseButtonForeground}"
+                                            Command="SystemCommands.CloseWindowCommand">
+                                        <Path Width="10" Height="10"
+                                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                              StrokeThickness="1"
+                                              SnapsToDevicePixels="True"
+                                              Data="M 0.5,0.5 L 9.5,9.5 M 9.5,0.5 L 0.5,9.5"/>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+
+                            <AdornerDecorator Grid.Row="1">
+                                <ContentPresenter ClipToBounds="True"/>
+                            </AdornerDecorator>
+
+                            <ResizeGrip x:Name="ResizeGrip"
+                                        Width="10" Height="10"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Bottom"
+                                        Grid.Row="1"
+                                        IsTabStop="False"
+                                        Visibility="Collapsed"
+                                        WindowChrome.ResizeGripDirection="BottomRight"/>
+                        </Grid>
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsActive" Value="False">
+                            <Setter TargetName="TitleTextBlock" Property="Opacity" Value="0.62"/>
+                            <Setter TargetName="ButtonIcon" Property="Opacity" Value="0.72"/>
+                            <Setter TargetName="ContentPresenterMain" Property="Opacity" Value="0.72"/>
+                            <Setter TargetName="ButtonPanel" Property="Opacity" Value="0.68"/>
+                        </Trigger>
+                        <Trigger Property="ShowIcon" Value="False">
+                            <Setter TargetName="ButtonIcon" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="Icon" Value="{x:Null}">
+                            <Setter TargetName="ButtonIcon" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="ShowTitle" Value="False">
+                            <Setter TargetName="TitleTextBlock" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <DataTrigger Binding="{Binding Title, RelativeSource={RelativeSource Self}}" Value="{x:Null}">
+                            <Setter TargetName="TitleTextBlock" Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Title, RelativeSource={RelativeSource Self}}" Value="">
+                            <Setter TargetName="TitleTextBlock" Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                        <Trigger Property="WindowState" Value="Maximized">
+                            <Setter TargetName="ButtonMax" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="ButtonRestore" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="WindowState" Value="Normal">
+                            <Setter TargetName="ButtonMax" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="ButtonRestore" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="ResizeMode" Value="NoResize">
+                            <Setter TargetName="ButtonMin" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="ButtonMax" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="ButtonRestore" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="ResizeMode" Value="CanMinimize">
+                            <Setter TargetName="ButtonMax" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="ButtonRestore" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger SourceName="ButtonClose" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ButtonClose" Property="Background" Value="{Binding CloseButtonHoverBackground, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            <Setter TargetName="ButtonClose" Property="Foreground" Value="{Binding CloseButtonHoverForeground, RelativeSource={RelativeSource TemplatedParent}}"/>
+                        </Trigger>
+                        <Trigger SourceName="ButtonMax" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ButtonMax" Property="Background" Value="{Binding OtherButtonHoverBackground, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            <Setter TargetName="ButtonMax" Property="Foreground" Value="{Binding OtherButtonHoverForeground, RelativeSource={RelativeSource TemplatedParent}}"/>
+                        </Trigger>
+                        <Trigger SourceName="ButtonRestore" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ButtonRestore" Property="Background" Value="{Binding OtherButtonHoverBackground, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            <Setter TargetName="ButtonRestore" Property="Foreground" Value="{Binding OtherButtonHoverForeground, RelativeSource={RelativeSource TemplatedParent}}"/>
+                        </Trigger>
+                        <Trigger SourceName="ButtonMin" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ButtonMin" Property="Background" Value="{Binding OtherButtonHoverBackground, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            <Setter TargetName="ButtonMin" Property="Foreground" Value="{Binding OtherButtonHoverForeground, RelativeSource={RelativeSource TemplatedParent}}"/>
+                        </Trigger>
+                        <Trigger Property="ShowCloseButton" Value="False">
+                            <Setter TargetName="ButtonClose" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="ShowMinButton" Value="False">
+                            <Setter TargetName="ButtonMin" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="ShowMaxButton" Value="False">
+                            <Setter TargetName="ButtonMax" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="ButtonRestore" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="ShowCloseButton" Value="False"/>
+                                <Condition Property="ShowMaxButton" Value="False"/>
+                                <Condition Property="ShowMinButton" Value="False"/>
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="ButtonClose" Property="Visibility" Value="Hidden"/>
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="ResizeMode" Value="CanResizeWithGrip"/>
+                                <Condition Property="WindowState" Value="Normal"/>
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="ResizeGrip" Property="Visibility" Value="Visible"/>
+                        </MultiTrigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="WindowStyle" Value="None"/>
+                                <Condition Property="SystemBackdropType" Value="Disable"/>
+                            </MultiTrigger.Conditions>
+                            <Setter Property="ShowNonClientArea" Value="False"/>
+                        </MultiTrigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

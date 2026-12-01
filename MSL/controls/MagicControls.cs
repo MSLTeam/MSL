@@ -166,6 +166,19 @@ namespace MSL.controls
             get { return (string)GetValue(TextProperty); }
             set { SetValue(TextProperty, value); }
         }
+
+        public static readonly DependencyProperty HasActiveIndicatorProperty =
+            DependencyProperty.Register(
+                "HasActiveIndicator",
+                typeof(bool),
+                typeof(ListBoxSideMenu),
+                new PropertyMetadata(false));
+
+        public bool HasActiveIndicator
+        {
+            get { return (bool)GetValue(HasActiveIndicatorProperty); }
+            set { SetValue(HasActiveIndicatorProperty, value); }
+        }
     }
 
     /// <summary>
@@ -222,8 +235,25 @@ namespace MSL.controls
 
         public static void SetPersistExpandedState(ListBox listBox, bool value) => listBox.SetValue(PersistExpandedStateProperty, value);
 
-        /// <summary>收起状态下的侧边栏宽度，正好露出图标</summary>
-        private const double CollapsedWidth = 50;
+        /// <summary>
+        /// 是否显示侧边栏顶部的收起/展开按钮。MainWindow 底部辅导航栏可设为 False 避免重复出现折叠按钮。
+        /// </summary>
+        public static readonly DependencyProperty ShowExpandToggleProperty =
+            DependencyProperty.RegisterAttached(
+                "ShowExpandToggle",
+                typeof(bool),
+                typeof(ListBoxBehaviors),
+                new PropertyMetadata(true));
+
+        public static bool GetShowExpandToggle(ListBox listBox) => (bool)listBox.GetValue(ShowExpandToggleProperty);
+
+        public static void SetShowExpandToggle(ListBox listBox, bool value) => listBox.SetValue(ShowExpandToggleProperty, value);
+
+        /// <summary>收起状态下的侧边栏宽度，正好居中容纳 28px 图标槽位</summary>
+        private const double CollapsedWidth = 56;
+
+        /// <summary>展开状态下的侧边栏固定宽度，便于与 CollapsedWidth 之间平滑过渡</summary>
+        private const double ExpandedWidth = 184;
 
         // 从配置恢复状态时不要再写回配置，避免一次无意义的落盘
         private static bool _suppressPersist;
@@ -233,7 +263,7 @@ namespace MSL.controls
             if (d is not ListBox listBox)
                 return;
 
-            ApplyExpandedWidth(listBox, (bool)e.NewValue);
+            ApplyExpandedWidth(listBox, (bool)e.NewValue, animate: listBox.IsLoaded);
 
             if (_suppressPersist || !GetPersistExpandedState(listBox))
                 return;
@@ -250,9 +280,34 @@ namespace MSL.controls
             }
         }
 
-        // Width 用 NaN 表示 Auto，NaN 不能参与动画，这里直接赋值
-        private static void ApplyExpandedWidth(ListBox listBox, bool expanded) =>
-            listBox.Width = expanded ? double.NaN : CollapsedWidth;
+        private static void ApplyExpandedWidth(ListBox listBox, bool expanded, bool animate)
+        {
+            double targetWidth = expanded ? ExpandedWidth : CollapsedWidth;
+            if (!animate)
+            {
+                listBox.BeginAnimation(FrameworkElement.WidthProperty, null);
+                listBox.Width = targetWidth;
+                return;
+            }
+
+            double fromWidth = !double.IsNaN(listBox.Width) && listBox.Width > 0
+                ? listBox.Width
+                : (listBox.ActualWidth > 0 ? listBox.ActualWidth : (expanded ? CollapsedWidth : ExpandedWidth));
+
+            if (Math.Abs(fromWidth - targetWidth) < 0.5)
+            {
+                listBox.BeginAnimation(FrameworkElement.WidthProperty, null);
+                listBox.Width = targetWidth;
+                return;
+            }
+
+            var animation = new DoubleAnimation(fromWidth, targetWidth, new Duration(TimeSpan.FromMilliseconds(180)))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                FillBehavior = FillBehavior.HoldEnd
+            };
+            listBox.BeginAnimation(FrameworkElement.WidthProperty, animation);
+        }
 
         private static void OnPersistExpandedStateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
@@ -289,12 +344,12 @@ namespace MSL.controls
                 _suppressPersist = false;
             }
 
-            // 配置值与属性当前值一致时上面不触发变更回调，这里补一次宽度，保证首帧状态正确
-            ApplyExpandedWidth(listBox, expanded);
+            // 首帧加载直接设定目标宽度，避免刚打开窗口时侧栏闪动
+            ApplyExpandedWidth(listBox, expanded, animate: false);
         }
 
-        // 按压缩放动画的参数，与原 XAML 中的手感保持一致
-        private const double PressedScale = 0.92;
+        // 按压缩放动画参数：0.97 克制微缩，符合现代桌面微交互质感
+        private const double PressedScale = 0.97;
         private static readonly Duration PressDuration = new Duration(TimeSpan.FromSeconds(0.08));
         private static readonly Duration ReleaseDuration = new Duration(TimeSpan.FromSeconds(0.15));
 
@@ -498,6 +553,19 @@ namespace MSL.controls
         {
             get { return (string)GetValue(TextProperty); }
             set { SetValue(TextProperty, value); }
+        }
+
+        public static readonly DependencyProperty HasActiveIndicatorProperty =
+            DependencyProperty.Register(
+                "HasActiveIndicator",
+                typeof(bool),
+                typeof(ListBoxSideMenu),
+                new PropertyMetadata(false));
+
+        public bool HasActiveIndicator
+        {
+            get { return (bool)GetValue(HasActiveIndicatorProperty); }
+            set { SetValue(HasActiveIndicatorProperty, value); }
         }
     }
 

@@ -1,5 +1,6 @@
 using HandyControl.Controls;
 using HandyControl.Themes;
+using MahApps.Metro.IconPacks;
 using MSL.langs;
 using MSL.pages;
 using MSL.utils;
@@ -16,6 +17,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Threading;
 
@@ -39,6 +41,19 @@ namespace MSL
         public static event App.DeleControl AutoOpenServer;
         public static bool LoadingCompleted = false;
 
+        private bool _isSwitchingNav;
+
+        private static readonly string[] PageTitleKeys =
+        {
+            "MainWindow_Menu_Home",
+            "MainWindow_Menu_ServerList",
+            "MainWindow_Menu_Frpc",
+            "MainWindow_Menu_OnlinePlay",
+            "MainWindow_Menu_Setting",
+            "MainWindow_Menu_About",
+            "Page_Home_CreateServer"
+        };
+
         public MainWindow()
         {
             InitializeComponent();
@@ -49,6 +64,7 @@ namespace MSL
             CreateServer.GotoServerList += GotoListPage;
             SettingsPage.C_NotifyIcon += CtrlNotifyIcon;
             SettingsPage.ChangeSkinStyle += ChangeSkinStyle;
+            ServerRunner.ServerStateChange += UpdateNavIndicatorsOnDispatcher;
         }
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
@@ -58,6 +74,7 @@ namespace MSL
             Topmost = false;
 
             ConfigStore.MSLVersion = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+            VersionBadgeText.Text = $"v{ConfigStore.MSLVersion.ToString(3)}";
 
             try
             {
@@ -250,7 +267,9 @@ namespace MSL
             }
 
             LogHelper.Write.Info("所有配置载入完毕！开始载入主页...");
-            SideMenu.SelectedIndex = 0;
+            SelectNavIndex(0);
+            UpdateQuickThemeButton();
+            UpdateNavIndicators();
         }
 
         #region 自动启动
@@ -593,8 +612,11 @@ namespace MSL
             Application.Current.Shutdown();
         }
 
-        private void Window_Activated(object sender, EventArgs e) =>
+        private void Window_Activated(object sender, EventArgs e)
+        {
             Growl.SetGrowlParent(GrowlPanel, true);
+            UpdateNavIndicators();
+        }
 
         private void Window_Deactivated(object sender, EventArgs e) =>
             Growl.SetGrowlParent(GrowlPanel, false);
@@ -648,44 +670,125 @@ namespace MSL
         #endregion
 
         #region 导航
-        private void GotoCreatePage()
+        private void SelectNavIndex(int index, Page overridePage = null, int? titleKeyIndex = null)
         {
-            SideMenu.SelectedIndex = 1;
-            frame.Content = Pages[6];
+            if (_isSwitchingNav) return;
+
+            _isSwitchingNav = true;
+            try
+            {
+                if (index >= 0 && index <= 3)
+                {
+                    SideMenu.SelectedIndex = index;
+                    BottomSideMenu.SelectedIndex = -1;
+                }
+                else if (index >= 4 && index <= 5)
+                {
+                    SideMenu.SelectedIndex = -1;
+                    BottomSideMenu.SelectedIndex = index - 4;
+                }
+
+                frame.Content = overridePage ?? Pages[index];
+                UpdateCurrentPageBadge(titleKeyIndex ?? index);
+                UpdateNavIndicators();
+            }
+            finally
+            {
+                _isSwitchingNav = false;
+            }
         }
 
-        private void GotoListPage()
+        private void UpdateCurrentPageBadge(int keyIndex)
         {
-            SideMenu.SelectedIndex = 1;
-            frame.Content = Pages[SideMenu.SelectedIndex];
+            if (keyIndex < 0 || keyIndex >= PageTitleKeys.Length) return;
+            CurrentPageTitleText.SetBinding(
+                TextBlock.TextProperty,
+                new Binding($"[{PageTitleKeys[keyIndex]}]") { Source = LanguageManager.Instance });
         }
 
-        private void GotoFrpcListPage()
+        private void UpdateNavIndicatorsOnDispatcher()
         {
-            SideMenu.SelectedIndex = 2;
-            frame.Content = Pages[SideMenu.SelectedIndex];
+            Dispatcher.InvokeAsync(UpdateNavIndicators);
         }
+
+        private void UpdateNavIndicators()
+        {
+            if (ServerListMenuItem != null)
+                ServerListMenuItem.HasActiveIndicator = CheckServerRunning();
+            if (FrpcMenuItem != null)
+                FrpcMenuItem.HasActiveIndicator = CheckFrpcRunning();
+        }
+
+        private void GotoCreatePage() => SelectNavIndex(1, Pages[6], 6);
+
+        private void GotoListPage() => SelectNavIndex(1);
+
+        private void GotoFrpcListPage() => SelectNavIndex(2);
 
         private void OpenFrpcPage()
         {
-            SideMenu.SelectedIndex = 2;
             if (!FrpcList.FrpcPageList.ContainsKey(FrpcList.FrpcID))
                 FrpcList.FrpcPageList.Add(FrpcList.FrpcID, new FrpcPage(FrpcList.FrpcID));
             FrpcList.FrpcPageList.TryGetValue(FrpcList.FrpcID, out Page page);
-            frame.Content = page;
+            SelectNavIndex(2, page);
         }
 
         private void SideMenu_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (SideMenu.SelectedIndex != -1)
-                frame.Content = Pages[SideMenu.SelectedIndex];
+            if (_isSwitchingNav || SideMenu.SelectedIndex == -1) return;
+            SelectNavIndex(SideMenu.SelectedIndex);
+        }
+
+        private void BottomSideMenu_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isSwitchingNav || BottomSideMenu.SelectedIndex == -1) return;
+            SelectNavIndex(BottomSideMenu.SelectedIndex + 4);
         }
         #endregion
 
         #region 皮肤
         private void ChangeSkinStyle()
         {
-            SkinHelper.ApplySkin(this, SideMenuPanel, frame);
+            SkinHelper.ApplySkin(this, ShellBodyGrid, ContentBorder);
+            UpdateQuickThemeButton();
+        }
+
+        private void UpdateQuickThemeButton()
+        {
+            if (QuickThemeBtn == null || QuickThemeIcon == null) return;
+
+            var cfg = AppConfig.Current;
+            bool isMica = cfg.MicaEffect;
+            QuickThemeBtn.IsEnabled = !isMica;
+
+            bool isDark = ThemeManager.Current.ApplicationTheme == ApplicationTheme.Dark
+                          || (!ThemeManager.Current.UsingSystemTheme && cfg.DarkTheme == "True");
+            QuickThemeIcon.Kind = isDark ? PackIconMaterialKind.WeatherSunny : PackIconMaterialKind.WeatherNight;
+        }
+
+        private void QuickThemeBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var cfg = AppConfig.Current;
+            if (cfg.MicaEffect) return;
+
+            bool isDark = ThemeManager.Current.ApplicationTheme == ApplicationTheme.Dark;
+            bool nextDark = !isDark;
+
+            ThemeManager.Current.UsingSystemTheme = false;
+            if (string.IsNullOrEmpty(cfg.SkinColor))
+            {
+                cfg.SkinColor = "#0078D4";
+                try
+                {
+                    ThemeManager.Current.AccentColor = (Brush)new BrushConverter().ConvertFromString(cfg.SkinColor);
+                }
+                catch { }
+            }
+
+            ThemeManager.Current.ApplicationTheme = nextDark ? ApplicationTheme.Dark : ApplicationTheme.Light;
+            cfg.DarkTheme = nextDark ? "True" : "False";
+            cfg.Save();
+            UpdateQuickThemeButton();
         }
         #endregion
     }
