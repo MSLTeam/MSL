@@ -12,109 +12,316 @@
       Title="ServerList" Loaded="Page_Loaded">
     <Page.Resources>
         <controls:ImagePathConverter x:Key="ImagePathConverter"/>
+
+        <!-- 实例卡片容器样式 -->
+        <Style x:Key="ServerCardItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Width" Value="256"/>
+            <Setter Property="Margin" Value="0,0,10,10"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="CardBorder"
+                                CornerRadius="10"
+                                BorderThickness="1"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                Background="{DynamicResource BorderBackground}"
+                                Padding="14,12"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource SideMenuSelectedBrush}"/>
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource SideMenuSelectedBrush}"/>
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource DarkPrimaryBrush}"/>
+                                <Setter TargetName="CardBorder" Property="BorderThickness" Value="1.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 卡片删除图标按钮悬停高亮 -->
+        <Style x:Key="CardDeleteIconButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </Page.Resources>
-    <controls:MagicCard Margin="10">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition/>
-            </Grid.RowDefinitions>
-            <Label Grid.Row="0" Style="{StaticResource BorderTitle}" Content="{Binding [Page_ServerList_Title], Source={x:Static langs:LanguageManager.Instance}}"/>
-            <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-                <Button Content="{Binding [Page_ServerList_DownloadResources], Source={x:Static langs:LanguageManager.Instance}}" x:Name="DlModBtn" Margin="0,0,10,0" hc:IconElement.Geometry="{StaticResource DownloadGeometry}" Click="DlModBtn_Click"/>
-                <Button Content="{Binding [Page_ServerList_DownloadServerCore], Source={x:Static langs:LanguageManager.Instance}}" x:Name="DlServerCoreBtn" hc:IconElement.Geometry="{StaticResource DownloadGeometry}" Click="DlServerCoreBtn_Click"/>
-            </StackPanel>
-            <controls:MagicListBox Grid.Row="1" x:Name="serverList"
-                                   hc:Empty.ShowEmpty="true" hc:BorderElement.CornerRadius="10" BorderThickness="0"
-                                   MouseDoubleClick="serverList_MouseDoubleClick" SelectionMode="Single" SelectionChanged="serverList_SelectionChanged"
-                                   Background="{DynamicResource ContentRegionBrush}">
-                <controls:MagicListBox.ItemTemplate>
-                    <DataTemplate>
-                        <hc:UniformSpacingPanel Grid.Row="1" Orientation="Vertical" Spacing="5">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="auto"/>
-                                    <ColumnDefinition/>
-                                </Grid.ColumnDefinitions>
-                                <Image Height="28" Width="28" Name="imageName" Source="{Binding ServerIcon, Converter={StaticResource ImagePathConverter}}" HorizontalAlignment="Left"/>
-                                <Label Grid.Column="1" BorderThickness="0" FontSize="18" FontWeight="Bold" Content="{Binding ServerName}" Background="Transparent" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                            </Grid>
-                            <hc:UniformSpacingPanel Spacing="2" Orientation="Horizontal">
-                                <Label Content="{Binding [Page_ServerList_StatusLabel], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}"/>
-                                <Label Content="{Binding ServerState}">
-                                    <Label.Style>
-                                        <Style TargetType="Label" BasedOn="{StaticResource {x:Type Label}}">
-                                            <Setter Property="Foreground" Value="White"/>
-                                            <Setter Property="Background" Value="{DynamicResource DarkSuccessBrush}"/>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 顶部标题与全局资源下载栏 -->
+        <controls:MagicCard Grid.Row="0" Padding="16,12" Margin="0,0,0,10">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <iconPacks:PackIconMaterial Kind="ServerNetwork" Width="18" Height="18" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <Label Style="{StaticResource BorderTitle}" Margin="0" VerticalAlignment="Center" Content="{Binding [Page_ServerList_Title], Source={x:Static langs:LanguageManager.Instance}}"/>
+                    <Border CornerRadius="10"
+                            Background="{DynamicResource SecondaryRegionBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            Padding="8,2"
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Items.Count, ElementName=serverList}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="DlModBtn" Height="32" Padding="12,0" Margin="0,0,8,0" Click="DlModBtn_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="PackageVariantClosed" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding [Page_ServerList_DownloadResources], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="DlServerCoreBtn" Height="32" Padding="12,0" Click="DlServerCoreBtn_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="DownloadOutline" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding [Page_ServerList_DownloadServerCore], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+        </controls:MagicCard>
+
+        <!-- 实例网格列表 -->
+        <controls:MagicListBox Grid.Row="1" x:Name="serverList"
+                               hc:Empty.ShowEmpty="true"
+                               BorderThickness="0"
+                               Background="Transparent"
+                               ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                               ItemContainerStyle="{StaticResource ServerCardItemStyle}"
+                               MouseDoubleClick="serverList_MouseDoubleClick"
+                               SelectionMode="Single"
+                               SelectionChanged="serverList_SelectionChanged">
+            <controls:MagicListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" IsItemsHost="True" Margin="0,0,0,68"/>
+                </ItemsPanelTemplate>
+            </controls:MagicListBox.ItemsPanel>
+            <controls:MagicListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel>
+                        <!-- 卡片头部：图标 + 实例名称/状态 + #ID 角标 -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0"
+                                    Width="42" Height="42"
+                                    CornerRadius="9"
+                                    Background="{DynamicResource SecondaryRegionBrush}"
+                                    BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="1"
+                                    Margin="0,0,11,0"
+                                    VerticalAlignment="Center">
+                                <Image x:Name="imageName"
+                                       Width="30" Height="30"
+                                       RenderOptions.BitmapScalingMode="HighQuality"
+                                       Source="{Binding ServerIcon, Converter={StaticResource ImagePathConverter}}"/>
+                            </Border>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ServerName}"
+                                           ToolTip="{Binding ServerName}"
+                                           FontSize="15"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"
+                                           TextTrimming="CharacterEllipsis"/>
+
+                                <!-- 运行状态胶囊：未运行为中性灰，运行中/已开服为绿色 -->
+                                <Border CornerRadius="9"
+                                        Padding="7,2"
+                                        Margin="0,5,0,0"
+                                        HorizontalAlignment="Left"
+                                        BorderThickness="1">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{DynamicResource SecondaryRegionBrush}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding ServerState}" Value="{x:Static langs:Lang.Page_ServerList_StatusRunning}">
-                                                    <Setter Property="Background" Value="{DynamicResource DarkDangerBrush}"/>
+                                                    <Setter Property="Background" Value="#1810B981"/>
+                                                    <Setter Property="BorderBrush" Value="#4510B981"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding ServerState}" Value="{x:Static langs:Lang.Page_ServerList_StatusStarted}">
-                                                    <Setter Property="Background" Value="{DynamicResource DarkDangerBrush}"/>
+                                                    <Setter Property="Background" Value="#1810B981"/>
+                                                    <Setter Property="BorderBrush" Value="#4510B981"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
-                                    </Label.Style>
-                                </Label>
-                            </hc:UniformSpacingPanel>
-                            <hc:UniformSpacingPanel Orientation="Horizontal">
-                                <Label Content="{Binding [Page_ServerList_InstanceID], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}"/>
-                                <Label Style="{StaticResource MagicLabel14}">
-                                    <TextBlock>
-                                        <Run Text="#"/><Run Text="{Binding ServerID}"/>
-                                    </TextBlock>
-                                </Label>
-                            </hc:UniformSpacingPanel>
-                            <hc:UniformSpacingPanel Spacing="2" Orientation="Horizontal">
-                                <Button Style="{StaticResource ButtonPrimary}" Content="{Binding [Page_ServerList_LaunchServer], Source={x:Static langs:LanguageManager.Instance}}" hc:IconElement.Geometry="{StaticResource CheckedGeometry}" hc:IconElement.Width="16" HorizontalAlignment="Left" Click="startServerBtn_Click"/>
-                                <Button hc:IconElement.Geometry="{StaticResource ConfigGeometry}" hc:IconElement.Height="16" HorizontalAlignment="Left" hc:Poptip.Content="{Binding [Page_ServerList_ServerSetting], Source={x:Static langs:LanguageManager.Instance}}" hc:Poptip.Placement="Right" Click="setServerBtn_Click"/>
-                                <Button hc:IconElement.Geometry="{StaticResource DeleteFillCircleGeometry}" hc:IconElement.Height="16" HorizontalAlignment="Left" hc:Poptip.Content="{Binding [Page_ServerList_DeleteServer], Source={x:Static langs:LanguageManager.Instance}}" hc:Poptip.Placement="Right" Click="delServerBtn_Click"/>
-                            </hc:UniformSpacingPanel>
-                        </hc:UniformSpacingPanel>
-                    </DataTemplate>
-                </controls:MagicListBox.ItemTemplate>
-                <controls:MagicListBox.ContextMenu>
-                    <ContextMenu>
-                        <MenuItem Click="refreshList_Click" Header="{Binding [Page_ServerList_Refresh], Source={x:Static langs:LanguageManager.Instance}}">
-                            <MenuItem.Icon>
-                                <iconPacks:PackIconMaterial Kind="Refresh"/>
-                            </MenuItem.Icon>
-                        </MenuItem>
-                        <MenuItem x:Name="startServerBtn" Click="startServer_Click" Header="{Binding [Page_ServerList_LaunchServer], Source={x:Static langs:LanguageManager.Instance}}" IsEnabled="False">
-                            <MenuItem.Icon>
-                                <iconPacks:PackIconMaterial Kind="Launch"/>
-                            </MenuItem.Icon>
-                        </MenuItem>
-                        <MenuItem x:Name="startWithCmd" Click="startWithCmd_Click" Header="{Binding [Page_ServerList_UseCMDLaunch], Source={x:Static langs:LanguageManager.Instance}}" IsEnabled="False">
-                            <MenuItem.Icon>
-                                <iconPacks:PackIconMaterial Kind="Console"/>
-                            </MenuItem.Icon>
-                        </MenuItem>
-                        <MenuItem x:Name="setServer" Click="setServer_Click" Header="{Binding [Page_ServerList_Setting], Source={x:Static langs:LanguageManager.Instance}}" IsEnabled="False">
-                            <MenuItem.Icon>
-                                <iconPacks:PackIconMaterial Kind="Tune"/>
-                            </MenuItem.Icon>
-                        </MenuItem>
-                        <MenuItem x:Name="setModorPlugin" Click="setModorPlugin_Click" Header="{Binding [Page_ServerList_ManageModsOrPlugins], Source={x:Static langs:LanguageManager.Instance}}" IsEnabled="False">
-                            <MenuItem.Icon>
-                                <iconPacks:PackIconMaterial Kind="FolderFileOutline"/>
-                            </MenuItem.Icon>
-                        </MenuItem>
-                        <MenuItem x:Name="openServerDir" Click="openServerDir_Click" Header="{Binding [Page_ServerList_OpenDir], Source={x:Static langs:LanguageManager.Instance}}" IsEnabled="False">
-                            <MenuItem.Icon>
-                                <iconPacks:PackIconMaterial Kind="FolderOutline"/>
-                            </MenuItem.Icon>
-                        </MenuItem>
-                        <MenuItem x:Name="delServer" Click="delServer_Click" Header="{Binding [Page_ServerList_Delete], Source={x:Static langs:LanguageManager.Instance}}" IsEnabled="False">
-                            <MenuItem.Icon>
-                                <iconPacks:PackIconMaterial Kind="DeleteOutline"/>
-                            </MenuItem.Icon>
-                        </MenuItem>
-                    </ContextMenu>
-                </controls:MagicListBox.ContextMenu>
-            </controls:MagicListBox>
-            <Button Grid.Row="1" x:Name="addServer" Margin="20" HorizontalAlignment="Right" VerticalAlignment="Bottom" hc:IconElement.Geometry="{StaticResource AddGeometry}" hc:IconElement.Height="16" Style="{StaticResource ButtonPrimary}" hc:BorderElement.CornerRadius="30" Height="48" Width="48" Click="addServer_Click"/>
-        </Grid>
-    </controls:MagicCard>
+                                    </Border.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="6" Height="6" VerticalAlignment="Center" Margin="0,0,5,0">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Fill" Value="{DynamicResource SecondaryTextBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding ServerState}" Value="{x:Static langs:Lang.Page_ServerList_StatusRunning}">
+                                                            <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding ServerState}" Value="{x:Static langs:Lang.Page_ServerList_StatusStarted}">
+                                                            <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding ServerState}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding ServerState}" Value="{x:Static langs:Lang.Page_ServerList_StatusRunning}">
+                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding ServerState}" Value="{x:Static langs:Lang.Page_ServerList_StatusStarted}">
+                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <Border Grid.Column="2"
+                                    CornerRadius="5"
+                                    Background="{DynamicResource SecondaryRegionBrush}"
+                                    Padding="6,2"
+                                    Margin="6,0,0,0"
+                                    VerticalAlignment="Top">
+                                <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryTextBrush}">
+                                    <Run Text="#"/><Run Text="{Binding ServerID}"/>
+                                </TextBlock>
+                            </Border>
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12,0,10" Opacity="0.7"/>
+
+                        <!-- 卡片底部操作栏 -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Button Grid.Column="0"
+                                    Style="{StaticResource ButtonPrimary}"
+                                    Height="32"
+                                    Padding="10,0"
+                                    HorizontalAlignment="Stretch"
+                                    Click="startServerBtn_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="Play" Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding [Page_ServerList_LaunchServer], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Grid.Column="1"
+                                    Width="32" Height="32"
+                                    Padding="0"
+                                    Margin="6,0,0,0"
+                                    hc:Poptip.Content="{Binding [Page_ServerList_ServerSetting], Source={x:Static langs:LanguageManager.Instance}}"
+                                    hc:Poptip.Placement="Top"
+                                    Click="setServerBtn_Click">
+                                <iconPacks:PackIconMaterial Kind="CogOutline" Width="15" Height="15"/>
+                            </Button>
+
+                            <Button Grid.Column="2"
+                                    Width="32" Height="32"
+                                    Padding="0"
+                                    Margin="6,0,0,0"
+                                    Style="{StaticResource CardDeleteIconButtonStyle}"
+                                    hc:Poptip.Content="{Binding [Page_ServerList_DeleteServer], Source={x:Static langs:LanguageManager.Instance}}"
+                                    hc:Poptip.Placement="Top"
+                                    Click="delServerBtn_Click">
+                                <iconPacks:PackIconMaterial Kind="DeleteOutline" Width="15" Height="15"/>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </DataTemplate>
+            </controls:MagicListBox.ItemTemplate>
+            <controls:MagicListBox.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Click="refreshList_Click" Header="{Binding [Page_ServerList_Refresh], Source={x:Static langs:LanguageManager.Instance}}">
+                        <MenuItem.Icon>
+                            <iconPacks:PackIconMaterial Kind="Refresh"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem x:Name="startServerBtn" Click="startServer_Click" Header="{Binding [Page_ServerList_LaunchServer], Source={x:Static langs:LanguageManager.Instance}}" IsEnabled="False">
+                        <MenuItem.Icon>
+                            <iconPacks:PackIconMaterial Kind="Launch"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem x:Name="startWithCmd" Click="startWithCmd_Click" Header="{Binding [Page_ServerList_UseCMDLaunch], Source={x:Static langs:LanguageManager.Instance}}" IsEnabled="False">
+                        <MenuItem.Icon>
+                            <iconPacks:PackIconMaterial Kind="Console"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem x:Name="setServer" Click="setServer_Click" Header="{Binding [Page_ServerList_Setting], Source={x:Static langs:LanguageManager.Instance}}" IsEnabled="False">
+                        <MenuItem.Icon>
+                            <iconPacks:PackIconMaterial Kind="Tune"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem x:Name="setModorPlugin" Click="setModorPlugin_Click" Header="{Binding [Page_ServerList_ManageModsOrPlugins], Source={x:Static langs:LanguageManager.Instance}}" IsEnabled="False">
+                        <MenuItem.Icon>
+                            <iconPacks:PackIconMaterial Kind="FolderFileOutline"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem x:Name="openServerDir" Click="openServerDir_Click" Header="{Binding [Page_ServerList_OpenDir], Source={x:Static langs:LanguageManager.Instance}}" IsEnabled="False">
+                        <MenuItem.Icon>
+                            <iconPacks:PackIconMaterial Kind="FolderOutline"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem x:Name="delServer" Click="delServer_Click" Header="{Binding [Page_ServerList_Delete], Source={x:Static langs:LanguageManager.Instance}}" IsEnabled="False">
+                        <MenuItem.Icon>
+                            <iconPacks:PackIconMaterial Kind="DeleteOutline"/>
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </ContextMenu>
+            </controls:MagicListBox.ContextMenu>
+        </controls:MagicListBox>
+
+        <!-- 右下角新建服务器悬浮按钮 -->
+        <Button Grid.Row="1"
+                x:Name="addServer"
+                Width="48" Height="48"
+                Margin="0,0,12,12"
+                Padding="0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Style="{StaticResource ButtonPrimary}"
+                hc:BorderElement.CornerRadius="24"
+                ToolTip="{Binding [Page_Home_CreateServer], Source={x:Static langs:LanguageManager.Instance}}"
+                Click="addServer_Click">
+            <Button.Effect>
+                <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.22" Color="#000000"/>
+            </Button.Effect>
+            <iconPacks:PackIconMaterial Kind="Plus" Width="22" Height="22"/>
+        </Button>
+    </Grid>
 </Page>

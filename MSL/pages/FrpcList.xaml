@@ -4,42 +4,200 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:hc="https://handyorg.github.io/handycontrol"
+      xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
       xmlns:local="clr-namespace:MSL.pages"
       xmlns:controls="clr-namespace:MSL.controls"
       xmlns:langs="clr-namespace:MSL.langs"
       mc:Ignorable="d" 
       d:DesignHeight="460" d:DesignWidth="750" Style="{StaticResource AnimationPage}"
       Title="FrpcList" Loaded="Page_Loaded">
-    <controls:MagicCard Margin="10">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition/>
-            </Grid.RowDefinitions>
-            <Label Style="{StaticResource BorderTitle}" Content="{Binding [Page_FrpcPage_Title], Source={x:Static langs:LanguageManager.Instance}}"/>
-            <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-                <Button x:Name="MyInfo" Content="{Binding [Page_FrpcList_MyInfo], Source={x:Static langs:LanguageManager.Instance}}" Click="MyInfo_Click"/>
+    <Page.Resources>
+        <!-- 隧道列表项卡片样式（保留 ListBox 默认虚拟化） -->
+        <Style x:Key="TunnelCardItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="CardBorder"
+                                CornerRadius="10"
+                                BorderThickness="1"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                Background="{DynamicResource BorderBackground}"
+                                Padding="14,11"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource SideMenuSelectedBrush}"/>
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource SideMenuSelectedBrush}"/>
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource DarkPrimaryBrush}"/>
+                                <Setter TargetName="CardBorder" Property="BorderThickness" Value="1.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- 柔和描边危险操作按钮（未选中项时自动禁用） -->
+        <Style x:Key="TunnelDeleteButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+            <Setter Property="BorderBrush" Value="#55EF4444"/>
+            <Setter Property="Background" Value="#10EF4444"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedItem, ElementName=FrpcListBox}" Value="{x:Null}">
+                    <Setter Property="IsEnabled" Value="False"/>
+                </DataTrigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#20EF4444"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Page.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 顶部标题与用户信息入口栏 -->
+        <controls:MagicCard Grid.Row="0" Padding="16,12" Margin="0,0,0,10">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <iconPacks:PackIconMaterial Kind="LanConnect" Width="18" Height="18" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <Label Style="{StaticResource BorderTitle}" Margin="0" VerticalAlignment="Center" Content="{Binding [Page_FrpcPage_Title], Source={x:Static langs:LanguageManager.Instance}}"/>
+                    <Border CornerRadius="10"
+                            Background="{DynamicResource SecondaryRegionBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            Padding="8,2"
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Items.Count, ElementName=FrpcListBox}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    </Border>
+                </StackPanel>
+
+                <Button DockPanel.Dock="Right"
+                        x:Name="MyInfo"
+                        Height="32"
+                        Padding="12,0"
+                        VerticalAlignment="Center"
+                        Click="MyInfo_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Kind="AccountCircleOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding [Page_FrpcList_MyInfo], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
                 <!-- 新功能，还没写好，先注释掉（）
                 <Button x:Name="FastStart" Content="一键启动" Margin="3,0"/>
                 <Button x:Name="FastStop" Content="一键停止"/>
                 -->
-            </StackPanel>
-            <Border Grid.Row="1" CornerRadius="10" BorderThickness="0" Background="{DynamicResource ContentRegionBrush}">
-                <ListBox x:Name="FrpcListBox" Background="Transparent" Padding="5" BorderThickness="0" hc:Empty.ShowEmpty="true" MouseDoubleClick="FrpcListBox_MouseDoubleClick" KeyUp="FrpcListBox_KeyUp">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel Orientation="Horizontal">
-                                <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
-                                <TextBlock Text="{Binding Name}" Margin="3"/>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </Border>
-            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
-                <Button x:Name="AddFrpc" hc:IconElement.Geometry="{StaticResource AddGeometry}" Style="{StaticResource ButtonPrimary}" Content="{Binding [Page_FrpcList_AddTunnel], Source={x:Static langs:LanguageManager.Instance}}" Click="AddFrpc_Click"/>
-                <Button x:Name="DelFrpc" hc:IconElement.Geometry="{StaticResource DeleteGeometry}" Style="{StaticResource ButtonDanger}" Content="{Binding [Page_FrpcList_DeleteSelected], Source={x:Static langs:LanguageManager.Instance}}" Margin="10" Click="DelFrpc_Click"/>
-            </StackPanel>
-        </Grid>
-    </controls:MagicCard>
+            </DockPanel>
+        </controls:MagicCard>
+
+        <!-- 隧道列表区域（透明画布承载圆角卡片，保持默认虚拟化） -->
+        <ListBox Grid.Row="1"
+                 x:Name="FrpcListBox"
+                 Background="Transparent"
+                 BorderThickness="0"
+                 Padding="0"
+                 hc:Empty.ShowEmpty="true"
+                 SelectionMode="Single"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ItemContainerStyle="{StaticResource TunnelCardItemStyle}"
+                 MouseDoubleClick="FrpcListBox_MouseDoubleClick"
+                 KeyUp="FrpcListBox_KeyUp">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0"
+                                Width="36" Height="36"
+                                CornerRadius="8"
+                                Background="{DynamicResource SecondaryRegionBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                Margin="0,0,12,0"
+                                VerticalAlignment="Center">
+                            <iconPacks:PackIconMaterial Kind="SwapHorizontal"
+                                                        Width="17" Height="17"
+                                                        Foreground="{DynamicResource PrimaryBrush}"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"/>
+                        </Border>
+
+                        <TextBlock Grid.Column="1"
+                                   Text="{Binding Name}"
+                                   ToolTip="{Binding Name}"
+                                   FontSize="14.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center"/>
+
+                        <iconPacks:PackIconMaterial Grid.Column="2"
+                                                    Kind="ChevronRight"
+                                                    Width="16" Height="16"
+                                                    Foreground="{DynamicResource SecondaryTextBrush}"
+                                                    Margin="8,0,0,0"
+                                                    VerticalAlignment="Center"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- 底部固定操作栏 -->
+        <controls:MagicCard Grid.Row="2" Padding="16,10" Margin="0,8,0,0">
+            <DockPanel LastChildFill="False">
+                <Button DockPanel.Dock="Left"
+                        x:Name="DelFrpc"
+                        Height="34"
+                        Padding="14,0"
+                        FontSize="13.5"
+                        Style="{StaticResource TunnelDeleteButtonStyle}"
+                        Click="DelFrpc_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Kind="DeleteOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding [Page_FrpcList_DeleteSelected], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button DockPanel.Dock="Right"
+                        x:Name="AddFrpc"
+                        Style="{StaticResource ButtonPrimary}"
+                        MinWidth="124"
+                        Height="34"
+                        Padding="16,0"
+                        FontSize="13.5"
+                        FontWeight="SemiBold"
+                        Click="AddFrpc_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Kind="Plus" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding [Page_FrpcList_AddTunnel], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </DockPanel>
+        </controls:MagicCard>
+    </Grid>
 </Page>
