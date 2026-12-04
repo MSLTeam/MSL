@@ -4,48 +4,147 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:hc="https://handyorg.github.io/handycontrol"
+      xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+      xmlns:controls="clr-namespace:MSL.controls"
       xmlns:local="clr-namespace:MSL.pages"
       xmlns:langs="clr-namespace:MSL.langs"
       mc:Ignorable="d" d:DesignHeight="460" d:DesignWidth="750" Style="{StaticResource AnimationPage}"
       Title="FrpcPage" Loaded="Page_Loaded">
-    <Border Style="{StaticResource MagicBorder}" VerticalAlignment="Stretch" Margin="10">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="auto"/>
-                <RowDefinition/>
-            </Grid.RowDefinitions>
-            <StackPanel Grid.Row="0">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition/>
-                    </Grid.ColumnDefinitions>
-                    <Button x:Name="Return" Grid.Column="0" hc:IconElement.Geometry="{StaticResource LeftGeometry}" Content="{Binding [Page_FrpcPage_Return], Source={x:Static langs:LanguageManager.Instance}}" HorizontalAlignment="Left" Click="Return_Click"/>
-                    <ToggleButton x:Name="startfrpcBtn" Grid.Column="1" Margin="10,0,10,0" VerticalAlignment="Center" IsEnabled="False" Click="startfrpc_Click">
-                        <ToggleButton.Style>
-                            <Style TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonPrimary.NoCheckedBorder}">
-                                <Style.Triggers>
-                                    <Trigger Property="IsChecked" Value="True">
-                                        <Setter Property="Content" Value="{Binding [Page_FrpcPage_Close], Source={x:Static langs:LanguageManager.Instance}}" />
-                                    </Trigger>
-                                    <Trigger Property="IsChecked" Value="False">
-                                        <Setter Property="Content" Value="{Binding [Page_FrpcPage_Launch], Source={x:Static langs:LanguageManager.Instance}}" />
-                                    </Trigger>
-                                </Style.Triggers>
-                            </Style>
-                        </ToggleButton.Style>
-                    </ToggleButton>
-                    <TextBlock x:Name="frplab1" Grid.Column="2" Text="{Binding [Page_FrpcPage_NodeStatus], Source={x:Static langs:LanguageManager.Instance}}" TextWrapping="Wrap" FontSize="16" Foreground="{DynamicResource DarkPrimaryBrush}" VerticalAlignment="Center"/>
-                </Grid>
-                <hc:ScrollViewer IsInertiaEnabled="True">
-                    <hc:UniformSpacingPanel x:Name="ProxiesContainer" 
-                          Orientation="Vertical" 
-                          Spacing="5" 
-                          Margin="0,10,0,0"/>
-                </hc:ScrollViewer>
-            </StackPanel>
-            <TextBox x:Name="frpcOutlog" Grid.Row="1" MinHeight="250" Margin="0,10,0,0" TextWrapping="Wrap" Text="Logs" IsReadOnly="True" HorizontalScrollBarVisibility="Visible" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Padding="10" Opacity="0.7"/>
-        </Grid>
-    </Border>
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 顶部返回、启停控制与节点状态栏 -->
+        <controls:MagicCard Grid.Row="0" Padding="14,10" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="0"
+                        x:Name="Return"
+                        Height="32"
+                        Padding="12,0"
+                        VerticalAlignment="Center"
+                        Click="Return_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Kind="ArrowLeft" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding [Page_FrpcPage_Return], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <ToggleButton Grid.Column="1"
+                              x:Name="startfrpcBtn"
+                              Height="32"
+                              MinWidth="126"
+                              Padding="14,0"
+                              Margin="10,0,12,0"
+                              FontSize="13.5"
+                              FontWeight="SemiBold"
+                              VerticalAlignment="Center"
+                              IsEnabled="False"
+                              Click="startfrpc_Click">
+                    <ToggleButton.Style>
+                        <Style TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonPrimary.NoCheckedBorder}">
+                            <Setter Property="Content" Value="{Binding [Page_FrpcPage_Launch], Source={x:Static langs:LanguageManager.Instance}}"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter Property="Content" Value="{Binding [Page_FrpcPage_Close], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                    <Setter Property="Background" Value="{DynamicResource DangerBrush}"/>
+                                    <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ToggleButton.Style>
+                </ToggleButton>
+
+                <Border Grid.Column="2"
+                        CornerRadius="8"
+                        Background="{DynamicResource SecondaryRegionBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        Padding="10,5"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Stretch">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Ellipse Grid.Column="0" Width="7" Height="7" Margin="0,0,8,0" VerticalAlignment="Center">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{DynamicResource PrimaryBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsChecked, ElementName=startfrpcBtn}" Value="True">
+                                            <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Grid.Column="1"
+                                   x:Name="frplab1"
+                                   Text="{Binding [Page_FrpcPage_NodeStatus], Source={x:Static langs:LanguageManager.Instance}}"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                   FontSize="13.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </controls:MagicCard>
+
+        <!-- 连接地址列表卡片（无代理地址时由后台隐藏） -->
+        <controls:MagicCard x:Name="ProxiesCard" Grid.Row="1" Padding="14,12" Margin="0,0,0,10" Visibility="Collapsed">
+            <hc:ScrollViewer IsInertiaEnabled="True" MaxHeight="180" VerticalScrollBarVisibility="Auto">
+                <hc:UniformSpacingPanel x:Name="ProxiesContainer" Orientation="Vertical" Spacing="8"/>
+            </hc:ScrollViewer>
+        </controls:MagicCard>
+
+        <!-- 映射控制台日志卡片 -->
+        <controls:MagicCard Grid.Row="2" Padding="14,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" LastChildFill="False" Margin="0,0,0,8">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                        <iconPacks:PackIconMaterial Kind="Console" Width="15" Height="15" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding [Page_OnlinePage_Log], Source={x:Static langs:LanguageManager.Instance}}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button DockPanel.Dock="Right"
+                            x:Name="btnClearLog"
+                            Width="26" Height="26"
+                            Padding="0"
+                            ToolTip="清空日志"
+                            Click="btnClearLog_Click">
+                        <iconPacks:PackIconMaterial Kind="DeleteOutline" Width="13" Height="13"/>
+                    </Button>
+                </DockPanel>
+
+                <TextBox Grid.Row="1"
+                         x:Name="frpcOutlog"
+                         MinHeight="180"
+                         FontFamily="Consolas, Microsoft YaHei UI"
+                         FontSize="12.5"
+                         TextWrapping="Wrap"
+                         Text="Logs"
+                         Foreground="{DynamicResource PrimaryTextBrush}"
+                         IsReadOnly="True"
+                         VerticalScrollBarVisibility="Auto"
+                         VerticalContentAlignment="Top"
+                         Padding="10,8"/>
+            </Grid>
+        </controls:MagicCard>
+    </Grid>
 </Page>

@@ -29,6 +29,7 @@ namespace MSL.pages
     public partial class FrpcPage : Page
     {
         public static event App.DeleControl GotoFrpcListPage;
+        public static event Action FrpcStateChanged;
         public readonly Process FrpcProcess = new Process();
         private readonly int FrpID;
         private int FrpcServer;
@@ -192,6 +193,7 @@ namespace MSL.pages
 
             // 清空现有内容  
             ProxiesContainer.Children.Clear();
+            ProxiesCard.Visibility = Visibility.Collapsed;
 
             List<ProxyConfig> proxies = new List<ProxyConfig>();
             ProxyConfig currentProxy = null;
@@ -328,6 +330,7 @@ namespace MSL.pages
             {
                 CreateProxyItem(proxy);
             }
+            ProxiesCard.Visibility = ProxiesContainer.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             await Task.Run(() =>
             {
                 LogHelper.Write.Info($"正在 Ping 远程地址: {RemoteAddr} (FrpID: {FrpID})。");
@@ -366,32 +369,51 @@ namespace MSL.pages
             void AddProxyEntry(string labelText, string address)
             {
                 LogHelper.Write.Info($"正在为 Frpc (FrpID: {FrpID}) 创建代理UI项，类型: {proxyType}, 端口: {remotePort}, 地址: {address}。");
-                var stackPanel = new StackPanel { Orientation = Orientation.Horizontal };
+
+                var rowCard = new Border
+                {
+                    CornerRadius = new CornerRadius(8),
+                    BorderThickness = new Thickness(1),
+                    Padding = new Thickness(12, 8, 12, 8)
+                };
+                rowCard.SetResourceReference(Border.BackgroundProperty, "SecondaryRegionBrush");
+                rowCard.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
+
+                var rowGrid = new Grid();
+                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                rowGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
                 var ipTextBlock = new TextBlock
                 {
                     Text = labelText,
-                    HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center,
-                    FontSize = 14,
-                    Foreground = (Brush)FindResource("PrimaryTextBrush")
+                    FontSize = 13,
+                    Margin = new Thickness(0, 0, 6, 0)
                 };
+                ipTextBlock.SetResourceReference(TextBlock.ForegroundProperty, "SecondaryTextBrush");
 
                 var addressTextBlock = new TextBlock
                 {
                     Text = address,
-                    HorizontalAlignment = HorizontalAlignment.Left,
                     VerticalAlignment = VerticalAlignment.Center,
                     FontSize = 14,
-                    Foreground = (Brush)FindResource("PrimaryTextBrush"),
-                    Margin = new Thickness(3, 0, 25, 0)
+                    FontWeight = FontWeights.SemiBold,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    ToolTip = address,
+                    Margin = new Thickness(0, 0, 12, 0)
                 };
+                addressTextBlock.SetResourceReference(TextBlock.ForegroundProperty, "PrimaryTextBrush");
 
                 var copyButton = new Button
                 {
                     Content = LanguageManager.Instance["Page_FrpcPage_Copy"],
-                    Width = 80,
+                    MinWidth = 68,
+                    Height = 28,
+                    Padding = new Thickness(10, 0, 10, 0),
+                    FontSize = 12.5,
                     FontWeight = FontWeights.Normal,
+                    VerticalAlignment = VerticalAlignment.Center
                 };
 
                 copyButton.Click += (sender, e) =>
@@ -408,11 +430,15 @@ namespace MSL.pages
                     }
                 };
 
-                stackPanel.Children.Add(ipTextBlock);
-                stackPanel.Children.Add(addressTextBlock);
-                stackPanel.Children.Add(copyButton);
+                Grid.SetColumn(ipTextBlock, 0);
+                Grid.SetColumn(addressTextBlock, 1);
+                Grid.SetColumn(copyButton, 2);
+                rowGrid.Children.Add(ipTextBlock);
+                rowGrid.Children.Add(addressTextBlock);
+                rowGrid.Children.Add(copyButton);
+                rowCard.Child = rowGrid;
 
-                ProxiesContainer.Children.Add(stackPanel);
+                ProxiesContainer.Children.Add(rowCard);
             }
 
             bool isWeb = string.Equals(proxyType, "http", StringComparison.OrdinalIgnoreCase)
@@ -458,13 +484,32 @@ namespace MSL.pages
         }
 
 
-        private void AutoStartFrpc()
+        public void AutoStartFrpc()
         {
+            if (FrpcList.RunningFrpc.Contains(FrpID)) return;
             LogHelper.Write.Info($"检测到自动启动指令，即将启动 Frpc (FrpID: {FrpID})。");
             Dispatcher.InvokeAsync(async () =>
             {
                 await StartFrpc();
             });
+        }
+
+        public void StopFrpc()
+        {
+            LogHelper.Write.Info($"请求停止 Frpc (FrpID: {FrpID})。");
+            startfrpcBtn.IsEnabled = false;
+            try
+            {
+                if (!FrpcProcess.HasExited)
+                {
+                    FrpcProcess.Kill();
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Write.Error($"停止 Frpc 进程 (FrpID: {FrpID}) 时发生错误: {ex.ToString()}");
+                startfrpcBtn.IsEnabled = true;
+            }
         }
 
         private async Task StartFrpc()
@@ -764,12 +809,14 @@ namespace MSL.pages
                 FrpcProcess.BeginOutputReadLine();
                 LogHelper.Write.Info($"Frpc (FrpID: {FrpID}) 进程已启动，进程ID: {FrpcProcess.Id}。");
                 FrpcList.RunningFrpc.Add(FrpID);
+                FrpcStateChanged?.Invoke();
                 startfrpcBtn.IsEnabled = true;
                 startfrpcBtn.IsChecked = true;
                 await Task.Run(FrpcProcess.WaitForExit);
                 FrpcProcess.CancelOutputRead();
                 LogHelper.Write.Info($"Frpc (FrpID: {FrpID}) 进程已退出。");
                 FrpcList.RunningFrpc.Remove(FrpID);
+                FrpcStateChanged?.Invoke();
                 // 到这里就关掉了
                 MagicFlowMsg.ShowMessage(Lang.Page_FrpcPage_MappingClosed, 4);
                 //Growl.Info("内网映射已关闭！");
@@ -984,6 +1031,11 @@ namespace MSL.pages
                     LogHelper.Write.Error($"手动停止 Frpc 进程 (FrpID: {FrpID}) 时发生错误: {ex.ToString()}");
                 }
             }
+        }
+
+        private void btnClearLog_Click(object sender, RoutedEventArgs e)
+        {
+            frpcOutlog.Clear();
         }
 
         private void Return_Click(object sender, RoutedEventArgs e)
