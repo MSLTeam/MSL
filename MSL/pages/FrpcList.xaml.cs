@@ -140,7 +140,7 @@ namespace MSL.pages
             this.Content= frpProvider;
         }
 
-        private void DelFrpc_Click(object sender, RoutedEventArgs e)
+        private async void DelFrpc_Click(object sender, RoutedEventArgs e)
         {
             var listBox = FrpcListBox as System.Windows.Controls.ListBox;
             if (listBox.SelectedItem is FrpcInfo selectedTunnel)
@@ -148,6 +148,19 @@ namespace MSL.pages
                 if (RunningFrpc.Contains(int.Parse(selectedTunnel.ID)))
                 {
                     MagicShow.ShowMsgDialog(Window.GetWindow(this), Lang.Page_FrpcList_MappingRunning, Lang.Tip);
+                    return;
+                }
+
+                bool confirm = await MagicShow.ShowMsgDialogAsync(
+                    Window.GetWindow(this),
+                    string.Format(LanguageManager.Instance["Frp_ConfirmDeleteLocalTunnel"], selectedTunnel.Name),
+                    LanguageManager.Instance["Dialog_Warning"] ?? "警告",
+                    showPrimaryBtn: true,
+                    closeBtnContext: LanguageManager.Instance["Dialog_Cancel"] ?? "取消",
+                    primaryBtnContext: LanguageManager.Instance["Frp_ConfirmDeleteBtn"] ?? "确定删除",
+                    isDangerPrimaryBtn: true);
+                if (!confirm)
+                {
                     return;
                 }
                 JObject keyValuePairs = JObject.Parse(File.ReadAllText(ConfigPaths.FrpConfig));

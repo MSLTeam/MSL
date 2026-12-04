@@ -509,17 +509,24 @@ namespace MSL.pages.frpProviders
 
         private async void Del_Tunnel_Click(object sender, RoutedEventArgs e)
         {
+            if (!(FrpList.SelectedItem is TunnelInfo selectedTunnel))
+            {
+                MagicShow.ShowMsgDialog(Window.GetWindow(this), Lang.Frp_Chml_SelectTunnelFirst, "失败！");
+                return;
+            }
             (sender as Button).IsEnabled = false;
-            bool confirm = await MagicShow.ShowMsgDialogAsync(Window.GetWindow(this), Lang.Frp_Chml_ConfirmDelete, Lang.Frp_Chml_DeleteTunnel, true);
+            bool confirm = await MagicShow.ShowMsgDialogAsync(
+                Window.GetWindow(this),
+                Lang.Frp_Chml_ConfirmDelete,
+                Lang.Frp_Chml_DeleteTunnel,
+                showPrimaryBtn: true,
+                closeBtnContext: LanguageManager.Instance["Dialog_Cancel"] ?? "取消",
+                primaryBtnContext: LanguageManager.Instance["Frp_ConfirmDeleteBtn"] ?? "确定删除",
+                isDangerPrimaryBtn: true);
             if (confirm)
             {
                 try
                 {
-                    if (!(FrpList.SelectedItem is TunnelInfo selectedTunnel))
-                    {
-                        MagicShow.ShowMsgDialog(Window.GetWindow(this), Lang.Frp_Chml_SelectTunnelFirst, "失败！");
-                    }
-                    else
                     {
                         LogHelper.Write.Info($"用户请求删除隧道 ID: {selectedTunnel.ID}。");
 

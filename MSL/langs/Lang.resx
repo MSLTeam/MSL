@@ -3835,4 +3835,13 @@ ID: {1} 远程端口: {2}</value>
   <data name="Frp_MSLFrp_ProhibitedAck" xml:space="preserve">
     <value>我已了解</value>
   </data>
+  <data name="Frp_ConfirmDeleteTunnel" xml:space="preserve">
+    <value>确定要删除隧道「{0}」(#{1}) 吗？删除后无法恢复！</value>
+  </data>
+  <data name="Frp_ConfirmDeleteLocalTunnel" xml:space="preserve">
+    <value>确定要移除本地隧道配置「{0}」吗？</value>
+  </data>
+  <data name="Frp_ConfirmDeleteBtn" xml:space="preserve">
+    <value>确定删除</value>
+  </data>
 </root>

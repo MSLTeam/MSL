@@ -291,7 +291,18 @@ namespace MSL.pages.frpProviders
             var listBox = FrpList;
             if (listBox.SelectedItem is TunnelInfo selectedTunnel)
             {
-                await DelTunnel(UserToken, selectedTunnel.ID);
+                bool confirm = await MagicShow.ShowMsgDialogAsync(
+                    Window.GetWindow(this),
+                    string.Format(LanguageManager.Instance["Frp_ConfirmDeleteTunnel"], selectedTunnel.Name, selectedTunnel.ID),
+                    LanguageManager.Instance["Dialog_Warning"] ?? "警告",
+                    showPrimaryBtn: true,
+                    closeBtnContext: LanguageManager.Instance["Dialog_Cancel"] ?? "取消",
+                    primaryBtnContext: LanguageManager.Instance["Frp_ConfirmDeleteBtn"] ?? "确定删除",
+                    isDangerPrimaryBtn: true);
+                if (confirm)
+                {
+                    await DelTunnel(UserToken, selectedTunnel.ID);
+                }
             }
             else
             {

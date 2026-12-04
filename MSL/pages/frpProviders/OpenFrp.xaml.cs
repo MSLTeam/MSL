@@ -469,6 +469,18 @@ namespace MSL.pages.frpProviders
                 }
                 object o = TunnelList.SelectedValue;
                 string id = UserTunnelList[o.ToString()];
+                bool confirm = await MagicShow.ShowMsgDialogAsync(
+                    Functions.GetWindow(this),
+                    string.Format(LanguageManager.Instance["Frp_ConfirmDeleteTunnel"], o, id),
+                    LanguageManager.Instance["Dialog_Warning"] ?? "警告",
+                    showPrimaryBtn: true,
+                    closeBtnContext: LanguageManager.Instance["Dialog_Cancel"] ?? "取消",
+                    primaryBtnContext: LanguageManager.Instance["Frp_ConfirmDeleteBtn"] ?? "确定删除",
+                    isDangerPrimaryBtn: true);
+                if (!confirm)
+                {
+                    return;
+                }
                 LogHelper.Write.Info($"[OpenFrp] 准备删除隧道。名称: {o}, ID: {id}");
                 delProxieBtn.IsEnabled = false;
                 var (_return, msg) = await OpenFrpApi.DeleteProxy(id);

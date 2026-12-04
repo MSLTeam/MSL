@@ -3829,4 +3829,13 @@ After adding or removing a domain, restart your TCP tunnel for changes to take e
   <data name="Frp_MSLFrp_ProhibitedAck" xml:space="preserve">
     <value>I Understand</value>
   </data>
+  <data name="Frp_ConfirmDeleteTunnel" xml:space="preserve">
+    <value>Are you sure you want to delete tunnel "{0}" (#{1})? This cannot be undone!</value>
+  </data>
+  <data name="Frp_ConfirmDeleteLocalTunnel" xml:space="preserve">
+    <value>Are you sure you want to remove local tunnel config "{0}"?</value>
+  </data>
+  <data name="Frp_ConfirmDeleteBtn" xml:space="preserve">
+    <value>Delete</value>
+  </data>
 </root>
