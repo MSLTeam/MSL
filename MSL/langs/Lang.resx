@@ -275,6 +275,15 @@
   <data name="MainWindow_Menu_Setting" xml:space="preserve">
     <value>设置</value>
   </data>
+  <data name="MainWindow_User_Center" xml:space="preserve">
+    <value>打开 MSL 用户中心</value>
+  </data>
+  <data name="MainWindow_User_Refresh" xml:space="preserve">
+    <value>刷新用户信息</value>
+  </data>
+  <data name="MainWindow_User_Logout" xml:space="preserve">
+    <value>退出登录</value>
+  </data>
   <data name="No" xml:space="preserve">
     <value>否</value>
   </data>

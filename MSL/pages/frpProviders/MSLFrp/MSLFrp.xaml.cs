@@ -745,8 +745,7 @@ namespace MSL.pages.frpProviders.MSLFrp
         {
             LogHelper.Write.Info("用户点击“退出登录”。");
             ShowLoginControl();
-            MSLFrpApi.UserToken = string.Empty;
-            Config.Remove("MSLUserAccessToken");
+            MSLFrpApi.Logout();
             FrpProfile = new MSLFrpProfile();
         }
 

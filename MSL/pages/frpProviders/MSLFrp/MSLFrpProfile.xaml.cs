@@ -121,12 +121,17 @@ namespace MSL.pages.frpProviders.MSLFrp
             if (Code != 200)
             {
                 LogHelper.Write.Error($"获取用户信息失败, Code: {Code}, Msg: {Msg}");
+                if (Code == 401)
+                {
+                    MSLFrpApi.Logout();
+                }
                 await MagicShow.ShowMsgDialogAsync(Window.GetWindow(this), Msg, "ERR");
                 ShowLoginControl();
                 return;
             }
             LogHelper.Write.Info("获取用户信息成功，正在更新UI。");
             JObject userData = JObject.Parse(Data.ToString());
+            MSLFrpApi.UpdateCachedUserInfo(userData);
             _accountUid = userData["uid"]?.Value<long>() ?? 0;
             _accountScore = userData["score"]?.Value<int>() ?? 0;
 

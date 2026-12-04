@@ -19,6 +19,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
 namespace MSL
@@ -42,6 +43,7 @@ namespace MSL
         public static bool LoadingCompleted = false;
 
         private bool _isSwitchingNav;
+        private string _loadedUserAvatarUrl;
 
         private static readonly string[] PageTitleKeys =
         {
@@ -65,6 +67,7 @@ namespace MSL
             SettingsPage.C_NotifyIcon += CtrlNotifyIcon;
             SettingsPage.ChangeSkinStyle += ChangeSkinStyle;
             ServerRunner.ServerStateChange += UpdateNavIndicatorsOnDispatcher;
+            MSLFrpApi.UserStateChanged += UpdateSideUserInfoOnDispatcher;
         }
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
@@ -118,6 +121,8 @@ namespace MSL
                 _ = LoadConfigEvent(cfg);
                 LogHelper.Write.Info("正在异步载入联网功能...");
                 _ = OnlineService(cfg);
+                UpdateSideUserInfo();
+                _ = MSLFrpApi.RestoreAndFetchUserInfoAsync();
                 LogHelper.Write.Info("启动事件完成！");
                 LoadingCompleted = true;
             }
@@ -604,6 +609,7 @@ namespace MSL
 
         private void Window_Closed(object sender, EventArgs e)
         {
+            MSLFrpApi.UserStateChanged -= UpdateSideUserInfoOnDispatcher;
             DownloadManager.Instance.Dispose();
             try { AppConfig.Current.SaveImmediate(); }       // 同步写，阻塞直到完成
             catch (Exception ex) { LogHelper.Write.Error($"[关闭] AppConfig 保存失败: {ex.Message}"); }
@@ -789,6 +795,168 @@ namespace MSL
             cfg.DarkTheme = nextDark ? "True" : "False";
             cfg.Save();
             UpdateQuickThemeButton();
+        }
+        #endregion
+
+        #region 菜单栏用户信息
+        private void UpdateSideUserInfoOnDispatcher()
+        {
+            Dispatcher.InvokeAsync(UpdateSideUserInfo);
+        }
+
+        private void UpdateSideUserInfo()
+        {
+            if (UserProfileSection == null || UserProfileButton == null || SideUserNameText == null || SideUserEmailText == null) return;
+
+            bool hasUserProfile = MSLFrpApi.IsUserLoggedIn &&
+                (!string.IsNullOrWhiteSpace(MSLFrpApi.CurrentUsername) ||
+                 !string.IsNullOrWhiteSpace(MSLFrpApi.CurrentEmail));
+
+            if (hasUserProfile)
+            {
+                string nameDisplay = !string.IsNullOrWhiteSpace(MSLFrpApi.CurrentUsername)
+                    ? MSLFrpApi.CurrentUsername
+                    : "--";
+                string emailDisplay = !string.IsNullOrWhiteSpace(MSLFrpApi.CurrentEmail)
+                    ? MSLFrpApi.CurrentEmail
+                    : "--";
+
+                SideUserNameText.Text = nameDisplay;
+                SideUserEmailText.Text = emailDisplay;
+                UserProfileButton.ToolTip = $"{nameDisplay}\n{emailDisplay}";
+                UserProfileSection.Visibility = Visibility.Visible;
+
+                LoadSideUserAvatar(MSLFrpApi.CurrentAvatar);
+            }
+            else
+            {
+                UserProfileSection.Visibility = Visibility.Collapsed;
+                UserProfileButton.ToolTip = null;
+                SideUserNameText.Text = string.Empty;
+                SideUserEmailText.Text = string.Empty;
+
+                _loadedUserAvatarUrl = null;
+                UserAvatarBrush.ImageSource = null;
+                UserAvatarEllipse.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private async void LoadSideUserAvatar(string avatarUrl)
+        {
+            if (string.IsNullOrWhiteSpace(avatarUrl) ||
+                !Uri.TryCreate(avatarUrl, UriKind.Absolute, out Uri avatarUri) ||
+                (avatarUri.Scheme != Uri.UriSchemeHttp && avatarUri.Scheme != Uri.UriSchemeHttps))
+            {
+                _loadedUserAvatarUrl = null;
+                UserAvatarBrush.ImageSource = null;
+                UserAvatarEllipse.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            if (string.Equals(_loadedUserAvatarUrl, avatarUrl, StringComparison.Ordinal) &&
+                UserAvatarBrush.ImageSource != null)
+            {
+                return;
+            }
+
+            _loadedUserAvatarUrl = avatarUrl;
+            UserAvatarEllipse.Visibility = Visibility.Collapsed;
+
+            try
+            {
+                byte[] bytes = await HttpService.GetBytesAsync(avatarUrl);
+                if (!string.Equals(_loadedUserAvatarUrl, avatarUrl, StringComparison.Ordinal))
+                {
+                    return;
+                }
+                if (bytes == null || bytes.Length == 0)
+                {
+                    _loadedUserAvatarUrl = null;
+                    UserAvatarBrush.ImageSource = null;
+                    UserAvatarEllipse.Visibility = Visibility.Collapsed;
+                    return;
+                }
+
+                var bitmap = new BitmapImage();
+                using (var ms = new MemoryStream(bytes))
+                {
+                    bitmap.BeginInit();
+                    bitmap.StreamSource = ms;
+                    bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                    bitmap.DecodePixelWidth = 64;
+                    bitmap.EndInit();
+                    bitmap.Freeze();
+                }
+
+                UserAvatarBrush.ImageSource = bitmap;
+                UserAvatarEllipse.Visibility = Visibility.Visible;
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Write.Warn($"加载侧栏用户头像失败: {ex.Message}");
+                if (string.Equals(_loadedUserAvatarUrl, avatarUrl, StringComparison.Ordinal))
+                {
+                    _loadedUserAvatarUrl = null;
+                    UserAvatarBrush.ImageSource = null;
+                    UserAvatarEllipse.Visibility = Visibility.Collapsed;
+                }
+            }
+        }
+
+        private void OpenUserCenterDialog()
+        {
+            var window = new HandyControl.Controls.Window
+            {
+                NonClientAreaBackground = (Brush)FindResource("BackgroundBrush"),
+                Background = (Brush)FindResource("BackgroundBrush"),
+                Title = LanguageManager.Instance["Page_FrpcList_MslUserCenter"],
+                MinHeight = 450,
+                MinWidth = 750,
+                Height = 540,
+                Width = 900,
+                ResizeMode = ResizeMode.CanResize,
+                ShowMinButton = false,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Owner = this
+            };
+            var frpProfile = new pages.frpProviders.MSLFrp.MSLFrpProfile
+            {
+                Margin = new Thickness(10)
+            };
+            window.Content = frpProfile;
+            window.ShowDialog();
+        }
+
+        private void UserProfileButton_Click(object sender, RoutedEventArgs e)
+        {
+            OpenUserCenterDialog();
+        }
+
+        private void UserProfileOpenCenter_Click(object sender, RoutedEventArgs e)
+        {
+            OpenUserCenterDialog();
+        }
+
+        private async void UserProfileRefresh_Click(object sender, RoutedEventArgs e)
+        {
+            UserProfileRefreshMenuItem.IsEnabled = false;
+            try
+            {
+                bool ok = await MSLFrpApi.RestoreAndFetchUserInfoAsync();
+                if (!ok && !MSLFrpApi.IsUserLoggedIn)
+                {
+                    OpenUserCenterDialog();
+                }
+            }
+            finally
+            {
+                UserProfileRefreshMenuItem.IsEnabled = true;
+            }
+        }
+
+        private void UserProfileLogout_Click(object sender, RoutedEventArgs e)
+        {
+            MSLFrpApi.Logout();
         }
         #endregion
     }

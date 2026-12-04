@@ -76,6 +76,7 @@
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <ListBox x:Name="SideMenu"
@@ -110,7 +111,7 @@
 
                 <ListBox x:Name="BottomSideMenu"
                          Grid.Row="2"
-                         Margin="0,0,0,6"
+                         Margin="0,0,0,4"
                          Style="{StaticResource ListBoxSideMenuStyle}"
                          controls:ListBoxBehaviors.ShowExpandToggle="False"
                          controls:ListBoxBehaviors.PersistExpandedState="False"
@@ -125,6 +126,99 @@
                                                   Text="{Binding [MainWindow_Menu_About], Source={x:Static langs:LanguageManager.Instance}}"/>
                     </ListBoxItem>
                 </ListBox>
+
+                <!-- 菜单栏底部 MSL 用户信息卡片：仅已登录时显示头像、昵称与邮箱，收起时仅展示头像 -->
+                <StackPanel x:Name="UserProfileSection"
+                            Grid.Row="3"
+                            Visibility="Collapsed">
+                    <Button x:Name="UserProfileButton"
+                            Width="{Binding ActualWidth, ElementName=SideMenu}"
+                            Margin="0,0,0,8"
+                            Style="{StaticResource ShellUserCardButtonStyle}"
+                            Click="UserProfileButton_Click">
+                        <Button.ContextMenu>
+                            <ContextMenu x:Name="UserProfileContextMenu">
+                                <MenuItem Header="{Binding [MainWindow_User_Center], Source={x:Static langs:LanguageManager.Instance}}"
+                                          Click="UserProfileOpenCenter_Click">
+                                    <MenuItem.Icon>
+                                        <iconPacks:PackIconMaterial Kind="AccountCogOutline" Width="14" Height="14"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem x:Name="UserProfileRefreshMenuItem"
+                                          Header="{Binding [MainWindow_User_Refresh], Source={x:Static langs:LanguageManager.Instance}}"
+                                          Click="UserProfileRefresh_Click">
+                                    <MenuItem.Icon>
+                                        <iconPacks:PackIconMaterial Kind="Refresh" Width="14" Height="14"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator/>
+                                <MenuItem Header="{Binding [MainWindow_User_Logout], Source={x:Static langs:LanguageManager.Instance}}"
+                                          Click="UserProfileLogout_Click">
+                                    <MenuItem.Icon>
+                                        <iconPacks:PackIconMaterial Kind="Logout" Width="14" Height="14"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border x:Name="UserAvatarBorder"
+                                    Grid.Column="0"
+                                    Width="30" Height="30"
+                                    CornerRadius="15"
+                                    BorderThickness="1.2"
+                                    BorderBrush="{DynamicResource PrimaryBrush}"
+                                    Background="{DynamicResource SecondaryRegionBrush}"
+                                    VerticalAlignment="Center"
+                                    SnapsToDevicePixels="True">
+                                <Grid>
+                                    <iconPacks:PackIconMaterial x:Name="UserAvatarFallbackIcon"
+                                                                Kind="AccountOutline"
+                                                                Width="16" Height="16"
+                                                                HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center"
+                                                                Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                    <Ellipse x:Name="UserAvatarEllipse" Visibility="Collapsed">
+                                        <Ellipse.Fill>
+                                            <ImageBrush x:Name="UserAvatarBrush" Stretch="UniformToFill"/>
+                                        </Ellipse.Fill>
+                                    </Ellipse>
+                                </Grid>
+                            </Border>
+
+                            <StackPanel Grid.Column="1"
+                                        Margin="8,0,2,0"
+                                        VerticalAlignment="Center">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Path=(controls:ListBoxBehaviors.SideMenuExpanded), ElementName=SideMenu}" Value="False">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock x:Name="SideUserNameText"
+                                           Text="--"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"
+                                           TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="SideUserEmailText"
+                                           Text="--"
+                                           FontSize="10.5"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Button>
+                </StackPanel>
             </Grid>
 
             <!-- 内容区：左上内角圆角容器 + 内部圆角裁剪 -->

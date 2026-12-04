@@ -209,6 +209,29 @@ namespace MSL.utils
             return httpResponse;
         }
 
+        /// <summary>
+        /// 异步获取二进制内容（如头像等图片资源）
+        /// </summary>
+        public static async Task<byte[]> GetBytesAsync(string url, int headerUAMode = 2)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            if (headerUAMode == 1)
+            {
+                request.Headers.UserAgent.TryParseAdd($"MSLTeam-MSL/{ConfigStore.MSLVersion}");
+            }
+            else if (headerUAMode == 2)
+            {
+                request.Headers.UserAgent.TryParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36 Edg/151.0.0.0");
+            }
+
+            using HttpResponseMessage response = await _sharedHttpClient.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+            return await response.Content.ReadAsByteArrayAsync();
+        }
+
         public enum PostContentType
         {
             Json,

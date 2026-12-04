@@ -14,7 +14,108 @@ namespace MSL.utils
     internal class MSLFrpApi
     {
         private static string ApiUrl { get; } = "https://user.mslmc.net/api";
-        public static string UserToken { get; set; }
+        private static string _userToken;
+        public static string UserToken
+        {
+            get => _userToken;
+            set
+            {
+                if (_userToken == value) return;
+                _userToken = value;
+                if (string.IsNullOrEmpty(value))
+                {
+                    ClearCachedUserInfo();
+                }
+                else
+                {
+                    UserStateChanged?.Invoke();
+                }
+            }
+        }
+
+        public static event Action UserStateChanged;
+        public static long? CurrentUid { get; private set; }
+        public static string CurrentEmail { get; private set; }
+        public static string CurrentAvatar { get; private set; }
+        public static string CurrentUsername { get; private set; }
+        public static bool IsUserLoggedIn => !string.IsNullOrEmpty(UserToken);
+
+        public static void UpdateCachedUserInfo(JToken userData)
+        {
+            if (userData == null) return;
+            CurrentUid = userData["uid"]?.Value<long>();
+            CurrentEmail = userData["email"]?.ToString();
+            CurrentAvatar = userData["avatar"]?.ToString();
+            CurrentUsername = userData["username"]?.ToString();
+            UserStateChanged?.Invoke();
+        }
+
+        public static void ClearCachedUserInfo()
+        {
+            CurrentUid = null;
+            CurrentEmail = null;
+            CurrentAvatar = null;
+            CurrentUsername = null;
+            UserStateChanged?.Invoke();
+        }
+
+        public static void Logout()
+        {
+            _userToken = string.Empty;
+            if (Config.Config.Read("MSLUserAccessToken") != null)
+                Config.Config.Remove("MSLUserAccessToken");
+            ClearCachedUserInfo();
+        }
+
+        public static async Task<bool> RestoreAndFetchUserInfoAsync()
+        {
+            try
+            {
+                string token = !string.IsNullOrEmpty(_userToken)
+                    ? _userToken
+                    : Config.Config.Read("MSLUserAccessToken")?.ToString();
+                if (string.IsNullOrEmpty(token))
+                {
+                    ClearCachedUserInfo();
+                    return false;
+                }
+
+                HttpResponse res = await HttpService.GetAsync(ApiUrl + "/user/info", headers =>
+                {
+                    headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                }, 1);
+
+                if (res.HttpResponseCode == HttpStatusCode.OK && res.HttpResponseContent != null)
+                {
+                    JObject jobj = JObject.Parse(res.HttpResponseContent.ToString());
+                    int? code = jobj["code"]?.Value<int>();
+                    if (code == 200 && jobj["data"] != null && jobj["data"].Type != JTokenType.Null)
+                    {
+                        _userToken = token;
+                        UpdateCachedUserInfo(jobj["data"]);
+                        _ = HttpService.PostAsync(ApiUrl + "/user/renewToken", HttpService.PostContentType.None, configureHeaders: headers =>
+                        {
+                            headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                        }, headerUAMode: 1);
+                        return true;
+                    }
+
+                    if (code == 401)
+                    {
+                        Logout();
+                    }
+                }
+                else if (res.HttpResponseCode == HttpStatusCode.Unauthorized)
+                {
+                    Logout();
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Write.Warn($"获取 MSL 用户信息失败: {ex.Message}");
+            }
+            return false;
+        }
 
         public static async Task<(int Code, JToken Data, string Msg)> ApiGet(string route, bool noAuth = false)
         {
@@ -138,8 +239,9 @@ namespace MSL.utils
                         Config.Config.Write("MSLUserAccessToken", token);
                     }
 
-                    // 用户登陆成功后，发送POST请求续期Token
+                    // 用户登陆成功后，发送POST请求续期Token，并后台同步用户基础资料
                     _ = await HttpService.PostAsync(ApiUrl + "/user/renewToken", HttpService.PostContentType.None, configureHeaders: headersAction, headerUAMode: 1);
+                    _ = RestoreAndFetchUserInfoAsync();
                     return (200, string.Empty, JObject.Parse(res.HttpResponseContent.ToString()));
                 }
                 else
