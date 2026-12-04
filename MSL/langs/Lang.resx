@@ -3672,4 +3672,167 @@ ID: {1} 远程端口: {2}</value>
   <data name="SR_Unknown" xml:space="preserve">
     <value>未知</value>
   </data>
+  <data name="Frp_MSLFrp_SearchNode" xml:space="preserve">
+    <value>搜索节点名称...</value>
+  </data>
+  <data name="Frp_MSLFrp_SelectNodeTip" xml:space="preserve">
+    <value>选择节点</value>
+  </data>
+  <data name="Frp_MSLFrp_SelectNodeSubTip" xml:space="preserve">
+    <value>点击卡片选择节点并自动分配端口</value>
+  </data>
+  <data name="Frp_MSLFrp_Mainland" xml:space="preserve">
+    <value>大陆节点</value>
+  </data>
+  <data name="Frp_MSLFrp_NonMainland" xml:space="preserve">
+    <value>非大陆</value>
+  </data>
+  <data name="Frp_MSLFrp_WebSupported" xml:space="preserve">
+    <value>可建站</value>
+  </data>
+  <data name="Frp_MSLFrp_RealNameRequired" xml:space="preserve">
+    <value>需实名</value>
+  </data>
+  <data name="Frp_MSLFrp_RealNameFree" xml:space="preserve">
+    <value>免实名</value>
+  </data>
+  <data name="Frp_MSLFrp_BindDomains" xml:space="preserve">
+    <value>绑定域名：</value>
+  </data>
+  <data name="Frp_MSLFrp_BindDomainPlaceholder" xml:space="preserve">
+    <value>例如 site.example.com</value>
+  </data>
+  <data name="Frp_MSLFrp_AddDomain" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="Frp_MSLFrp_DomainHelp" xml:space="preserve">
+    <value>输入后按回车添加，最多 32 个域名。</value>
+  </data>
+  <data name="Frp_MSLFrp_DomainInvalid" xml:space="preserve">
+    <value>请输入完整域名，例如 site.example.com</value>
+  </data>
+  <data name="Frp_MSLFrp_DomainDuplicate" xml:space="preserve">
+    <value>该域名已添加</value>
+  </data>
+  <data name="Frp_MSLFrp_DomainMaxLimit" xml:space="preserve">
+    <value>最多绑定 32 个域名</value>
+  </data>
+  <data name="Frp_MSLFrp_DomainRequired" xml:space="preserve">
+    <value>请至少绑定一个域名</value>
+  </data>
+  <data name="Frp_MSLFrp_AutoTlsWildcardUnsupported" xml:space="preserve">
+    <value>AutoTLS 暂不支持通配符域名</value>
+  </data>
+  <data name="Frp_MSLFrp_AutoTls" xml:space="preserve">
+    <value>自动申请证书 (AutoTLS)</value>
+  </data>
+  <data name="Frp_MSLFrp_AutoTlsHelpPrefix" xml:space="preserve">
+    <value>开启即同意 </value>
+  </data>
+  <data name="Frp_MSLFrp_AutoTlsTos" xml:space="preserve">
+    <value>Let's Encrypt 服务条款</value>
+  </data>
+  <data name="Frp_MSLFrp_AutoTlsHelpSuffix" xml:space="preserve">
+    <value>。本地是 HTTP 时自动申请证书，已经提供 HTTPS 时直接使用本地证书。</value>
+  </data>
+  <data name="Frp_MSLFrp_ExtraConfig" xml:space="preserve">
+    <value>高级参数（非专业用户请留空）</value>
+  </data>
+  <data name="Frp_MSLFrp_ExtraConfigPlaceholder" xml:space="preserve">
+    <value>选填，附加 frpc 参数</value>
+  </data>
+  <data name="Frp_MSLFrp_MainlandWhitelistTip" xml:space="preserve">
+    <value>大陆节点建站需提前添加域名白名单。</value>
+  </data>
+  <data name="Frp_MSLFrp_NonMainlandWhitelistTip" xml:space="preserve">
+    <value>非大陆节点建站无需域名白名单。</value>
+  </data>
+  <data name="Frp_MSLFrp_CreateSuccessAutoTls" xml:space="preserve">
+    <value>隧道创建成功！请完成域名解析，然后使用支持 AutoTLS 的 MSLFrp 启动隧道。</value>
+  </data>
+  <data name="Frp_MSLFrp_DnsHintAddRecord" xml:space="preserve">
+    <value>请为每个绑定域名添加以下解析记录：</value>
+  </data>
+  <data name="Frp_MSLFrp_DnsHintRecordName" xml:space="preserve">
+    <value>记录名称：</value>
+  </data>
+  <data name="Frp_MSLFrp_DnsHintDefaultName" xml:space="preserve">
+    <value>您要绑定的域名</value>
+  </data>
+  <data name="Frp_MSLFrp_DnsHintRecordType" xml:space="preserve">
+    <value>记录类型：</value>
+  </data>
+  <data name="Frp_MSLFrp_DnsHintRecordValue" xml:space="preserve">
+    <value>记录值：</value>
+  </data>
+  <data name="Frp_MSLFrp_DnsHintCopyValue" xml:space="preserve">
+    <value>复制记录值</value>
+  </data>
+  <data name="Frp_MSLFrp_DnsHintCopied" xml:space="preserve">
+    <value>记录值已复制</value>
+  </data>
+  <data name="Frp_MSLFrp_DnsHintCopyFailed" xml:space="preserve">
+    <value>复制失败，请手动复制记录值</value>
+  </data>
+  <data name="Frp_MSLFrp_DnsHintUnavailable" xml:space="preserve">
+    <value>当前无法获取节点的解析地址，请检查节点是否可用。</value>
+  </data>
+  <data name="Frp_MSLFrp_DnsHintAutoTlsTip" xml:space="preserve">
+    <value>请使用「仅 DNS」模式，让公网 443 端口直达节点。解析生效后启动隧道，frpc 会按本地服务协议处理证书。</value>
+  </data>
+  <data name="Frp_MSLFrp_BannedTag" xml:space="preserve">
+    <value>封禁中</value>
+  </data>
+  <data name="Frp_MSLFrp_BannedCannotDelete" xml:space="preserve">
+    <value>封禁的隧道不允许删除！</value>
+  </data>
+  <data name="Frp_MSLFrp_DetailAccessUrl" xml:space="preserve">
+    <value>访问地址：</value>
+  </data>
+  <data name="Frp_MSLFrp_DetailAutoTlsOn" xml:space="preserve">
+    <value>已开启自动申请证书，请使用支持 AutoTLS 的 MSLFrp 客户端。</value>
+  </data>
+  <data name="Frp_MSLFrp_Creating" xml:space="preserve">
+    <value>正在创建...</value>
+  </data>
+  <data name="Frp_MSLFrp_Whitelist" xml:space="preserve">
+    <value>域名白名单</value>
+  </data>
+  <data name="Frp_MSLFrp_WhitelistPlaceholder" xml:space="preserve">
+    <value>请输入需要添加的根域名...</value>
+  </data>
+  <data name="Frp_MSLFrp_WhitelistAdd" xml:space="preserve">
+    <value>添加域名</value>
+  </data>
+  <data name="Frp_MSLFrp_WhitelistAdding" xml:space="preserve">
+    <value>添加中...</value>
+  </data>
+  <data name="Frp_MSLFrp_WhitelistTip" xml:space="preserve">
+    <value>温馨提示：若需要使用中国大陆的节点建站，需要将根域名添加到白名单，若已备案仍提示未备案，请邮件联系 support@mslmc.net 添加。
+白名单新增或删除后，请重启 TCP 隧道，新的域名列表才会生效。</value>
+  </data>
+  <data name="Frp_MSLFrp_WhitelistEmpty" xml:space="preserve">
+    <value>暂无白名单域名数据</value>
+  </data>
+  <data name="Frp_MSLFrp_WhitelistConfirmDelete" xml:space="preserve">
+    <value>确定要删除该域名吗？</value>
+  </data>
+  <data name="Frp_MSLFrp_WhitelistEmptyInput" xml:space="preserve">
+    <value>域名不能为空！</value>
+  </data>
+  <data name="Frp_MSLFrp_Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Frp_MSLFrp_ProhibitedCompact" xml:space="preserve">
+    <value>严禁搭建代理组网、直播串流、大流量分发及违法攻击等违规服务，违规将直接封禁。</value>
+  </data>
+  <data name="Frp_MSLFrp_ViewDetails" xml:space="preserve">
+    <value>查看详情</value>
+  </data>
+  <data name="Frp_MSLFrp_ProhibitedTitle" xml:space="preserve">
+    <value>服务合规须知：严禁搭建服务详细说明</value>
+  </data>
+  <data name="Frp_MSLFrp_ProhibitedAck" xml:space="preserve">
+    <value>我已了解</value>
+  </data>
 </root>

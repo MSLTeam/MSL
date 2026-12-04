@@ -56,13 +56,22 @@ namespace MSL.pages
             if (isInit) return;
             isInit = true;
             LogHelper.Write.Info("联机页面已加载，开始检查本地P2P配置。");
-            masterExp.IsExpanded = true;
+            bool isVisitor = false;
             if (File.Exists("MSL\\frp\\P2Pfrpc"))
             {
                 string content = File.ReadAllText("MSL\\frp\\P2Pfrpc");
                 if (content.IndexOf("role = visitor") + 1 != 0)
-                    visiterExp.IsExpanded = true;
+                    isVisitor = true;
             }
+            if (isVisitor)
+            {
+                roleGuestBtn.IsChecked = true;
+            }
+            else
+            {
+                roleHostBtn.IsChecked = true;
+            }
+            LoadP2PRoleConfig(isVisitor);
             // 读取 STUN 隧道相关配置
             try
             {
@@ -130,12 +139,21 @@ namespace MSL.pages
             await GetFrpcInfo();
         }
 
-        private void masterExp_Expanded(object sender, RoutedEventArgs e)
+        private void roleHostBtn_Checked(object sender, RoutedEventArgs e)
         {
-            visiterExp.IsExpanded = false;
+            LoadP2PRoleConfig(false);
+        }
+
+        private void roleGuestBtn_Checked(object sender, RoutedEventArgs e)
+        {
+            LoadP2PRoleConfig(true);
+        }
+
+        private void LoadP2PRoleConfig(bool isVisitor)
+        {
             string content = ReadFrpcConfig();
             if (content == null) return;
-            if (!content.Contains("role = visitor"))
+            if (!isVisitor && !content.Contains("role = visitor"))
             {
                 var match = Regex.Match(content, @"\[(\w+)\]\s*type\s*=\s*xtcp\s*local_ip\s*=\s*\S+\s*local_port\s*=\s*(\d+)\s*sk\s*=\s*(\S+)", RegexOptions.Singleline);
                 if (match.Success)
@@ -145,14 +163,7 @@ namespace MSL.pages
                     masterKey.Text = match.Groups[3].Value;
                 }
             }
-        }
-
-        private void visiterExp_Expanded(object sender, RoutedEventArgs e)
-        {
-            masterExp.IsExpanded = false;
-            string content = ReadFrpcConfig();
-            if (content == null) return;
-            if (content.Contains("role = visitor"))
+            else if (isVisitor && content.Contains("role = visitor"))
             {
                 var match = Regex.Match(content, @"bind_port\s*=\s*(\d+)\s*server_name\s*=\s*(\S+)\s*sk\s*=\s*(\S+)", RegexOptions.Singleline);
                 if (match.Success)
@@ -164,6 +175,12 @@ namespace MSL.pages
             }
         }
 
+        private void SetP2PRoleSwitchEnabled(bool enabled)
+        {
+            roleHostBtn.IsEnabled = enabled;
+            roleGuestBtn.IsEnabled = enabled;
+        }
+
         private async void createRoom_Click(object sender, RoutedEventArgs e)
         {
             if (createRoom.IsChecked == true)
@@ -171,7 +188,7 @@ namespace MSL.pages
                 string a = "[common]\r\nserver_port = " + ipPort + "\r\nserver_addr = " + ipAddress + "\r\n\r\n[" + masterQQ.Text + "]\r\ntype = xtcp\r\nlocal_ip = 127.0.0.1\r\nlocal_port = " + masterPort.Text + "\r\nsk = " + masterKey.Text + "\r\n";
                 Directory.CreateDirectory("MSL\\frp");
                 File.WriteAllText("MSL\\frp\\P2Pfrpc", a);
-                visiterExp.IsEnabled = false;
+                SetP2PRoleSwitchEnabled(false);
                 await StartFrpc();
             }
             else
@@ -187,7 +204,7 @@ namespace MSL.pages
                 string a = "[common]\r\nserver_port = " + ipPort + "\r\nserver_addr = " + ipAddress + "\r\n\r\n[p2p_ssh_visitor]\r\ntype = xtcp\r\nrole = visitor\r\nbind_addr = 127.0.0.1\r\nbind_port = " + visiterPort.Text + "\r\nserver_name = " + visiterQQ.Text + "\r\nsk = " + visiterKey.Text + "\r\n";
                 Directory.CreateDirectory("MSL\\frp");
                 File.WriteAllText("MSL\\frp\\P2Pfrpc", a);
-                masterExp.IsEnabled = false;
+                SetP2PRoleSwitchEnabled(false);
                 await StartFrpc();
             }
             else
@@ -234,8 +251,7 @@ namespace MSL.pages
             {
                 createRoom.IsChecked = false;
                 joinRoom.IsChecked = false;
-                masterExp.IsEnabled = true;
-                visiterExp.IsEnabled = true;
+                SetP2PRoleSwitchEnabled(true);
             }
         }
 
@@ -257,8 +273,13 @@ namespace MSL.pages
                     msg = everyMsg.Substring(mIndex + 1);
                 }
             }
-            frpcOutlog.Text = frpcOutlog.Text + msg + "\n";
+            frpcOutlog.AppendText(msg + "\n");
             frpcOutlog.ScrollToEnd();
+        }
+
+        private void btnClearLog_Click(object sender, RoutedEventArgs e)
+        {
+            frpcOutlog.Clear();
         }
         #endregion
 
@@ -273,7 +294,7 @@ namespace MSL.pages
                 frpcOutlog.Text = string.Empty;
                 AppendNat1Log("[INFO] STUN 隧道环境初始化...");
                 nat1OuterAddress.Text = Lang.Page_OnlinePage_StartingTunnel;
-                nat1OuterAddress.Foreground = System.Windows.Media.Brushes.Orange;
+                nat1OuterAddress.SetResourceReference(TextBlock.ForegroundProperty, "WarningBrush");
 
                 // 重置流量统计
                 _totalUploadBytes = 0;
@@ -358,7 +379,7 @@ namespace MSL.pages
                         AppendNat1Log($"[INFO] 远程地址 tcp://{outerEndPoint}");
                         Dispatcher.Invoke(() => {
                             nat1OuterAddress.Text = outerEndPoint.ToString();
-                            nat1OuterAddress.Foreground = System.Windows.Media.Brushes.Green;
+                            nat1OuterAddress.SetResourceReference(TextBlock.ForegroundProperty, "SuccessBrush");
                             Growl.Success(Lang.Page_OnlinePage_STUNSuccess);
                         });
 
@@ -680,7 +701,7 @@ namespace MSL.pages
             Dispatcher.Invoke(() => {
                 toggleNat1.IsChecked = false;
                 nat1OuterAddress.Text = failed ? Lang.Page_OnlinePage_StartupFailed : Lang.Page_OnlinePage_NotEnabled;
-                nat1OuterAddress.Foreground = failed ? System.Windows.Media.Brushes.Red : System.Windows.Media.Brushes.Gray;
+                nat1OuterAddress.SetResourceReference(TextBlock.ForegroundProperty, failed ? "DangerBrush" : "SecondaryTextBrush");
                 txtActiveConnections.Text = string.Format(Lang.Page_OnlinePage_ActiveConnections, 0, MaxThreads);
                 txtRealtimeSpeed.Text = "↑ 0 KB/s  ↓ 0 KB/s";
                 txtTotalTraffic.Text = string.Format(Lang.Page_OnlinePage_SentReceived, "0 KB", "0 KB");
@@ -691,7 +712,7 @@ namespace MSL.pages
         private void AppendNat1Log(string logMsg)
         {
             Dispatcher.Invoke(() => {
-                frpcOutlog.Text += $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {logMsg}\n";
+                frpcOutlog.AppendText($"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {logMsg}\n");
                 frpcOutlog.ScrollToEnd();
             });
         }

@@ -121,6 +121,30 @@ namespace MSL.pages
         {
             public string Type { get; set; }
             public string RemotePort { get; set; }
+            public List<string> CustomDomains { get; } = [];
+            public string Subdomain { get; set; }
+        }
+
+        private static string ExtractConfigScalarValue(string line)
+        {
+            int eqIdx = line.IndexOf('=');
+            if (eqIdx < 0)
+            {
+                return string.Empty;
+            }
+            return line.Substring(eqIdx + 1).Trim().Trim('"', '\'');
+        }
+
+        private static void ParseQuotedItems(string text, List<string> target)
+        {
+            foreach (Match match in Regex.Matches(text, "[\"']([^\"']+)[\"']"))
+            {
+                string val = match.Groups[1].Value.Trim();
+                if (!string.IsNullOrEmpty(val) && !target.Contains(val))
+                {
+                    target.Add(val);
+                }
+            }
         }
 
         private async Task LoadFrpcInfo(JObject jobject)
@@ -132,18 +156,20 @@ namespace MSL.pages
             string nodeName = LanguageManager.Instance["Page_FrpcPage_Status_CustomFrp"];
             // 节点配置
             string configText;
+            bool isTomlConfig = false;
             if (FrpcServer == 2) // Load CHML-config
             {
                 LogHelper.Write.Info($"正在读取 CHML Frp (FrpID: {FrpID}) 的配置文件: MSL\\frp\\{FrpID}\\frpc。");
                 nodeName = LanguageManager.Instance["Page_FrpcPage_Status_ChmlFrp"];
                 configText = File.ReadAllText(@$"MSL\frp\{FrpID}\frpc");
             }
-            else // others are toml format
+            else // others are toml or ini format
             {
                 if (File.Exists(@$"MSL\frp\{FrpID}\frpc.toml"))
                 {
                     LogHelper.Write.Info($"正在读取 TOML 格式的 Frp (FrpID: {FrpID}) 配置文件: MSL\\frp\\{FrpID}\\frpc.toml。");
                     configText = File.ReadAllText(@$"MSL\frp\{FrpID}\frpc.toml");
+                    isTomlConfig = true;
                 }
                 else
                 {
@@ -169,40 +195,127 @@ namespace MSL.pages
 
             List<ProxyConfig> proxies = new List<ProxyConfig>();
             ProxyConfig currentProxy = null;
+            bool inProxySubTable = false;
+            bool readingCustomDomainsArray = false;
 
             for (int i = 0; i < lines.Length; i++)
             {
                 var line = lines[i].Trim();
-                if ((line.StartsWith("serverAddr") || line.StartsWith("server_addr")))
+                if (string.IsNullOrEmpty(line) || line.StartsWith("#") || line.StartsWith(";"))
                 {
-                    RemoteAddr = lines[i].Split('=')[1].Trim().Trim('"');
+                    continue;
                 }
-                if ((line.StartsWith("metadatas.mslFrpRemoteDomain")))
+
+                if (line.StartsWith("serverAddr") || line.StartsWith("server_addr"))
                 {
-                    RemoteDomain = lines[i].Split('=')[1].Trim().Trim('"');
+                    RemoteAddr = ExtractConfigScalarValue(line);
                 }
-                // TOML格式处理
-                if (line.StartsWith("[[proxies]]"))
+                else if (line.StartsWith("metadatas.mslFrpRemoteDomain"))
                 {
-                    if (currentProxy != null) proxies.Add(currentProxy);
-                    currentProxy = new ProxyConfig();
+                    RemoteDomain = ExtractConfigScalarValue(line);
                 }
-                // INI格式处理
-                else if (line.StartsWith("[") && !line.StartsWith("[common]"))
+
+                if (isTomlConfig)
                 {
-                    if (currentProxy != null) proxies.Add(currentProxy);
-                    currentProxy = new ProxyConfig();
+                    if (line.StartsWith("[[proxies]]"))
+                    {
+                        if (currentProxy != null) proxies.Add(currentProxy);
+                        currentProxy = new ProxyConfig();
+                        inProxySubTable = false;
+                        readingCustomDomainsArray = false;
+                        continue;
+                    }
+                    if (line.StartsWith("[["))
+                    {
+                        if (currentProxy != null)
+                        {
+                            proxies.Add(currentProxy);
+                            currentProxy = null;
+                        }
+                        inProxySubTable = false;
+                        readingCustomDomainsArray = false;
+                        continue;
+                    }
+                    if (line.StartsWith("["))
+                    {
+                        readingCustomDomainsArray = false;
+                        if (line.StartsWith("[proxies.", StringComparison.OrdinalIgnoreCase))
+                        {
+                            inProxySubTable = true;
+                        }
+                        else
+                        {
+                            if (currentProxy != null)
+                            {
+                                proxies.Add(currentProxy);
+                                currentProxy = null;
+                            }
+                            inProxySubTable = false;
+                        }
+                        continue;
+                    }
                 }
-                else if (currentProxy != null)
+                else if (line.StartsWith("["))
                 {
-                    // 通用属性解析
+                    readingCustomDomainsArray = false;
+                    if (!line.StartsWith("[common]", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (currentProxy != null) proxies.Add(currentProxy);
+                        currentProxy = new ProxyConfig();
+                    }
+                    continue;
+                }
+
+                if (currentProxy != null && !inProxySubTable)
+                {
+                    if (readingCustomDomainsArray)
+                    {
+                        ParseQuotedItems(line, currentProxy.CustomDomains);
+                        if (line.Contains("]"))
+                        {
+                            readingCustomDomainsArray = false;
+                        }
+                        continue;
+                    }
+
                     if (line.StartsWith("remotePort") || line.StartsWith("remote_port"))
                     {
-                        currentProxy.RemotePort = line.Split('=')[1].Trim().Trim('"');
+                        currentProxy.RemotePort = ExtractConfigScalarValue(line);
                     }
                     else if (line.StartsWith("type"))
                     {
-                        currentProxy.Type = line.Split('=')[1].Trim().Trim('"');
+                        currentProxy.Type = ExtractConfigScalarValue(line);
+                    }
+                    else if (line.StartsWith("subdomain"))
+                    {
+                        currentProxy.Subdomain = ExtractConfigScalarValue(line);
+                    }
+                    else if (line.StartsWith("customDomains") || line.StartsWith("custom_domains"))
+                    {
+                        int eqIdx = line.IndexOf('=');
+                        if (eqIdx >= 0)
+                        {
+                            string rawVal = line.Substring(eqIdx + 1).Trim();
+                            if (rawVal.StartsWith("["))
+                            {
+                                ParseQuotedItems(rawVal, currentProxy.CustomDomains);
+                                if (!rawVal.Contains("]"))
+                                {
+                                    readingCustomDomainsArray = true;
+                                }
+                            }
+                            else
+                            {
+                                foreach (var part in rawVal.Split(','))
+                                {
+                                    string domain = part.Trim().Trim('"', '\'');
+                                    if (!string.IsNullOrEmpty(domain) && !currentProxy.CustomDomains.Contains(domain))
+                                    {
+                                        currentProxy.CustomDomains.Add(domain);
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -213,7 +326,7 @@ namespace MSL.pages
             // 创建UI元素
             foreach (var proxy in proxies)
             {
-                CreateProxyItem(proxy.RemotePort, proxy.Type);
+                CreateProxyItem(proxy);
             }
             await Task.Run(() =>
             {
@@ -245,8 +358,11 @@ namespace MSL.pages
             });
         }
 
-        private void CreateProxyItem(string remotePort, string proxyType)
+        private void CreateProxyItem(ProxyConfig proxy)
         {
+            string proxyType = proxy.Type;
+            string remotePort = proxy.RemotePort;
+
             void AddProxyEntry(string labelText, string address)
             {
                 LogHelper.Write.Info($"正在为 Frpc (FrpID: {FrpID}) 创建代理UI项，类型: {proxyType}, 端口: {remotePort}, 地址: {address}。");
@@ -297,6 +413,35 @@ namespace MSL.pages
                 stackPanel.Children.Add(copyButton);
 
                 ProxiesContainer.Children.Add(stackPanel);
+            }
+
+            bool isWeb = string.Equals(proxyType, "http", StringComparison.OrdinalIgnoreCase)
+                      || string.Equals(proxyType, "https", StringComparison.OrdinalIgnoreCase);
+            if (isWeb)
+            {
+                string scheme = proxyType.ToLowerInvariant();
+                string urlLabel = LanguageManager.Instance["Frp_MSLFrp_DetailAccessUrl"] ?? "访问地址：";
+                if (proxy.CustomDomains.Count > 0)
+                {
+                    foreach (string domain in proxy.CustomDomains)
+                    {
+                        AddProxyEntry(urlLabel, $"{scheme}://{domain}");
+                    }
+                }
+                else if (!string.IsNullOrWhiteSpace(proxy.Subdomain))
+                {
+                    string baseHost = !string.IsNullOrEmpty(RemoteDomain) ? RemoteDomain : RemoteAddr;
+                    string accessUrl = !string.IsNullOrEmpty(baseHost)
+                        ? $"{scheme}://{proxy.Subdomain}.{baseHost}"
+                        : $"{scheme}://{proxy.Subdomain}";
+                    AddProxyEntry(urlLabel, accessUrl);
+                }
+                else
+                {
+                    string fallbackHost = !string.IsNullOrEmpty(RemoteDomain) ? RemoteDomain : RemoteAddr;
+                    AddProxyEntry(urlLabel, $"{scheme}://{fallbackHost}");
+                }
+                return;
             }
 
             if (!string.IsNullOrEmpty(RemoteDomain))
@@ -380,19 +525,19 @@ namespace MSL.pages
                             arguments = "-c frpc.ini"; // 启动命令
                         }
                         downloadFileName = "frpc.exe";
-                        if (File.Exists($"MSL\\frp\\{frpcExeName}") && frpcversion != "20260105") //mslfrp的特别更新qwq
+                        if (File.Exists($"MSL\\frp\\{frpcExeName}") && frpcversion != "20261204") //mslfrp的特别更新qwq
                         {
                             LogHelper.Write.Info("检测到 MSLFrp 需要更新。");
                             downloadUrl = (await HttpService.GetApiContentAsync("download/frpc/MSLFrp/amd64?os=" + osver))["data"]["url"].ToString();//丢os版本号
                             await MagicShow.ShowDownloader(GetOwnerWindow(), downloadUrl, "MSL\\frp", downloadFileName, LanguageManager.Instance["Update_Frpc_Info"]);
-                            Config.Write("FrpcVersion", "20260105");
+                            Config.Write("FrpcVersion", "20261204");
                             downloadUrl = "";
                         }
                         else if (!File.Exists($"MSL\\frp\\{frpcExeName}"))
                         {
                             LogHelper.Write.Info($"文件 MSL\\frp\\{frpcExeName} 不存在，准备下载。");
                             downloadUrl = (await HttpService.GetApiContentAsync("download/frpc/MSLFrp/amd64?os=" + osver))["data"]["url"].ToString();//丢os版本号
-                            Config.Write("FrpcVersion", "20260105");
+                            Config.Write("FrpcVersion", "20261204");
                         }
                         break;
                     case 1: // openfrp

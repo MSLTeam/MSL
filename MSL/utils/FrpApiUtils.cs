@@ -164,24 +164,59 @@ namespace MSL.utils
             public string Name { get; set; }
             // Tunnel Node(隧道节点)
             public string Node { get; set; }
+            public int NodeID { get; set; }
+            public string NodeDomain { get; set; }
+            public string NodeIP { get; set; }
             // Local IP
             public string LIP { get; set; }
             // Local Port
             public string LPort { get; set; }
             // Remote Port
             public string RPort { get; set; }
+            // Tunnel Type (tcp / udp / http / https)
+            public string Type { get; set; }
+            // Bound Domains for HTTP/HTTPS
+            public List<string> BindDomains { get; set; } = [];
+            public bool AutoTls { get; set; }
             // Tunnel Status
             public bool Online { get; set; }
             public string Remarks { get; set; }
+            // Transport Acceleration Protocol (tcp / kcp / wss)
             public string Protocol { get; set; }
+            public string Ban { get; set; }
+
+            public bool IsWebTunnel => string.Equals(Type, "HTTP", StringComparison.OrdinalIgnoreCase)
+                                    || string.Equals(Type, "HTTPS", StringComparison.OrdinalIgnoreCase);
+            public string TypeUpper => string.IsNullOrWhiteSpace(Type) ? "TCP" : Type.ToUpperInvariant();
+            public string AccelUpper => string.IsNullOrWhiteSpace(Protocol) ? "TCP" : Protocol.ToUpperInvariant();
+            public bool HasAccelProtocol => !string.IsNullOrWhiteSpace(Protocol)
+                                         && !Protocol.Equals("tcp", StringComparison.OrdinalIgnoreCase);
+            public bool IsBanned => !string.IsNullOrWhiteSpace(Ban);
+            public string DisplayTarget
+            {
+                get
+                {
+                    if (!IsWebTunnel)
+                    {
+                        return $":{RPort}";
+                    }
+                    if (BindDomains == null || BindDomains.Count == 0)
+                    {
+                        return "—";
+                    }
+                    return BindDomains.Count == 1
+                        ? BindDomains[0]
+                        : $"{BindDomains[0]} (+{BindDomains.Count - 1})";
+                }
+            }
         }
 
         public static async Task<(int Code, List<TunnelInfo> Tunnels, string Msg)> GetTunnelList()
         {
             try
             {
-                // 先获取节点列表以建立ID与名称的映射
-                Dictionary<int, string> nodeDictionary = new Dictionary<int, string>();
+                // 先获取节点列表以建立ID与节点信息的映射
+                Dictionary<int, (string Name, string Domain, string IP)> nodeDictionary = new Dictionary<int, (string, string, string)>();
 
                 // 获取节点列表
                 HttpResponse nodeRes = await HttpService.GetAsync(ApiUrl + "/frp/nodeList", headers =>
@@ -201,8 +236,10 @@ namespace MSL.utils
                     foreach (var node in jsonNodes)
                     {
                         int nodeId = node["id"].Value<int>();
-                        string nodeName = node["node"].Value<string>();
-                        nodeDictionary[nodeId] = nodeName;
+                        string nodeName = node["node"]?.ToString();
+                        string nodeDomain = node["domain"]?.Type == JTokenType.Null ? null : node["domain"]?.ToString();
+                        string nodeIp = node["ip"]?.Type == JTokenType.Null ? null : node["ip"]?.ToString();
+                        nodeDictionary[nodeId] = (nodeName, nodeDomain, nodeIp);
                     }
                 }
                 else
@@ -230,18 +267,65 @@ namespace MSL.utils
                     foreach (var item in JsonTunnels)
                     {
                         int nodeId = item["node_id"].Value<int>();
+                        bool hasNode = nodeDictionary.TryGetValue(nodeId, out var nodeMeta);
+                        string tunnelType = item["type"]?.ToString() ?? "tcp";
+
+                        List<string> bindDomains = [];
+                        if (item["bind_domains"] is JArray bdArray)
+                        {
+                            foreach (var d in bdArray)
+                            {
+                                string val = d?.ToString()?.Trim();
+                                if (!string.IsNullOrEmpty(val))
+                                {
+                                    bindDomains.Add(val);
+                                }
+                            }
+                        }
+                        else
+                        {
+                            string rawDomain = item["bind_domain"]?.Type == JTokenType.Null ? null : item["bind_domain"]?.ToString();
+                            if (!string.IsNullOrWhiteSpace(rawDomain))
+                            {
+                                foreach (var d in rawDomain.Split('|'))
+                                {
+                                    string val = d?.Trim();
+                                    if (!string.IsNullOrEmpty(val))
+                                    {
+                                        bindDomains.Add(val);
+                                    }
+                                }
+                            }
+                        }
+
+                        bool autoTls = tunnelType.Equals("https", StringComparison.OrdinalIgnoreCase)
+                                    && ((item["auto_tls"]?.Type == JTokenType.Boolean && item["auto_tls"].Value<bool>())
+                                        || ((int?)item["auto_tls"] ?? 0) == 1);
+                        bool online = item["status"]?.Type == JTokenType.Boolean
+                                    ? item["status"].Value<bool>()
+                                    : ((int?)item["status"] ?? 0) == 1;
+                        string ban = item["ban"]?.Type == JTokenType.Null ? null : item["ban"]?.ToString();
 
                         tunnels.Add(new TunnelInfo
                         {
                             ID = item["id"].Value<int>(),
                             Name = $"{item["name"]}",
-                            Node = nodeDictionary.ContainsKey(nodeId) ? nodeDictionary[nodeId] : "未知节点",
+                            Node = hasNode ? nodeMeta.Name : "未知节点",
+                            NodeID = nodeId,
+                            NodeDomain = hasNode ? nodeMeta.Domain : null,
+                            NodeIP = hasNode ? nodeMeta.IP : null,
                             LIP = $"{item["local_ip"]}",
                             LPort = $"{item["local_port"]}",
                             RPort = $"{item["remote_port"]}",
-                            Online = (bool)item["status"],
+                            Type = tunnelType.ToUpperInvariant(),
+                            BindDomains = bindDomains,
+                            AutoTls = autoTls,
+                            Online = online,
                             Remarks = $"{item["remarks"]}",
-                            Protocol = item["protocol"] != null ? (string)item["protocol"] : (item["use_kcp"] != null && item["use_kcp"].Value<int>() == 1 ? "kcp" : "tcp")
+                            Protocol = item["protocol"] != null && item["protocol"].Type != JTokenType.Null
+                                ? (string)item["protocol"]
+                                : (item["use_kcp"] != null && item["use_kcp"].Type != JTokenType.Null && item["use_kcp"].Value<int>() == 1 ? "kcp" : "tcp"),
+                            Ban = string.IsNullOrWhiteSpace(ban) ? null : ban
                         });
                     }
                     return (200, tunnels, string.Empty);
@@ -318,14 +402,18 @@ namespace MSL.utils
             public int ID { get; set; }
             public string Name { get; set; }
             public string Host { get; set; }
+            public string Domain { get; set; }
             public int MinPort { get; set; }
             public int MaxPort { get; set; }
             public string Remark { get; set; }
             public int Vip { get; set; }
             public string VipName { get; set; }
             public int UDP { get; set; }
+            public int HTTP { get; set; }
             public int KCP { get; set; }
             public int WSS { get; set; }
+            public int IsNonMainland { get; set; }
+            public int NeedRealName { get; set; }
             public int Status { get; set; }
             public string Band { get; set; }
         }
@@ -351,22 +439,26 @@ namespace MSL.utils
                 {
                     int nodeId = (int)nodeProperty["id"];
                     JObject nodeData = (JObject)nodeProperty;
-                    int vip = (int)nodeData["allow_user_group"];
+                    int vip = (int?)nodeData["allow_user_group"] ?? 0;
                     nodes.Add(new NodeInfo
                     {
                         ID = nodeId,
                         Name = (string)nodeData["node"],
-                        Host = (string)nodeData["ip"],
-                        MinPort = (int)nodeData["min_open_port"],
-                        MaxPort = (int)nodeData["max_open_port"],
-                        Remark = (string)nodeData["remarks"],
+                        Host = nodeData["ip"]?.Type == JTokenType.Null ? null : (string)nodeData["ip"],
+                        Domain = nodeData["domain"]?.Type == JTokenType.Null ? null : (string)nodeData["domain"],
+                        MinPort = (int?)nodeData["min_open_port"] ?? 10000,
+                        MaxPort = (int?)nodeData["max_open_port"] ?? 60000,
+                        Remark = (string)nodeData["remarks"] ?? string.Empty,
                         Vip = vip,
-                        VipName = (vip == 0 ? "普通节点" : vip == 1 ? "高级节点" : "超级节点"),
-                        UDP = (int)nodeData["udp_support"],
-                        KCP = (int)nodeData["kcp_support"],
-                        WSS = nodeData["wss_support"] != null ? (int)nodeData["wss_support"] : 0,
-                        Status = (int)nodeData["status"],
-                        Band = (string)nodeData["bandwidth"]
+                        VipName = (vip == 0 ? "免费节点" : vip == 1 ? "高级节点" : "超级节点"),
+                        UDP = (int?)nodeData["udp_support"] ?? 0,
+                        HTTP = (int?)nodeData["http_support"] ?? 0,
+                        KCP = (int?)nodeData["kcp_support"] ?? 0,
+                        WSS = (int?)nodeData["wss_support"] ?? 0,
+                        IsNonMainland = (int?)nodeData["is_non_mainland"] ?? 0,
+                        NeedRealName = (int?)nodeData["need_real_name"] ?? 0,
+                        Status = (int?)nodeData["status"] ?? 0,
+                        Band = nodeData["bandwidth"]?.ToString() ?? "0"
                     });
                 }
                 var sortedNodes = nodes.OrderBy(n => n.Vip).ToList();
@@ -375,13 +467,28 @@ namespace MSL.utils
             return ((int)res.HttpResponseCode, null, $"({(int)res.HttpResponseCode}){res.HttpResponseContent}");
         }
 
-        public static async Task<(int Code, string Msg)> CreateTunnel(int nodeID, string tunnelName, string tunnelType, string tunnelRemark, string localIP, int localPort, int remotePort, string protocol = "tcp")
+        public static async Task<(int Code, string Msg)> CreateTunnel(
+            int nodeID,
+            string tunnelName,
+            string tunnelType,
+            string tunnelRemark,
+            string localIP,
+            int localPort,
+            int? remotePort,
+            string protocol = "tcp",
+            IReadOnlyList<string> bindDomains = null,
+            bool autoTls = false,
+            string extraConfig = null)
         {
             //请求头 token
             var headersAction = new Action<HttpRequestHeaders>(headers =>
             {
                 headers.Add("Authorization", $"Bearer {UserToken}");
             });
+
+            bool isWeb = string.Equals(tunnelType, "http", StringComparison.OrdinalIgnoreCase)
+                      || string.Equals(tunnelType, "https", StringComparison.OrdinalIgnoreCase);
+            bool autoTlsEnabled = string.Equals(tunnelType, "https", StringComparison.OrdinalIgnoreCase) && autoTls;
 
             //请求body
             var body = new JObject
@@ -392,10 +499,28 @@ namespace MSL.utils
                 ["remarks"] = string.IsNullOrEmpty(tunnelRemark) ? "Create By MSL Client" : tunnelRemark,
                 ["local_ip"] = localIP,
                 ["local_port"] = localPort,
-                ["remote_port"] = remotePort,
+                ["auto_tls"] = autoTlsEnabled,
                 ["protocol"] = protocol,
                 ["use_kcp"] = protocol != null && protocol.Equals("kcp", StringComparison.OrdinalIgnoreCase),
+                ["extra_config"] = string.IsNullOrWhiteSpace(extraConfig) ? JValue.CreateNull() : extraConfig,
             };
+
+            if (!isWeb && remotePort.HasValue)
+            {
+                body["remote_port"] = remotePort.Value;
+            }
+
+            if (isWeb && bindDomains != null && bindDomains.Count > 1)
+            {
+                body["bind_domains"] = new JArray(bindDomains);
+            }
+            else
+            {
+                body["bind_domain"] = isWeb && bindDomains != null && bindDomains.Count > 0
+                    ? bindDomains[0]
+                    : string.Empty;
+            }
+
             HttpResponse res = await HttpService.PostAsync(ApiUrl + "/frp/addTunnel", 0, body, headersAction);
             if (res.HttpResponseCode == HttpStatusCode.OK)
             {
@@ -411,13 +536,59 @@ namespace MSL.utils
             }
             else
             {
-                return ((int)res.HttpResponseCode, $"({(int)res.HttpResponseCode}){res.HttpResponseContent}");
+                return ((int)res.HttpResponseCode, ExtractApiErrorMessage((int)res.HttpResponseCode, $"({(int)res.HttpResponseCode}){res.HttpResponseContent}", "创建隧道失败"));
             }
+        }
+
+        public static Task<(int Code, string Msg)> CreateTunnel(int nodeID, string tunnelName, string tunnelType, string tunnelRemark, string localIP, int localPort, int remotePort, string protocol = "tcp")
+        {
+            return CreateTunnel(nodeID, tunnelName, tunnelType, tunnelRemark, localIP, localPort, (int?)remotePort, protocol);
         }
 
         public static Task<(int Code, string Msg)> CreateTunnel(int nodeID, string tunnelName, string tunnelType, string tunnelRemark, string localIP, int localPort, int remotePort, bool useKcp)
         {
-            return CreateTunnel(nodeID, tunnelName, tunnelType, tunnelRemark, localIP, localPort, remotePort, useKcp ? "kcp" : "tcp");
+            return CreateTunnel(nodeID, tunnelName, tunnelType, tunnelRemark, localIP, localPort, (int?)remotePort, useKcp ? "kcp" : "tcp");
+        }
+
+        // 域名白名单 API
+        internal class WhiteListDomainInfo
+        {
+            [JsonProperty("id")] public int ID { get; set; }
+            [JsonProperty("domain")] public string Domain { get; set; }
+        }
+
+        public static async Task<(int Code, List<WhiteListDomainInfo> List, string Msg)> GetWhiteListDomains()
+        {
+            var res = await ApiGet("/frp/getWhiteListDomain");
+            if (res.Code == 200 && res.Data is JArray jarr)
+            {
+                return (200, jarr.ToObject<List<WhiteListDomainInfo>>(), res.Msg);
+            }
+            return (res.Code, null, ExtractApiErrorMessage(res.Code, res.Msg, "获取白名单域名失败"));
+        }
+
+        public static async Task<(int Code, WhiteListDomainInfo Added, string Msg)> AddWhiteListDomain(string domain)
+        {
+            var body = new JObject
+            {
+                ["domain"] = domain
+            };
+            var res = await ApiPost("/frp/addWhiteListDomain", HttpService.PostContentType.Json, body);
+            if (res.Code == 200)
+            {
+                return (200, res.Data?.ToObject<WhiteListDomainInfo>(), res.Msg);
+            }
+            return (res.Code, null, ExtractApiErrorMessage(res.Code, res.Msg, "添加白名单域名失败"));
+        }
+
+        public static async Task<(int Code, string Msg)> DeleteWhiteListDomain(int id)
+        {
+            var body = new JObject
+            {
+                ["id"] = id
+            };
+            var res = await ApiPost("/frp/deleteWhiteListDomain", HttpService.PostContentType.Json, body);
+            return (res.Code, ExtractApiErrorMessage(res.Code, res.Msg, "删除白名单域名失败"));
         }
 
         // 免费子域名API

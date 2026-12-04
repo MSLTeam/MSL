@@ -8,68 +8,260 @@
       xmlns:controls="clr-namespace:MSL.controls"
       xmlns:local="clr-namespace:MSL.pages"
       xmlns:langs="clr-namespace:MSL.langs"
-      mc:Ignorable="d" d:DesignHeight="550" d:DesignWidth="750" Style="{StaticResource AnimationPage}"
+      mc:Ignorable="d" d:DesignHeight="580" d:DesignWidth="840" Style="{StaticResource AnimationPage}"
       Title="OnlinePage" Loaded="Page_Loaded">
+
+    <Page.Resources>
+        <!-- 顶部模式分段切换样式 -->
+        <Style x:Key="ModeSegmentTabStyle" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="PillBd"
+                                CornerRadius="6"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="PillBd" Property="Background" Value="{DynamicResource SideMenuHoverBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="PillBd" Property="Background" Value="{DynamicResource RegionBrush}"/>
+                                <Setter TargetName="PillBd" Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- P2P 房主/成员角色选择卡片样式 -->
+        <Style x:Key="P2PRoleCardTabStyle" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="12,9"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SecondaryRegionBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="RoleBd"
+                                CornerRadius="8"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RoleBd" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="RoleBd" Property="Background" Value="{DynamicResource SideMenuSelectedBrush}"/>
+                                <Setter TargetName="RoleBd" Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter TargetName="RoleBd" Property="BorderThickness" Value="1.5"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
 
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- 顶部标题与教程入口栏 -->
-        <controls:MagicCard Grid.Row="0" Padding="16,12" Margin="0,0,0,10">
+        <!-- 顶部集成控制栏：标题 + 模式切换 + 状态/教程 -->
+        <controls:MagicCard Grid.Row="0" Padding="14,10" Margin="0,0,0,10">
             <DockPanel LastChildFill="False">
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
                     <iconPacks:PackIconMaterial Kind="AccessPointNetwork" Width="18" Height="18" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <Label Style="{StaticResource BorderTitle}" Margin="0" VerticalAlignment="Center" Content="{Binding [Page_OnlinePage_Title], Source={x:Static langs:LanguageManager.Instance}}"/>
+                    <Label Style="{StaticResource BorderTitle}" FontSize="17" Margin="0" VerticalAlignment="Center" Content="{Binding [Page_OnlinePage_Title], Source={x:Static langs:LanguageManager.Instance}}"/>
+
+                    <!-- 分段模式切换 -->
+                    <Border CornerRadius="8"
+                            Background="{DynamicResource SecondaryRegionBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            Padding="3"
+                            Margin="14,0,0,0"
+                            VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="tabP2P"
+                                         GroupName="OnlineMode"
+                                         IsChecked="True"
+                                         Style="{StaticResource ModeSegmentTabStyle}"
+                                         Content="{Binding [Page_OnlinePage_TabP2P], Source={x:Static langs:LanguageManager.Instance}}"/>
+                            <RadioButton x:Name="tabStun"
+                                         GroupName="OnlineMode"
+                                         Style="{StaticResource ModeSegmentTabStyle}"
+                                         Margin="3,0,0,0"
+                                         Content="{Binding [Page_OnlinePage_TabSTUN], Source={x:Static langs:LanguageManager.Instance}}"/>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
-                <Button DockPanel.Dock="Right"
-                        Command="hc:ControlCommands.OpenLink"
-                        Height="32"
-                        Padding="12,0"
-                        VerticalAlignment="Center">
-                    <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                            <Setter Property="CommandParameter" Value="https://www.mslmc.cn/docs/proxy/stun/"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsSelected, ElementName=tabP2P}" Value="True">
-                                    <Setter Property="CommandParameter" Value="https://www.mslmc.cn/docs/proxy/p2p/"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                    <StackPanel Orientation="Horizontal">
-                        <iconPacks:PackIconMaterial Kind="BookOpenOutline" Width="14" Height="14" Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                        <TextBlock VerticalAlignment="Center">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Text" Value="{Binding [Page_OnlinePage_STUNTutorial], Source={x:Static langs:LanguageManager.Instance}}"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsSelected, ElementName=tabP2P}" Value="True">
-                                            <Setter Property="Text" Value="{Binding [Page_OnlinePage_UseTip], Source={x:Static langs:LanguageManager.Instance}}"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                        <iconPacks:PackIconMaterial Kind="OpenInNew" Width="12" Height="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- P2P 中继节点状态胶囊（仅 P2P 模式显示） -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,0">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsChecked, ElementName=tabP2P}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+
+                        <Border CornerRadius="12"
+                                Background="{DynamicResource SecondaryRegionBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                Padding="10,4"
+                                VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center">
+                                    <Ellipse.Style>
+                                        <Style TargetType="Ellipse">
+                                            <Setter Property="Fill" Value="{DynamicResource PrimaryBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=serverState}" Value="{x:Static langs:Lang.Page_OnlinePage_ServerStatusOK}">
+                                                    <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Text, ElementName=serverState}" Value="{x:Static langs:Lang.Page_OnlinePage_ServerStatusDown}">
+                                                    <Setter Property="Fill" Value="{DynamicResource DangerBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Ellipse.Style>
+                                </Ellipse>
+                                <TextBlock x:Name="serverState"
+                                           Text="{Binding [Page_OnlinePage_ServerStatusChecking], Source={x:Static langs:LanguageManager.Instance}}"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="{x:Static langs:Lang.Page_OnlinePage_ServerStatusOK}">
+                                                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="{x:Static langs:Lang.Page_OnlinePage_ServerStatusDown}">
+                                                    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <Button x:Name="RefreshStatus"
+                                Width="30" Height="30"
+                                Padding="0"
+                                Margin="6,0,0,0"
+                                ToolTip="{Binding [Refresh], Source={x:Static langs:LanguageManager.Instance}}"
+                                Click="RefreshStatus_Click">
+                            <iconPacks:PackIconMaterial Kind="Refresh" Width="13" Height="13"/>
+                        </Button>
                     </StackPanel>
-                </Button>
+
+                    <!-- 文档教程按钮 -->
+                    <Button Command="hc:ControlCommands.OpenLink"
+                            Height="30"
+                            Padding="10,0"
+                            VerticalAlignment="Center">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                <Setter Property="CommandParameter" Value="https://www.mslmc.cn/docs/proxy/stun/"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsChecked, ElementName=tabP2P}" Value="True">
+                                        <Setter Property="CommandParameter" Value="https://www.mslmc.cn/docs/proxy/p2p/"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="BookOpenOutline" Width="13" Height="13" Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock VerticalAlignment="Center" FontSize="12.5">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="{Binding [Page_OnlinePage_STUNTutorial], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsChecked, ElementName=tabP2P}" Value="True">
+                                                <Setter Property="Text" Value="{Binding [Page_OnlinePage_UseTip], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <iconPacks:PackIconMaterial Kind="OpenInNew" Width="11" Height="11" Foreground="{DynamicResource SecondaryTextBrush}" Margin="5,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
             </DockPanel>
         </controls:MagicCard>
 
-        <!-- 中间核心功能页签区 -->
-        <controls:MagicCard Grid.Row="1" Padding="16,12" Margin="0,0,0,10">
-            <TabControl Style="{StaticResource TabControlCapsuleInLine}" Background="Transparent" BorderBrush="Transparent" BorderThickness="0">
-                <!-- Tab 1: 点对点联机 (P2P) -->
-                <TabItem x:Name="tabP2P" Header="{Binding [Page_OnlinePage_TabP2P], Source={x:Static langs:LanguageManager.Instance}}" Foreground="{DynamicResource PrimaryTextBrush}">
-                    <hc:ScrollViewer IsInertiaEnabled="True" VerticalScrollBarVisibility="Auto" Background="Transparent" Margin="0,10,0,0" Padding="0,0,4,0">
+        <!-- 主体双栏工作区：左侧操作配置 + 右侧实时状态与日志 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.22*"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="0.88*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 左侧：配置与启动卡片 -->
+            <controls:MagicCard Grid.Column="0" Padding="16,14">
+                <hc:ScrollViewer IsInertiaEnabled="True" VerticalScrollBarVisibility="Auto" Background="Transparent" Padding="0,0,2,0">
+                    <Grid>
+                        <!-- 视图 A：点对点联机 (P2P) -->
                         <StackPanel>
-                            <!-- 顶部提醒条 -->
-                            <Border Background="#14FF5722" BorderBrush="#35FF5722" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsChecked, ElementName=tabP2P}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+
+                            <!-- 紧凑提示 -->
+                            <Border Background="#14FF5722" BorderBrush="#35FF5722" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,14">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
@@ -80,159 +272,129 @@
                                 </Grid>
                             </Border>
 
-                            <!-- 中继服务器状态栏 -->
-                            <Border CornerRadius="8"
-                                    Background="{DynamicResource SecondaryRegionBrush}"
-                                    BorderBrush="{DynamicResource BorderBrush}"
-                                    BorderThickness="1"
-                                    Padding="12,9"
-                                    Margin="0,0,0,12">
-                                <DockPanel LastChildFill="False">
-                                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center">
-                                            <Ellipse.Style>
-                                                <Style TargetType="Ellipse">
-                                                    <Setter Property="Fill" Value="{DynamicResource PrimaryBrush}"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Text, ElementName=serverState}" Value="{x:Static langs:Lang.Page_OnlinePage_ServerStatusOK}">
-                                                            <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Text, ElementName=serverState}" Value="{x:Static langs:Lang.Page_OnlinePage_ServerStatusDown}">
-                                                            <Setter Property="Fill" Value="{DynamicResource DangerBrush}"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Ellipse.Style>
-                                        </Ellipse>
-                                        <TextBlock x:Name="serverState"
-                                                   Text="{Binding [Page_OnlinePage_ServerStatusChecking], Source={x:Static langs:LanguageManager.Instance}}"
-                                                   FontSize="13.5"
-                                                   FontWeight="SemiBold"
-                                                   VerticalAlignment="Center">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Foreground" Value="{DynamicResource DarkPrimaryBrush}"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="{x:Static langs:Lang.Page_OnlinePage_ServerStatusOK}">
-                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="{x:Static langs:Lang.Page_OnlinePage_ServerStatusDown}">
-                                                            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
+                            <!-- 角色切换：房主 vs 成员（替代旧的双折叠手风琴） -->
+                            <Grid Margin="0,0,0,16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <RadioButton Grid.Column="0"
+                                             x:Name="roleHostBtn"
+                                             GroupName="P2PRole"
+                                             Style="{StaticResource P2PRoleCardTabStyle}"
+                                             Checked="roleHostBtn_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <iconPacks:PackIconMaterial Kind="AccountStarOutline" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding [Page_OnlinePage_Header_Create], Source={x:Static langs:LanguageManager.Instance}}" FontSize="13.5" VerticalAlignment="Center"/>
                                     </StackPanel>
+                                </RadioButton>
 
-                                    <Button DockPanel.Dock="Right" x:Name="RefreshStatus" Height="30" Padding="12,0" VerticalAlignment="Center" Click="RefreshStatus_Click">
-                                        <StackPanel Orientation="Horizontal">
-                                            <iconPacks:PackIconMaterial Kind="Refresh" Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="{Binding [Refresh], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
-                                        </StackPanel>
-                                    </Button>
-                                </DockPanel>
-                            </Border>
-
-                            <!-- 房主：创建房间 -->
-                            <Expander x:Name="masterExp" Margin="0,0,0,10" Expanded="masterExp_Expanded" Header="{Binding [Page_OnlinePage_Header_Create], Source={x:Static langs:LanguageManager.Instance}}">
-                                <Grid Margin="4,8,4,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="12"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="12"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="12"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="{Binding [Page_OnlinePage_Create_RoomNo.], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,5"/>
-                                        <TextBox x:Name="masterQQ" Height="32" VerticalContentAlignment="Center" Text=""/>
+                                <RadioButton Grid.Column="2"
+                                             x:Name="roleGuestBtn"
+                                             GroupName="P2PRole"
+                                             Style="{StaticResource P2PRoleCardTabStyle}"
+                                             Checked="roleGuestBtn_Checked">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <iconPacks:PackIconMaterial Kind="AccountGroupOutline" Width="16" Height="16" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding [Page_OnlinePage_Header_Join], Source={x:Static langs:LanguageManager.Instance}}" FontSize="13.5" VerticalAlignment="Center"/>
                                     </StackPanel>
+                                </RadioButton>
+                            </Grid>
 
-                                    <StackPanel Grid.Column="2">
-                                        <TextBlock Text="{Binding [Page_OnlinePage_Create_key], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,5"/>
-                                        <TextBox x:Name="masterKey" Height="32" VerticalContentAlignment="Center" Text=""/>
-                                    </StackPanel>
+                            <!-- 房主表单 -->
+                            <StackPanel x:Name="masterPanel">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsChecked, ElementName=roleHostBtn}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
 
-                                    <StackPanel Grid.Column="4">
-                                        <TextBlock Text="{Binding [Page_OnlinePage_Create_Port], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,5"/>
-                                        <TextBox x:Name="masterPort" Height="32" VerticalContentAlignment="Center" Text=""/>
-                                    </StackPanel>
+                                <TextBlock Text="{Binding [Page_OnlinePage_Create_RoomNo.], Source={x:Static langs:LanguageManager.Instance}}" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,6"/>
+                                <TextBox x:Name="masterQQ" Height="34" VerticalContentAlignment="Center" Margin="0,0,0,12"/>
 
-                                    <ToggleButton Grid.Column="6" x:Name="createRoom" Height="32" MinWidth="126" Padding="14,0" VerticalAlignment="Bottom" Click="createRoom_Click">
-                                        <ToggleButton.Style>
-                                            <Style TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonPrimary.NoCheckedBorder}">
-                                                <Setter Property="Content" Value="{Binding [Page_OnlinePage_CreateRoom], Source={x:Static langs:LanguageManager.Instance}}"/>
-                                                <Style.Triggers>
-                                                    <Trigger Property="IsChecked" Value="True">
-                                                        <Setter Property="Content" Value="{Binding [Page_OnlinePage_CloseRoom], Source={x:Static langs:LanguageManager.Instance}}"/>
-                                                        <Setter Property="Background" Value="{DynamicResource DangerBrush}"/>
-                                                        <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
-                                                    </Trigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </ToggleButton.Style>
-                                    </ToggleButton>
-                                </Grid>
-                            </Expander>
+                                <TextBlock Text="{Binding [Page_OnlinePage_Create_key], Source={x:Static langs:LanguageManager.Instance}}" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,6"/>
+                                <TextBox x:Name="masterKey" Height="34" VerticalContentAlignment="Center" Margin="0,0,0,12"/>
 
-                            <!-- 成员：加入房间 -->
-                            <Expander x:Name="visiterExp" Margin="0" Expanded="visiterExp_Expanded" Header="{Binding [Page_OnlinePage_Header_Join], Source={x:Static langs:LanguageManager.Instance}}">
-                                <Grid Margin="4,8,4,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="12"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="12"/>
-                                        <ColumnDefinition Width="1.2*"/>
-                                        <ColumnDefinition Width="12"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding [Page_OnlinePage_Create_Port], Source={x:Static langs:LanguageManager.Instance}}" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,6"/>
+                                <TextBox x:Name="masterPort" Height="34" VerticalContentAlignment="Center" Margin="0,0,0,18"/>
 
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="{Binding [Page_OnlinePage_Join_RoomNo.], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,5" TextTrimming="CharacterEllipsis"/>
-                                        <TextBox x:Name="visiterQQ" Height="32" VerticalContentAlignment="Center" Text=""/>
-                                    </StackPanel>
+                                <ToggleButton x:Name="createRoom" Height="36" HorizontalAlignment="Stretch" FontSize="13.5" FontWeight="SemiBold" Click="createRoom_Click">
+                                    <ToggleButton.Style>
+                                        <Style TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonPrimary.NoCheckedBorder}">
+                                            <Setter Property="Content" Value="{Binding [Page_OnlinePage_CreateRoom], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter Property="Content" Value="{Binding [Page_OnlinePage_CloseRoom], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                                    <Setter Property="Background" Value="{DynamicResource DangerBrush}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ToggleButton.Style>
+                                </ToggleButton>
+                            </StackPanel>
 
-                                    <StackPanel Grid.Column="2">
-                                        <TextBlock Text="{Binding [Page_OnlinePage_Join_Key], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,5" TextTrimming="CharacterEllipsis"/>
-                                        <TextBox x:Name="visiterKey" Height="32" VerticalContentAlignment="Center" Text=""/>
-                                    </StackPanel>
+                            <!-- 成员表单 -->
+                            <StackPanel x:Name="visiterPanel">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsChecked, ElementName=roleGuestBtn}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
 
-                                    <StackPanel Grid.Column="4">
-                                        <TextBlock Text="{Binding [Page_OnlinePage_Join_Port], Source={x:Static langs:LanguageManager.Instance}}" ToolTip="{Binding [Page_OnlinePage_Join_Port], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,5" TextTrimming="CharacterEllipsis"/>
-                                        <TextBox x:Name="visiterPort" Height="32" VerticalContentAlignment="Center" Text="25565"/>
-                                    </StackPanel>
+                                <TextBlock Text="{Binding [Page_OnlinePage_Join_RoomNo.], Source={x:Static langs:LanguageManager.Instance}}" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,6"/>
+                                <TextBox x:Name="visiterQQ" Height="34" VerticalContentAlignment="Center" Margin="0,0,0,12"/>
 
-                                    <ToggleButton Grid.Column="6" x:Name="joinRoom" Height="32" MinWidth="126" Padding="14,0" VerticalAlignment="Bottom" Click="joinRoom_Click">
-                                        <ToggleButton.Style>
-                                            <Style TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonPrimary.NoCheckedBorder}">
-                                                <Setter Property="Content" Value="{Binding [Page_OnlinePage_JoinRoom], Source={x:Static langs:LanguageManager.Instance}}"/>
-                                                <Style.Triggers>
-                                                    <Trigger Property="IsChecked" Value="True">
-                                                        <Setter Property="Content" Value="{Binding [Page_OnlinePage_ExitRoom], Source={x:Static langs:LanguageManager.Instance}}"/>
-                                                        <Setter Property="Background" Value="{DynamicResource DangerBrush}"/>
-                                                        <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
-                                                    </Trigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </ToggleButton.Style>
-                                    </ToggleButton>
-                                </Grid>
-                            </Expander>
+                                <TextBlock Text="{Binding [Page_OnlinePage_Join_Key], Source={x:Static langs:LanguageManager.Instance}}" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,6"/>
+                                <TextBox x:Name="visiterKey" Height="34" VerticalContentAlignment="Center" Margin="0,0,0,12"/>
+
+                                <TextBlock Text="{Binding [Page_OnlinePage_Join_Port], Source={x:Static langs:LanguageManager.Instance}}" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,6" TextWrapping="Wrap"/>
+                                <TextBox x:Name="visiterPort" Height="34" VerticalContentAlignment="Center" Text="25565" Margin="0,0,0,18"/>
+
+                                <ToggleButton x:Name="joinRoom" Height="36" HorizontalAlignment="Stretch" FontSize="13.5" FontWeight="SemiBold" Click="joinRoom_Click">
+                                    <ToggleButton.Style>
+                                        <Style TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonPrimary.NoCheckedBorder}">
+                                            <Setter Property="Content" Value="{Binding [Page_OnlinePage_JoinRoom], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter Property="Content" Value="{Binding [Page_OnlinePage_ExitRoom], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                                    <Setter Property="Background" Value="{DynamicResource DangerBrush}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ToggleButton.Style>
+                                </ToggleButton>
+                            </StackPanel>
                         </StackPanel>
-                    </hc:ScrollViewer>
-                </TabItem>
 
-                <!-- Tab 2: STUN 隧道 (直连) -->
-                <TabItem Header="{Binding [Page_OnlinePage_TabSTUN], Source={x:Static langs:LanguageManager.Instance}}" Foreground="{DynamicResource PrimaryTextBrush}">
-                    <hc:ScrollViewer IsInertiaEnabled="True" VerticalScrollBarVisibility="Auto" Background="Transparent" Margin="0,10,0,0" Padding="0,0,4,0">
+                        <!-- 视图 B：STUN 隧道 (直连) -->
                         <StackPanel>
-                            <!-- 顶部条件提示 -->
-                            <Border Background="#14FF5722" BorderBrush="#35FF5722" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsChecked, ElementName=tabStun}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+
+                            <!-- NAT1 环境要求提示 -->
+                            <Border Background="#14FF5722" BorderBrush="#35FF5722" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,14">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto"/>
@@ -243,79 +405,46 @@
                                 </Grid>
                             </Border>
 
-                            <!-- STUN 核心启动与公网地址卡 -->
+                            <!-- 端口输入与开关控制 -->
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="135"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="{Binding [Page_OnlinePage_LocalPort], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,5"/>
+                                    <TextBox x:Name="nat1LocalPort" Height="34" Text="25565" VerticalContentAlignment="Center"/>
+                                </StackPanel>
+
+                                <ToggleButton Grid.Column="2" x:Name="toggleNat1" Height="34" VerticalAlignment="Bottom" FontSize="13.5" FontWeight="SemiBold" Click="toggleNat1_Click">
+                                    <ToggleButton.Style>
+                                        <Style TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonPrimary.NoCheckedBorder}">
+                                            <Setter Property="Content" Value="{Binding [Page_OnlinePage_OpenSTUN], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                            <Style.Triggers>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter Property="Content" Value="{Binding [Page_OnlinePage_CloseSTUN], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                                    <Setter Property="Background" Value="{DynamicResource DangerBrush}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ToggleButton.Style>
+                                </ToggleButton>
+                            </Grid>
+
+                            <!-- 公网直连地址展示框 -->
                             <Border CornerRadius="8"
                                     Background="{DynamicResource SecondaryRegionBrush}"
                                     BorderBrush="{DynamicResource BorderBrush}"
                                     BorderThickness="1"
-                                    Padding="14,12"
-                                    Margin="0,0,0,12">
-                                <StackPanel>
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-
-                                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding [Page_OnlinePage_LocalPort], Source={x:Static langs:LanguageManager.Instance}}" FontSize="13.5" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                            <TextBox x:Name="nat1LocalPort" Height="32" Width="96" Text="25565" VerticalContentAlignment="Center"/>
-                                        </StackPanel>
-
-                                        <ToggleButton Grid.Column="1" x:Name="toggleNat1" Margin="12,0" Height="32" MinWidth="136" Padding="14,0" VerticalAlignment="Center" Click="toggleNat1_Click">
-                                            <ToggleButton.Style>
-                                                <Style TargetType="ToggleButton" BasedOn="{StaticResource ToggleButtonPrimary.NoCheckedBorder}">
-                                                    <Setter Property="Content" Value="{Binding [Page_OnlinePage_OpenSTUN], Source={x:Static langs:LanguageManager.Instance}}"/>
-                                                    <Style.Triggers>
-                                                        <Trigger Property="IsChecked" Value="True">
-                                                            <Setter Property="Content" Value="{Binding [Page_OnlinePage_CloseSTUN], Source={x:Static langs:LanguageManager.Instance}}"/>
-                                                            <Setter Property="Background" Value="{DynamicResource DangerBrush}"/>
-                                                            <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
-                                                        </Trigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </ToggleButton.Style>
-                                        </ToggleButton>
-
-                                        <Border Grid.Column="2"
-                                                CornerRadius="6"
-                                                Background="{DynamicResource RegionBrush}"
-                                                BorderBrush="{DynamicResource BorderBrush}"
-                                                BorderThickness="1"
-                                                Padding="10,4"
-                                                MinHeight="32"
-                                                VerticalAlignment="Center">
-                                            <DockPanel LastChildFill="True">
-                                                <Button DockPanel.Dock="Right" x:Name="btnCopyAddress" Margin="8,0,0,0" Height="24" Padding="8,0" FontSize="12" VerticalAlignment="Center" Click="btnCopyAddress_Click">
-                                                    <Button.Style>
-                                                        <Style TargetType="Button" BasedOn="{StaticResource ButtonPrimary}">
-                                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding IsChecked, ElementName=toggleNat1}" Value="True">
-                                                                    <Setter Property="Visibility" Value="Visible"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Button.Style>
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <iconPacks:PackIconMaterial Kind="ContentCopy" Width="11" Height="11" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                                        <TextBlock Text="{Binding [Page_OnlinePage_Copy], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
-                                                    </StackPanel>
-                                                </Button>
-
-                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding [Page_OnlinePage_PublicDirectAddr], Source={x:Static langs:LanguageManager.Instance}}" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
-                                                    <TextBlock x:Name="nat1OuterAddress" Text="{Binding [Page_OnlinePage_NotEnabled], Source={x:Static langs:LanguageManager.Instance}}" Foreground="{DynamicResource PrimaryBrush}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                                </StackPanel>
-                                            </DockPanel>
-                                        </Border>
-                                    </Grid>
-
-                                    <!-- 实时流量与连接状态栏 -->
-                                    <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource BorderBrush}" Margin="0,12,0,0" Padding="0,10,0,0">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
+                                    Padding="12,10"
+                                    Margin="0,0,0,14">
+                                <DockPanel LastChildFill="True">
+                                    <Button DockPanel.Dock="Right" x:Name="btnCopyAddress" Margin="10,0,0,0" Height="28" Padding="10,0" FontSize="12" VerticalAlignment="Center" Click="btnCopyAddress_Click">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource ButtonPrimary}">
                                                 <Setter Property="Visibility" Value="Collapsed"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsChecked, ElementName=toggleNat1}" Value="True">
@@ -323,114 +452,164 @@
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </Border.Style>
-                                        <WrapPanel Orientation="Horizontal">
-                                            <StackPanel Orientation="Horizontal" Margin="0,2,24,2">
-                                                <StackPanel.Style>
-                                                    <Style TargetType="StackPanel">
-                                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsChecked, ElementName=chkShowTraffic}" Value="True">
-                                                                <Setter Property="Visibility" Value="Visible"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </StackPanel.Style>
-                                                <iconPacks:PackIconMaterial Kind="SwapVertical" Width="14" Height="14" Foreground="{DynamicResource SuccessBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                                <TextBlock Text="{Binding [Page_OnlinePage_RealtimeSpeed], Source={x:Static langs:LanguageManager.Instance}}" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
-                                                <TextBlock x:Name="txtRealtimeSpeed" Text="↑ 0 KB/s  ↓ 0 KB/s" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
-                                            </StackPanel>
+                                        </Button.Style>
+                                        <StackPanel Orientation="Horizontal">
+                                            <iconPacks:PackIconMaterial Kind="ContentCopy" Width="12" Height="12" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding [Page_OnlinePage_Copy], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
 
-                                            <StackPanel Orientation="Horizontal" Margin="0,2,24,2">
-                                                <StackPanel.Style>
-                                                    <Style TargetType="StackPanel">
-                                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsChecked, ElementName=chkShowTraffic}" Value="True">
-                                                                <Setter Property="Visibility" Value="Visible"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </StackPanel.Style>
-                                                <iconPacks:PackIconMaterial Kind="ChartAreaspline" Width="14" Height="14" Foreground="{DynamicResource InfoBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                                <TextBlock Text="{Binding [Page_OnlinePage_TrafficStats], Source={x:Static langs:LanguageManager.Instance}}" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
-                                                <TextBlock x:Name="txtTotalTraffic" Text="0 KB | 0 KB" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
-                                            </StackPanel>
-
-                                            <StackPanel Orientation="Horizontal" Margin="0,2,0,2">
-                                                <iconPacks:PackIconMaterial Kind="AccountMultipleOutline" Width="14" Height="14" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                                <TextBlock x:Name="txtActiveConnections" Text="0 / 128" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </WrapPanel>
-                                    </Border>
-                                </StackPanel>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding [Page_OnlinePage_PublicDirectAddr], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,3"/>
+                                        <TextBlock x:Name="nat1OuterAddress" Text="{Binding [Page_OnlinePage_NotEnabled], Source={x:Static langs:LanguageManager.Instance}}" Foreground="{DynamicResource SecondaryTextBrush}" FontSize="15" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                </DockPanel>
                             </Border>
 
-                            <!-- 高级选项 -->
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <hc:Divider Margin="0,0,0,12"/>
+
+                            <!-- 高级设置开关组 -->
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                 <iconPacks:PackIconMaterial Kind="Tune" Width="15" Height="15" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                 <TextBlock Text="{Binding [Page_OnlinePage_AdvancedSettings], Source={x:Static langs:LanguageManager.Instance}}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
-                            <WrapPanel Margin="0,0,0,4">
-                                <CheckBox x:Name="chkShowTraffic" Content="{Binding [Page_OnlinePage_EnableTrafficMonitor], Source={x:Static langs:LanguageManager.Instance}}" IsChecked="True" Margin="0,0,18,6" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                <CheckBox x:Name="chkProxyProtocol" Content="{Binding [Page_OnlinePage_EnableProxyProtocol], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,0,18,6" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                <CheckBox x:Name="chkShowConnLog" Content="{Binding [Page_OnlinePage_ShowConnLog], Source={x:Static langs:LanguageManager.Instance}}" IsChecked="True" Margin="0,0,0,6" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                            </WrapPanel>
+                            <StackPanel>
+                                <ToggleButton x:Name="chkShowTraffic" Style="{StaticResource ToggleButtonSwitch}" Content="{Binding [Page_OnlinePage_EnableTrafficMonitor], Source={x:Static langs:LanguageManager.Instance}}" IsChecked="True" HorizontalAlignment="Left" Margin="0,0,0,8" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <ToggleButton x:Name="chkProxyProtocol" Style="{StaticResource ToggleButtonSwitch}" Content="{Binding [Page_OnlinePage_EnableProxyProtocol], Source={x:Static langs:LanguageManager.Instance}}" HorizontalAlignment="Left" Margin="0,0,0,8" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <ToggleButton x:Name="chkShowConnLog" Style="{StaticResource ToggleButtonSwitch}" Content="{Binding [Page_OnlinePage_ShowConnLog], Source={x:Static langs:LanguageManager.Instance}}" IsChecked="True" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            </StackPanel>
 
-                            <hc:Divider Margin="0,10"/>
+                            <hc:Divider Margin="0,12"/>
 
                             <!-- 自动 SRV 解析 -->
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                 <iconPacks:PackIconMaterial Kind="DnsOutline" Width="15" Height="15" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                 <TextBlock Text="{Binding [Page_OnlinePage_AutoSrvHeader], Source={x:Static langs:LanguageManager.Instance}}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
-                            <WrapPanel VerticalAlignment="Center">
-                                <CheckBox x:Name="chkAutoSrv" Content="{Binding [Page_OnlinePage_EnableAutoResolve], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,4,16,4" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}" Click="CheckBox_Click"/>
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,4">
-                                    <StackPanel.Style>
-                                        <Style TargetType="StackPanel">
-                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding IsChecked, ElementName=chkAutoSrv}" Value="True">
-                                                    <Setter Property="Visibility" Value="Visible"/>
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </StackPanel.Style>
-                                    <Label Content="{Binding [Page_OnlinePage_CustomDomain], Source={x:Static langs:LanguageManager.Instance}}" FontSize="13" Padding="0" Margin="0,0,8,0" VerticalContentAlignment="Center" BorderBrush="{x:Null}" Background="{x:Null}"/>
-                                    <TextBox x:Name="txtSrvPrefix" Width="120" Height="30" hc:InfoElement.Placeholder="例如: qaq" VerticalContentAlignment="Center"/>
-                                    <TextBlock Text="." FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Margin="5,0" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                    <ComboBox x:Name="cmbRootDomain" MinWidth="150" Height="30" VerticalContentAlignment="Center" SelectionChanged="cmbRootDomain_SelectionChanged"/>
-                                </StackPanel>
-                            </WrapPanel>
-                        </StackPanel>
-                    </hc:ScrollViewer>
-                </TabItem>
-            </TabControl>
-        </controls:MagicCard>
+                            <ToggleButton x:Name="chkAutoSrv" Style="{StaticResource ToggleButtonSwitch}" Content="{Binding [Page_OnlinePage_EnableAutoResolve], Source={x:Static langs:LanguageManager.Instance}}" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}" Click="CheckBox_Click"/>
 
-        <!-- 底部常驻实时运行日志 -->
-        <controls:MagicCard Grid.Row="2" Padding="14,10">
-            <Grid>
+                            <StackPanel Margin="0,10,0,0">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsChecked, ElementName=chkAutoSrv}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Text="{Binding [Page_OnlinePage_CustomDomain], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" Margin="0,0,0,6"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="0.9*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="1.1*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Grid.Column="0" x:Name="txtSrvPrefix" Height="32" hc:InfoElement.Placeholder="例如: qaq" VerticalContentAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" Text="." FontSize="16" FontWeight="Bold" VerticalAlignment="Center" Margin="6,0" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                    <ComboBox Grid.Column="2" x:Name="cmbRootDomain" Height="32" VerticalContentAlignment="Center" SelectionChanged="cmbRootDomain_SelectionChanged"/>
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+                </hc:ScrollViewer>
+            </controls:MagicCard>
+
+            <!-- 右侧：STUN 实时状态面板 + 实时日志输出 -->
+            <Grid Grid.Column="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-                    <iconPacks:PackIconMaterial Kind="Console" Width="15" Height="15" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                    <TextBlock Text="{Binding [Page_OnlinePage_Log], Source={x:Static langs:LanguageManager.Instance}}" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
-                </StackPanel>
-                <TextBox Grid.Row="1"
-                         x:Name="frpcOutlog"
-                         Height="132"
-                         FontFamily="Consolas, Microsoft YaHei UI"
-                         FontSize="12.5"
-                         TextWrapping="Wrap"
-                         IsReadOnly="True"
-                         VerticalScrollBarVisibility="Auto"
-                         VerticalContentAlignment="Top"
-                         Padding="10,8"/>
+
+                <!-- STUN 实时流量与连接数卡片（仅 STUN 模式显示） -->
+                <controls:MagicCard Grid.Row="0" Padding="14,12" Margin="0,0,0,10">
+                    <controls:MagicCard.Style>
+                        <Style TargetType="controls:MagicCard" BasedOn="{StaticResource {x:Type controls:MagicCard}}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsChecked, ElementName=tabStun}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </controls:MagicCard.Style>
+
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsChecked, ElementName=chkShowTraffic}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <iconPacks:PackIconMaterial Kind="SwapVertical" Width="15" Height="15" Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="{Binding [Page_OnlinePage_RealtimeSpeed], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="txtRealtimeSpeed" Text="↑ 0 KB/s  ↓ 0 KB/s" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsChecked, ElementName=chkShowTraffic}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <iconPacks:PackIconMaterial Kind="ChartAreaspline" Width="15" Height="15" Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="txtTotalTraffic" Text="0 KB | 0 KB" FontSize="12.5" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="AccountMultipleOutline" Width="15" Height="15" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock x:Name="txtActiveConnections" Text="0 / 128" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+                </controls:MagicCard>
+
+                <!-- 运行日志面板 -->
+                <controls:MagicCard Grid.Row="1" Padding="14,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" LastChildFill="False" Margin="0,0,0,10">
+                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                <iconPacks:PackIconMaterial Kind="Console" Width="15" Height="15" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{Binding [Page_OnlinePage_Log], Source={x:Static langs:LanguageManager.Instance}}" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Button DockPanel.Dock="Right"
+                                    x:Name="btnClearLog"
+                                    Width="26" Height="26"
+                                    Padding="0"
+                                    ToolTip="清空日志"
+                                    Click="btnClearLog_Click">
+                                <iconPacks:PackIconMaterial Kind="DeleteOutline" Width="13" Height="13"/>
+                            </Button>
+                        </DockPanel>
+
+                        <TextBox Grid.Row="1"
+                                 x:Name="frpcOutlog"
+                                 FontFamily="Consolas, Microsoft YaHei UI"
+                                 FontSize="12"
+                                 TextWrapping="Wrap"
+                                 IsReadOnly="True"
+                                 VerticalScrollBarVisibility="Auto"
+                                 VerticalContentAlignment="Top"
+                                 Padding="10,8"/>
+                    </Grid>
+                </controls:MagicCard>
             </Grid>
-        </controls:MagicCard>
+        </Grid>
     </Grid>
 </Page>

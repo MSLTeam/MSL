@@ -9,13 +9,11 @@
       xmlns:langs="clr-namespace:MSL.langs"
       mc:Ignorable="d" Loaded="Page_Loaded"
       xmlns:hc="https://handyorg.github.io/handycontrol"
-      d:DesignHeight="450" d:DesignWidth="800"
+      d:DesignHeight="480" d:DesignWidth="820"
       Title="MSLFrpNew">
     <Page.Resources>
         <local:MSLStatusConverter x:Key="StatusConverter"/>
         <local:MSLUDPConverter x:Key="UDPConverter"/>
-        <local:MSLKCPConverter x:Key="KCPConverter"/>
-        <local:MSLKCPVisibleConverter x:Key="KCPVisibleConverter"/>
 
         <!-- 隧道/节点列表通用卡片容器样式 -->
         <Style x:Key="ModernListCardItemStyle" TargetType="ListBoxItem">
@@ -68,571 +66,1081 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- 紧凑违规服务提示条模板（可复用且不遮挡主要区域） -->
+        <ControlTemplate x:Key="ProhibitedStripTemplate" TargetType="ContentControl">
+            <Border Padding="9,4"
+                    CornerRadius="6"
+                    Background="{DynamicResource SideMenuBrush}"
+                    BorderBrush="{DynamicResource WarningBrush}"
+                    BorderThickness="1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <iconPacks:PackIconMaterial Grid.Column="0"
+                                                Kind="AlertOutline"
+                                                Width="13" Height="13"
+                                                Foreground="{DynamicResource WarningBrush}"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,6,0"/>
+
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding [Frp_MSLFrp_ProhibitedCompact], Source={x:Static langs:LanguageManager.Instance}}"
+                               FontSize="11.5"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding [Frp_MSLFrp_ProhibitedCompact], Source={x:Static langs:LanguageManager.Instance}}"/>
+
+                    <Button Grid.Column="2"
+                            Margin="6,0,2,0"
+                            Padding="6,1"
+                            Height="22"
+                            FontSize="11"
+                            Foreground="{DynamicResource PrimaryBrush}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Click="ProhibitedDetailsBtn_Click"
+                            Content="{Binding [Frp_MSLFrp_ViewDetails], Source={x:Static langs:LanguageManager.Instance}}"/>
+
+                    <Button Grid.Column="3"
+                            Width="20" Height="20"
+                            Padding="0"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Click="DismissProhibitedStrip_Click"
+                            ToolTip="{Binding [Frp_MSLFrp_Close], Source={x:Static langs:LanguageManager.Instance}}">
+                        <iconPacks:PackIconMaterial Kind="Close" Width="10" Height="10" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    </Button>
+                </Grid>
+            </Border>
+        </ControlTemplate>
     </Page.Resources>
 
     <Grid>
         <ContentControl x:Name="LoginControl" Visibility="Collapsed"/>
-        <TabControl x:Name="MainCtrl"
-                    Margin="10,6,10,10"
-                    Style="{StaticResource TabControlCapsuleSolidInLine}"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    SelectionChanged="MainCtrl_SelectionChanged">
+        <Grid x:Name="MainWrapper" Margin="10,6,10,10">
+            <TabControl x:Name="MainCtrl"
+                        Style="{StaticResource TabControlCapsuleSolidInLine}"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        SelectionChanged="MainCtrl_SelectionChanged">
 
-            <!-- Tab 1: 我的隧道 -->
-            <TabItem Header="{Binding [Frp_MSLFrp_MyTunnels], Source={x:Static langs:LanguageManager.Instance}}">
-                <Grid x:Name="MainGrid" Margin="0,8,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1.08*"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
+                <!-- Tab 1: 我的隧道 -->
+                <TabItem Header="{Binding [Frp_MSLFrp_MyTunnels], Source={x:Static langs:LanguageManager.Instance}}">
+                    <Grid x:Name="MainGrid" Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.08*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
 
-                    <!-- 左侧：我的隧道列表卡片 -->
-                    <controls:MagicCard Grid.Column="0" Title="" Padding="13">
-                        <Grid>
+                        <!-- 左侧：我的隧道列表卡片 -->
+                        <controls:MagicCard Grid.Column="0" Title="" Padding="13">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <Grid Grid.Row="0" Margin="0,0,0,10">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding [Frp_MSLFrp_MyCreatedTunnels], Source={x:Static langs:LanguageManager.Instance}}"
+                                                   FontSize="15.5"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <Button x:Name="RefreshBtn"
+                                            Click="RefreshBtn_Click"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Height="26"
+                                            Padding="9,0"
+                                            ToolTip="{Binding [Refresh], Source={x:Static langs:LanguageManager.Instance}}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <iconPacks:PackIconMaterial Kind="Refresh" Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                            <TextBlock Text="{Binding [Refresh], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+
+                                <ListBox x:Name="FrpList"
+                                         Grid.Row="1"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         Padding="0,0,4,0"
+                                         hc:Empty.ShowEmpty="True"
+                                         SelectionMode="Single"
+                                         ScrollViewer.CanContentScroll="False"
+                                         hc:ScrollViewer.IsInertiaEnabled="True"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         ItemContainerStyle="{StaticResource ModernListCardItemStyle}"
+                                         SelectionChanged="FrpList_SelectionChanged">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+
+                                                <!-- 顶部：在线圆点 + #ID + 隧道名 + 类型/加速/封禁徽章 -->
+                                                <Grid Grid.Row="0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Ellipse Grid.Column="0"
+                                                             Width="8" Height="8"
+                                                             VerticalAlignment="Center"
+                                                             Margin="0,0,7,0">
+                                                        <Ellipse.Style>
+                                                            <Style TargetType="Ellipse">
+                                                                <Setter Property="Fill" Value="{DynamicResource SecondaryTextBrush}"/>
+                                                                <Setter Property="Opacity" Value="0.45"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Online}" Value="True">
+                                                                        <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
+                                                                        <Setter Property="Opacity" Value="1"/>
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding IsBanned}" Value="True">
+                                                                        <Setter Property="Fill" Value="{DynamicResource DangerBrush}"/>
+                                                                        <Setter Property="Opacity" Value="1"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Ellipse.Style>
+                                                    </Ellipse>
+
+                                                    <Border Grid.Column="1"
+                                                            CornerRadius="4"
+                                                            Padding="5,1"
+                                                            Margin="0,0,6,0"
+                                                            VerticalAlignment="Center"
+                                                            Background="{DynamicResource SecondaryRegionBrush}">
+                                                        <TextBlock Text="{Binding ID, StringFormat=#{0}}"
+                                                                   FontSize="10.5"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                    </Border>
+
+                                                    <TextBlock Grid.Column="2"
+                                                               Text="{Binding Name}"
+                                                               FontSize="13.5"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource PrimaryTextBrush}"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis"/>
+
+                                                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
+                                                        <!-- 封禁标记 -->
+                                                        <Border CornerRadius="4"
+                                                                Padding="6,1"
+                                                                Margin="0,0,4,0"
+                                                                Background="{DynamicResource DarkDangerBrush}">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsBanned}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                            <TextBlock Text="{Binding [Frp_MSLFrp_BannedTag], Source={x:Static langs:LanguageManager.Instance}}"
+                                                                       FontSize="10"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="White"/>
+                                                        </Border>
+
+                                                        <!-- 隧道协议类型徽章 (TCP/UDP/HTTP/HTTPS) -->
+                                                        <Border CornerRadius="4"
+                                                                Padding="6,1"
+                                                                Background="{DynamicResource SideMenuBrush}">
+                                                            <TextBlock Text="{Binding TypeUpper}"
+                                                                       FontSize="10"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource PrimaryBrush}"/>
+                                                        </Border>
+
+                                                        <!-- 加速协议徽章 (KCP/WSS) -->
+                                                        <Border CornerRadius="4"
+                                                                Padding="5,1"
+                                                                Margin="4,0,0,0"
+                                                                Background="{DynamicResource SecondaryRegionBrush}"
+                                                                BorderBrush="{DynamicResource BorderBrush}"
+                                                                BorderThickness="1">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding HasAccelProtocol}" Value="True">
+                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                            <TextBlock Text="{Binding AccelUpper}"
+                                                                       FontSize="10"
+                                                                       FontWeight="Bold"
+                                                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                        </Border>
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <!-- 底部：节点与端口/域名映射概览 -->
+                                                <TextBlock Grid.Row="1"
+                                                           Margin="15,4,0,0"
+                                                           FontSize="11.5"
+                                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                                           TextTrimming="CharacterEllipsis">
+                                                    <Run Text="{Binding Node, Mode=OneWay}"/>
+                                                    <Run Text=" · "/>
+                                                    <Run Text="{Binding LIP, Mode=OneWay}"/>
+                                                    <Run Text=":"/>
+                                                    <Run Text="{Binding LPort, Mode=OneWay}"/>
+                                                    <Run Text=" → "/>
+                                                    <Run Text="{Binding DisplayTarget, Mode=OneWay}"/>
+                                                </TextBlock>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+
+                                <Button x:Name="Del_Tunnel"
+                                        Grid.Row="2"
+                                        Margin="0,8,0,0"
+                                        Height="30"
+                                        Style="{DynamicResource ButtonDanger}"
+                                        HorizontalAlignment="Stretch"
+                                        Click="Del_Tunnel_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <iconPacks:PackIconMaterial Kind="DeleteOutline" Width="13" Height="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                        <TextBlock Text="{Binding [Frp_MSLFrp_DeleteSelectedTunnel], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <ContentControl x:Name="ProhibitedStripTunnels"
+                                                Grid.Row="3"
+                                                Margin="0,8,0,0"
+                                                Template="{StaticResource ProhibitedStripTemplate}"/>
+                            </Grid>
+                        </controls:MagicCard>
+
+                        <!-- 右侧：用户信息 + 隧道详情 + 确认按钮 -->
+                        <Grid Grid.Column="2">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="10"/>
                                 <RowDefinition Height="*"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <Grid Grid.Row="0" Margin="0,0,0,10">
-                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding [Frp_MSLFrp_MyCreatedTunnels], Source={x:Static langs:LanguageManager.Instance}}"
-                                               FontSize="15.5"
-                                               FontWeight="Bold"
-                                               Foreground="{DynamicResource PrimaryTextBrush}"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-                                <Button x:Name="RefreshBtn"
-                                        Click="RefreshBtn_Click"
-                                        HorizontalAlignment="Right"
-                                        VerticalAlignment="Center"
-                                        Height="26"
-                                        Padding="9,0"
-                                        ToolTip="{Binding [Refresh], Source={x:Static langs:LanguageManager.Instance}}">
-                                    <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="Refresh" Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                        <TextBlock Text="{Binding [Refresh], Source={x:Static langs:LanguageManager.Instance}}" FontSize="12" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Button>
-                            </Grid>
+                            <!-- 用户信息卡 -->
+                            <controls:MagicCard Grid.Row="0" Title="" Padding="14">
+                                <hc:UniformSpacingPanel Orientation="Vertical" Spacing="8">
+                                    <Grid>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <iconPacks:PackIconMaterial Kind="AccountOutline"
+                                                                        Width="16" Height="16"
+                                                                        Foreground="{DynamicResource PrimaryBrush}"
+                                                                        VerticalAlignment="Center"
+                                                                        Margin="0,0,6,0"/>
+                                            <TextBlock Text="{Binding [Frp_MSLFrp_UserInfo], Source={x:Static langs:LanguageManager.Instance}}"
+                                                       FontSize="15.5"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
 
-                            <ListBox x:Name="FrpList"
-                                     Grid.Row="1"
-                                     Background="Transparent"
-                                     BorderThickness="0"
-                                     Padding="0,0,4,0"
-                                     hc:Empty.ShowEmpty="True"
-                                     SelectionMode="Single"
-                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                     ItemContainerStyle="{StaticResource ModernListCardItemStyle}"
-                                     SelectionChanged="FrpList_SelectionChanged">
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto"/>
-                                                <RowDefinition Height="Auto"/>
-                                            </Grid.RowDefinitions>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Button x:Name="WhitelistBtn"
+                                                    Height="26"
+                                                    Padding="8,0"
+                                                    Margin="0,0,6,0"
+                                                    Click="WhitelistBtn_Click">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <iconPacks:PackIconMaterial Kind="WebCheck" Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                    <TextBlock Text="{Binding [Frp_MSLFrp_Whitelist], Source={x:Static langs:LanguageManager.Instance}}" FontSize="11.5" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="OpenWeb"
+                                                    Style="{StaticResource ButtonPrimary}"
+                                                    Height="26"
+                                                    Padding="8,0"
+                                                    Margin="0,0,6,0"
+                                                    Command="hc:ControlCommands.OpenLink"
+                                                    CommandParameter="https://user.mslmc.net">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <iconPacks:PackIconMaterial Kind="Web" Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                    <TextBlock Text="{Binding [Frp_MSLFrp_OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" FontSize="11.5" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button x:Name="ExitBtn"
+                                                    Height="26"
+                                                    Padding="8,0"
+                                                    Click="ExitBtn_Click"
+                                                    Content="{Binding [Frp_MSLFrp_Logout], Source={x:Static langs:LanguageManager.Instance}}"
+                                                    FontSize="11.5"/>
+                                        </StackPanel>
+                                    </Grid>
 
-                                            <!-- 顶部：在线圆点 + #ID + 隧道名 + 协议徽章 -->
-                                            <Grid Grid.Row="0">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
+                                    <Border CornerRadius="7"
+                                            Padding="11,8"
+                                            Background="{DynamicResource SecondaryRegionBrush}"
+                                            BorderBrush="{DynamicResource BorderBrush}"
+                                            BorderThickness="1">
+                                        <Label x:Name="UserInfo"
+                                               Style="{StaticResource WrappingInfoLabelStyle}"
+                                               Content="Loadings..."/>
+                                    </Border>
+                                </hc:UniformSpacingPanel>
+                            </controls:MagicCard>
 
-                                                <Ellipse Grid.Column="0"
-                                                         Width="8" Height="8"
-                                                         VerticalAlignment="Center"
-                                                         Margin="0,0,7,0">
-                                                    <Ellipse.Style>
-                                                        <Style TargetType="Ellipse">
-                                                            <Setter Property="Fill" Value="{DynamicResource SecondaryTextBrush}"/>
-                                                            <Setter Property="Opacity" Value="0.45"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Online}" Value="True">
-                                                                    <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
-                                                                    <Setter Property="Opacity" Value="1"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Ellipse.Style>
-                                                </Ellipse>
-
-                                                <Border Grid.Column="1"
-                                                        CornerRadius="4"
-                                                        Padding="5,1"
-                                                        Margin="0,0,6,0"
-                                                        VerticalAlignment="Center"
-                                                        Background="{DynamicResource SecondaryRegionBrush}">
-                                                    <TextBlock Text="{Binding ID, StringFormat=#{0}}"
-                                                               FontSize="10.5"
-                                                               FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                                </Border>
-
-                                                <TextBlock Grid.Column="2"
-                                                           Text="{Binding Name}"
-                                                           FontSize="13.5"
-                                                           FontWeight="Bold"
-                                                           Foreground="{DynamicResource PrimaryTextBrush}"
-                                                           VerticalAlignment="Center"
-                                                           TextTrimming="CharacterEllipsis"/>
-
-                                                <Border Grid.Column="3"
-                                                        CornerRadius="4"
-                                                        Padding="6,1"
-                                                        Margin="6,0,0,0"
-                                                        VerticalAlignment="Center"
-                                                        Background="{DynamicResource SideMenuBrush}">
-                                                    <TextBlock Text="{Binding Protocol}"
-                                                               FontSize="10"
-                                                               FontWeight="Bold"
-                                                               Foreground="{DynamicResource PrimaryBrush}"/>
-                                                </Border>
-                                            </Grid>
-
-                                            <!-- 底部：节点与端口映射概览 -->
-                                            <TextBlock Grid.Row="1"
-                                                       Margin="15,4,0,0"
-                                                       FontSize="11.5"
-                                                       Foreground="{DynamicResource SecondaryTextBrush}"
-                                                       TextTrimming="CharacterEllipsis">
-                                                <Run Text="{Binding Node}"/>
-                                                <Run Text=" · "/>
-                                                <Run Text="{Binding LIP}"/>
-                                                <Run Text=":"/>
-                                                <Run Text="{Binding LPort}"/>
-                                                <Run Text=" → :"/>
-                                                <Run Text="{Binding RPort}"/>
-                                            </TextBlock>
-                                        </Grid>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-
-                            <Button x:Name="Del_Tunnel"
-                                    Grid.Row="2"
-                                    Margin="0,8,0,0"
-                                    Height="30"
-                                    Style="{DynamicResource ButtonDanger}"
-                                    HorizontalAlignment="Stretch"
-                                    Click="Del_Tunnel_Click">
-                                <StackPanel Orientation="Horizontal">
-                                    <iconPacks:PackIconMaterial Kind="DeleteOutline" Width="13" Height="13" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                    <TextBlock Text="{Binding [Frp_MSLFrp_DeleteSelectedTunnel], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-                        </Grid>
-                    </controls:MagicCard>
-
-                    <!-- 右侧：用户信息 + 隧道详情 + 确认按钮 -->
-                    <Grid Grid.Column="2">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="10"/>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <!-- 用户信息卡 -->
-                        <controls:MagicCard Grid.Row="0" Title="" Padding="14">
-                            <hc:UniformSpacingPanel Orientation="Vertical" Spacing="8">
+                            <!-- 隧道详情卡 -->
+                            <controls:MagicCard Grid.Row="2" Title="" Padding="14">
                                 <Grid>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <iconPacks:PackIconMaterial Kind="AccountOutline"
-                                                                    Width="16" Height="16"
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+
+                                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                                        <iconPacks:PackIconMaterial Kind="Tune"
+                                                                    Width="15" Height="15"
                                                                     Foreground="{DynamicResource PrimaryBrush}"
                                                                     VerticalAlignment="Center"
                                                                     Margin="0,0,6,0"/>
-                                        <TextBlock Text="{Binding [Frp_MSLFrp_UserInfo], Source={x:Static langs:LanguageManager.Instance}}"
+                                        <TextBlock Text="{Binding [Frp_MSLFrp_TunnelInfo], Source={x:Static langs:LanguageManager.Instance}}"
                                                    FontSize="15.5"
                                                    FontWeight="Bold"
                                                    Foreground="{DynamicResource PrimaryTextBrush}"
                                                    VerticalAlignment="Center"/>
                                     </StackPanel>
 
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <Button x:Name="OpenWeb"
-                                                Style="{StaticResource ButtonPrimary}"
-                                                Height="26"
-                                                Padding="9,0"
-                                                Margin="0,0,6,0"
-                                                Command="hc:ControlCommands.OpenLink"
-                                                CommandParameter="https://user.mslmc.net">
-                                            <StackPanel Orientation="Horizontal">
-                                                <iconPacks:PackIconMaterial Kind="Web" Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                                                <TextBlock Text="{Binding [Frp_MSLFrp_OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" FontSize="11.5" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Button>
-                                        <Button x:Name="ExitBtn"
-                                                Height="26"
-                                                Padding="9,0"
-                                                Click="ExitBtn_Click"
-                                                Content="{Binding [Frp_MSLFrp_Logout], Source={x:Static langs:LanguageManager.Instance}}"
-                                                FontSize="11.5"/>
-                                    </StackPanel>
+                                    <hc:ScrollViewer Grid.Row="1" IsInertiaEnabled="True" VerticalScrollBarVisibility="Auto">
+                                        <StackPanel>
+                                            <Border CornerRadius="7"
+                                                    Padding="11,9"
+                                                    VerticalAlignment="Top"
+                                                    Background="{DynamicResource SecondaryRegionBrush}"
+                                                    BorderBrush="{DynamicResource BorderBrush}"
+                                                    BorderThickness="1">
+                                                <Label x:Name="TunnelInfo_Text"
+                                                       Style="{StaticResource WrappingInfoLabelStyle}"
+                                                       Content="{Binding [Frp_MSLFrp_SelectTunnel], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                            </Border>
+
+                                            <!-- 网页隧道访问地址与 DNS 解析提示 -->
+                                            <Border x:Name="DetailWebPanel"
+                                                    Visibility="Collapsed"
+                                                    Margin="0,8,0,0"
+                                                    CornerRadius="7"
+                                                    Padding="11,9"
+                                                    Background="{DynamicResource SideMenuBrush}"
+                                                    BorderBrush="{DynamicResource BorderBrush}"
+                                                    BorderThickness="1">
+                                                <hc:UniformSpacingPanel Orientation="Vertical" Spacing="6">
+                                                    <TextBlock Text="{Binding [Frp_MSLFrp_DetailAccessUrl], Source={x:Static langs:LanguageManager.Instance}}"
+                                                               FontSize="12"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                                    <TextBlock x:Name="DetailAccessUrlsText"
+                                                               FontSize="12"
+                                                               FontFamily="Consolas, Microsoft YaHei UI"
+                                                               Foreground="{DynamicResource PrimaryBrush}"
+                                                               TextWrapping="Wrap"/>
+
+                                                    <!-- DNS 解析记录指引 -->
+                                                    <Border CornerRadius="6"
+                                                            Padding="9,7"
+                                                            Background="{DynamicResource RegionBrush}"
+                                                            BorderBrush="{DynamicResource BorderBrush}"
+                                                            BorderThickness="1">
+                                                        <StackPanel>
+                                                            <StackPanel x:Name="DetailDnsRecordPanel">
+                                                                <TextBlock Text="{Binding [Frp_MSLFrp_DnsHintAddRecord], Source={x:Static langs:LanguageManager.Instance}}"
+                                                                           FontSize="11.5"
+                                                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                                                           Margin="0,0,0,4"
+                                                                           TextWrapping="Wrap"/>
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                        <ColumnDefinition Width="6"/>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <Grid.RowDefinitions>
+                                                                        <RowDefinition Height="Auto"/>
+                                                                        <RowDefinition Height="Auto"/>
+                                                                        <RowDefinition Height="Auto"/>
+                                                                    </Grid.RowDefinitions>
+
+                                                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding [Frp_MSLFrp_DnsHintRecordName], Source={x:Static langs:LanguageManager.Instance}}" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                                    <TextBlock Grid.Row="0" Grid.Column="2" x:Name="DetailDnsNamesText" FontSize="11.5" Foreground="{DynamicResource PrimaryTextBrush}" TextWrapping="Wrap"/>
+
+                                                                    <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,3,0,0" Text="{Binding [Frp_MSLFrp_DnsHintRecordType], Source={x:Static langs:LanguageManager.Instance}}" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                                    <TextBlock Grid.Row="1" Grid.Column="2" Margin="0,3,0,0" x:Name="DetailDnsTypeText" FontSize="11.5" FontWeight="Bold" FontFamily="Consolas" Foreground="{DynamicResource PrimaryTextBrush}"/>
+
+                                                                    <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,3,0,0" VerticalAlignment="Center" Text="{Binding [Frp_MSLFrp_DnsHintRecordValue], Source={x:Static langs:LanguageManager.Instance}}" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                                    <WrapPanel Grid.Row="2" Grid.Column="2" Margin="0,3,0,0" Orientation="Horizontal" VerticalAlignment="Center">
+                                                                        <TextBlock x:Name="DetailDnsValueText" FontSize="11.5" FontFamily="Consolas" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                                                                        <Button x:Name="DetailCopyDnsBtn"
+                                                                                Height="20"
+                                                                                Padding="7,0"
+                                                                                FontSize="11"
+                                                                                Click="DetailCopyDnsBtn_Click"
+                                                                                Content="{Binding [Frp_MSLFrp_DnsHintCopyValue], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                                                    </WrapPanel>
+                                                                </Grid>
+                                                            </StackPanel>
+
+                                                            <TextBlock x:Name="DetailDnsUnavailableText"
+                                                                       Visibility="Collapsed"
+                                                                       Text="{Binding [Frp_MSLFrp_DnsHintUnavailable], Source={x:Static langs:LanguageManager.Instance}}"
+                                                                       FontSize="11.5"
+                                                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                                                       TextWrapping="Wrap"/>
+
+                                                            <TextBlock x:Name="DetailDnsAutoTlsText"
+                                                                       Visibility="Collapsed"
+                                                                       Margin="0,5,0,0"
+                                                                       Text="{Binding [Frp_MSLFrp_DnsHintAutoTlsTip], Source={x:Static langs:LanguageManager.Instance}}"
+                                                                       FontSize="11.5"
+                                                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                                                       TextWrapping="Wrap"/>
+                                                        </StackPanel>
+                                                    </Border>
+
+                                                    <TextBlock x:Name="DetailAutoTlsNoticeText"
+                                                               Visibility="Collapsed"
+                                                               Text="{Binding [Frp_MSLFrp_DetailAutoTlsOn], Source={x:Static langs:LanguageManager.Instance}}"
+                                                               FontSize="11.5"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource SuccessBrush}"
+                                                               TextWrapping="Wrap"/>
+                                                </hc:UniformSpacingPanel>
+                                            </Border>
+                                        </StackPanel>
+                                    </hc:ScrollViewer>
                                 </Grid>
+                            </controls:MagicCard>
 
-                                <Border CornerRadius="7"
-                                        Padding="11,8"
-                                        Background="{DynamicResource SecondaryRegionBrush}"
-                                        BorderBrush="{DynamicResource BorderBrush}"
-                                        BorderThickness="1">
-                                    <Label x:Name="UserInfo"
-                                           Style="{StaticResource WrappingInfoLabelStyle}"
-                                           Content="Loadings..."/>
-                                </Border>
-                            </hc:UniformSpacingPanel>
-                        </controls:MagicCard>
+                            <!-- 主操作按钮 -->
+                            <Button Grid.Row="3"
+                                    x:Name="OKBtn"
+                                    Margin="0,10,0,0"
+                                    Height="36"
+                                    Padding="18,0"
+                                    HorizontalAlignment="Right"
+                                    Style="{StaticResource ButtonPrimary}"
+                                    FontSize="13.5"
+                                    Click="OKBtn_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="Launch" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding [Frp_MSLFrp_SelectThisTunnel], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </TabItem>
 
-                        <!-- 隧道详情卡 -->
-                        <controls:MagicCard Grid.Row="2" Title="" Padding="14">
+                <!-- Tab 2: 创建新的隧道 -->
+                <TabItem Header="{Binding [Frp_MSLFrp_CreateNewTunnel], Source={x:Static langs:LanguageManager.Instance}}">
+                    <Grid x:Name="CreateGrid" Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.15*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- 左侧：节点选择列表 -->
+                        <controls:MagicCard Grid.Column="0" Title="" Padding="13">
                             <Grid>
                                 <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="Auto"/>
                                     <RowDefinition Height="*"/>
                                 </Grid.RowDefinitions>
 
-                                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-                                    <iconPacks:PackIconMaterial Kind="Tune"
-                                                                Width="15" Height="15"
-                                                                Foreground="{DynamicResource PrimaryBrush}"
-                                                                VerticalAlignment="Center"
-                                                                Margin="0,0,6,0"/>
-                                    <TextBlock Text="{Binding [Frp_MSLFrp_TunnelInfo], Source={x:Static langs:LanguageManager.Instance}}"
-                                               FontSize="15.5"
-                                               FontWeight="Bold"
-                                               Foreground="{DynamicResource PrimaryTextBrush}"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
+                                <ContentControl x:Name="ProhibitedStripCreate"
+                                                Grid.Row="0"
+                                                Margin="0,0,0,8"
+                                                Template="{StaticResource ProhibitedStripTemplate}"/>
 
-                                <hc:ScrollViewer Grid.Row="1" IsInertiaEnabled="True" VerticalScrollBarVisibility="Auto">
-                                    <Border CornerRadius="7"
-                                            Padding="11,9"
-                                            VerticalAlignment="Top"
-                                            Background="{DynamicResource SecondaryRegionBrush}"
-                                            BorderBrush="{DynamicResource BorderBrush}"
-                                            BorderThickness="1">
-                                        <Label x:Name="TunnelInfo_Text"
-                                               Style="{StaticResource WrappingInfoLabelStyle}"
-                                               Content="{Binding [Frp_MSLFrp_SelectTunnel], Source={x:Static langs:LanguageManager.Instance}}"/>
-                                    </Border>
-                                </hc:ScrollViewer>
+                                <Grid Grid.Row="1" Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="155"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding [Frp_MSLFrp_SelectNodeTip], Source={x:Static langs:LanguageManager.Instance}}"
+                                                   FontSize="15.5"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding [Frp_MSLFrp_SelectNodeSubTip], Source={x:Static langs:LanguageManager.Instance}}"
+                                                   FontSize="11.5"
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Margin="8,2,0,0"/>
+                                    </StackPanel>
+                                    <hc:TextBox Grid.Column="2"
+                                                x:Name="NodeSearchBox"
+                                                Height="28"
+                                                FontSize="12"
+                                                hc:InfoElement.Placeholder="{Binding [Frp_MSLFrp_SearchNode], Source={x:Static langs:LanguageManager.Instance}}"
+                                                TextChanged="NodeSearchBox_TextChanged"/>
+                                </Grid>
+
+                                <controls:MagicListBox Grid.Row="2"
+                                                       x:Name="NodeList"
+                                                       Background="Transparent"
+                                                       BorderThickness="0"
+                                                       Padding="0,0,4,0"
+                                                       ScrollViewer.CanContentScroll="False"
+                                                       hc:ScrollViewer.IsInertiaEnabled="True"
+                                                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                       SelectionMode="Single"
+                                                       ItemContainerStyle="{StaticResource ModernListCardItemStyle}"
+                                                       SelectionChanged="NodeList_SelectionChanged">
+                                    <controls:MagicListBox.GroupStyle>
+                                        <GroupStyle>
+                                            <GroupStyle.HeaderTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" Margin="2,6,0,6">
+                                                        <Border Width="4" Height="14" CornerRadius="2" VerticalAlignment="Center" Margin="0,0,7,0">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Name}" Value="高级节点">
+                                                                            <Setter Property="Background" Value="{DynamicResource InfoBrush}"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding Name}" Value="超级节点">
+                                                                            <Setter Property="Background" Value="{DynamicResource WarningBrush}"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                        </Border>
+                                                        <TextBlock Text="{Binding Name}"
+                                                                   FontSize="13"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                                                   VerticalAlignment="Center"/>
+                                                        <TextBlock Text="{Binding ItemCount, StringFormat=' ({0})'}"
+                                                                   FontSize="11.5"
+                                                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                                                   VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </GroupStyle.HeaderTemplate>
+                                        </GroupStyle>
+                                    </controls:MagicListBox.GroupStyle>
+                                    <controls:MagicListBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Vertical"/>
+                                        </ItemsPanelTemplate>
+                                    </controls:MagicListBox.ItemsPanel>
+                                    <controls:MagicListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel>
+                                                <!-- 节点标题行：#ID + 节点名 + 在线状态 -->
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Border Grid.Column="0"
+                                                            CornerRadius="4"
+                                                            Padding="5,1"
+                                                            Margin="0,0,6,0"
+                                                            VerticalAlignment="Center"
+                                                            Background="{DynamicResource SecondaryRegionBrush}">
+                                                        <TextBlock Text="{Binding ID, StringFormat=#{0}}"
+                                                                   FontSize="11"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                    </Border>
+
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{Binding Name}"
+                                                               FontSize="14"
+                                                               FontWeight="Bold"
+                                                               Foreground="{DynamicResource PrimaryTextBrush}"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis"/>
+
+                                                    <Border Grid.Column="2"
+                                                            CornerRadius="10"
+                                                            Padding="8,2"
+                                                            Margin="6,0,0,0"
+                                                            VerticalAlignment="Center">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="{DynamicResource DarkDangerBrush}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Status}" Value="1">
+                                                                        <Setter Property="Background" Value="{DynamicResource DarkSuccessBrush}"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding Status, Converter={StaticResource StatusConverter}}"
+                                                                   Foreground="White"
+                                                                   FontSize="10.5"
+                                                                   FontWeight="Bold"/>
+                                                    </Border>
+                                                </Grid>
+
+                                                <!-- 能力标签行 -->
+                                                <WrapPanel Orientation="Horizontal" Margin="0,7,0,0">
+                                                    <Border CornerRadius="4"
+                                                            Padding="6,2"
+                                                            Margin="0,0,5,4"
+                                                            Background="{DynamicResource SideMenuBrush}">
+                                                        <TextBlock Text="{Binding VipName}"
+                                                                   FontSize="11"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource PrimaryBrush}"/>
+                                                    </Border>
+
+                                                    <!-- 大陆 / 非大陆 -->
+                                                    <Border CornerRadius="4"
+                                                            Padding="6,2"
+                                                            Margin="0,0,5,4"
+                                                            Background="{DynamicResource SecondaryRegionBrush}"
+                                                            BorderBrush="{DynamicResource BorderBrush}"
+                                                            BorderThickness="1">
+                                                        <TextBlock FontSize="11" FontWeight="SemiBold">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Text" Value="{Binding [Frp_MSLFrp_Mainland], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsNonMainland}" Value="1">
+                                                                            <Setter Property="Text" Value="{Binding [Frp_MSLFrp_NonMainland], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                                                            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Border>
+
+                                                    <!-- 实名要求 -->
+                                                    <Border CornerRadius="4"
+                                                            Padding="6,2"
+                                                            Margin="0,0,5,4"
+                                                            Background="{DynamicResource SecondaryRegionBrush}"
+                                                            BorderBrush="{DynamicResource BorderBrush}"
+                                                            BorderThickness="1">
+                                                        <TextBlock FontSize="11">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Text" Value="{Binding [Frp_MSLFrp_RealNameFree], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                                                    <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding NeedRealName}" Value="1">
+                                                                            <Setter Property="Text" Value="{Binding [Frp_MSLFrp_RealNameRequired], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                                                            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Border>
+
+                                                    <!-- 可建站 (HTTP/HTTPS) -->
+                                                    <Border CornerRadius="4"
+                                                            Padding="6,2"
+                                                            Margin="0,0,5,4"
+                                                            Background="{DynamicResource SideMenuBrush}">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HTTP}" Value="1">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <TextBlock Text="{Binding [Frp_MSLFrp_WebSupported], Source={x:Static langs:LanguageManager.Instance}}"
+                                                                   FontSize="11"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource PrimaryBrush}"/>
+                                                    </Border>
+
+                                                    <Border CornerRadius="4"
+                                                            Padding="6,2"
+                                                            Margin="0,0,5,4"
+                                                            Background="{DynamicResource SecondaryRegionBrush}"
+                                                            BorderBrush="{DynamicResource BorderBrush}"
+                                                            BorderThickness="1">
+                                                        <TextBlock FontSize="11" Foreground="{DynamicResource PrimaryTextBrush}">
+                                                            <Run Text="{Binding Band, Mode=OneWay}"/>
+                                                            <Run Text="M"/>
+                                                        </TextBlock>
+                                                    </Border>
+
+                                                    <Border CornerRadius="4"
+                                                            Padding="6,2"
+                                                            Margin="0,0,5,4"
+                                                            Background="{DynamicResource SecondaryRegionBrush}"
+                                                            BorderBrush="{DynamicResource BorderBrush}"
+                                                            BorderThickness="1">
+                                                        <TextBlock Text="{Binding UDP, Converter={StaticResource UDPConverter}}"
+                                                                   FontSize="11"
+                                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                                    </Border>
+                                                </WrapPanel>
+
+                                                <!-- 节点备注 -->
+                                                <TextBlock Text="{Binding Remark}"
+                                                           Margin="0,2,0,0"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                                           TextWrapping="Wrap"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </controls:MagicListBox.ItemTemplate>
+                                </controls:MagicListBox>
                             </Grid>
                         </controls:MagicCard>
 
-                        <!-- 主操作按钮 -->
-                        <Button Grid.Row="3"
-                                x:Name="OKBtn"
-                                Margin="0,10,0,0"
-                                Height="36"
-                                Padding="18,0"
-                                HorizontalAlignment="Right"
-                                Style="{StaticResource ButtonPrimary}"
-                                FontSize="13.5"
-                                Click="OKBtn_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <iconPacks:PackIconMaterial Kind="Launch" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <TextBlock Text="{Binding [Frp_MSLFrp_SelectThisTunnel], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                    </Grid>
-                </Grid>
-            </TabItem>
-
-            <!-- Tab 2: 创建新的隧道 -->
-            <TabItem Header="{Binding [Frp_MSLFrp_CreateNewTunnel], Source={x:Static langs:LanguageManager.Instance}}">
-                <Grid x:Name="CreateGrid" Margin="0,8,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1.15*"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <!-- 左侧：节点选择列表 -->
-                    <controls:MagicCard Grid.Column="0" Title="" Padding="13">
-                        <Grid>
+                        <!-- 右侧：隧道参数表单 -->
+                        <Grid Grid.Column="2">
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
-                                <TextBlock Text="选择节点"
-                                           FontSize="15.5"
-                                           FontWeight="Bold"
-                                           Foreground="{DynamicResource PrimaryTextBrush}"
-                                           VerticalAlignment="Center"/>
-                                <TextBlock Text="点击卡片选择节点并自动分配端口"
-                                           FontSize="11.5"
-                                           Foreground="{DynamicResource SecondaryTextBrush}"
-                                           VerticalAlignment="Center"
-                                           Margin="8,2,0,0"/>
-                            </StackPanel>
+                            <controls:MagicCard Grid.Row="0" Title="" Padding="14">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
 
-                            <controls:MagicListBox Grid.Row="1"
-                                                   x:Name="NodeList"
-                                                   Background="Transparent"
-                                                   BorderThickness="0"
-                                                   Padding="0,0,4,0"
-                                                   ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                                   SelectionMode="Single"
-                                                   ItemContainerStyle="{StaticResource ModernListCardItemStyle}"
-                                                   SelectionChanged="NodeList_SelectionChanged">
-                                <controls:MagicListBox.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Vertical"/>
-                                    </ItemsPanelTemplate>
-                                </controls:MagicListBox.ItemsPanel>
-                                <controls:MagicListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <StackPanel>
-                                            <!-- 节点标题行：#ID + 节点名 + 在线状态 -->
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                                        <iconPacks:PackIconMaterial Kind="Tune"
+                                                                    Width="15" Height="15"
+                                                                    Foreground="{DynamicResource PrimaryBrush}"
+                                                                    VerticalAlignment="Center"
+                                                                    Margin="0,0,6,0"/>
+                                        <TextBlock Text="{Binding [Frp_MSLFrp_FillTunnelParams], Source={x:Static langs:LanguageManager.Instance}}"
+                                                   FontSize="15.5"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
 
-                                                <Border Grid.Column="0"
-                                                        CornerRadius="4"
-                                                        Padding="5,1"
-                                                        Margin="0,0,6,0"
-                                                        VerticalAlignment="Center"
-                                                        Background="{DynamicResource SecondaryRegionBrush}">
-                                                    <TextBlock Text="{Binding ID, StringFormat=#{0}}"
-                                                               FontSize="11"
-                                                               FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                                </Border>
-
-                                                <TextBlock Grid.Column="1"
-                                                           Text="{Binding Name}"
-                                                           FontSize="14"
-                                                           FontWeight="Bold"
-                                                           Foreground="{DynamicResource PrimaryTextBrush}"
-                                                           VerticalAlignment="Center"
-                                                           TextTrimming="CharacterEllipsis"/>
-
-                                                <Border Grid.Column="2"
-                                                        CornerRadius="10"
-                                                        Padding="8,2"
-                                                        Margin="6,0,0,0"
-                                                        VerticalAlignment="Center">
-                                                    <Border.Style>
-                                                        <Style TargetType="Border">
-                                                            <Setter Property="Background" Value="{DynamicResource DarkDangerBrush}"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Status}" Value="1">
-                                                                    <Setter Property="Background" Value="{DynamicResource DarkSuccessBrush}"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Border.Style>
-                                                    <TextBlock Text="{Binding Status, Converter={StaticResource StatusConverter}}"
-                                                               Foreground="White"
-                                                               FontSize="10.5"
-                                                               FontWeight="Bold"/>
-                                                </Border>
-                                            </Grid>
-
-                                            <!-- 能力标签行 -->
-                                            <WrapPanel Orientation="Horizontal" Margin="0,7,0,0">
-                                                <Border CornerRadius="4"
-                                                        Padding="6,2"
-                                                        Margin="0,0,5,4"
-                                                        Background="{DynamicResource SideMenuBrush}">
-                                                    <TextBlock Text="{Binding VipName}"
-                                                               FontSize="11"
-                                                               FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource PrimaryBrush}"/>
-                                                </Border>
-
-                                                <Border CornerRadius="4"
-                                                        Padding="6,2"
-                                                        Margin="0,0,5,4"
-                                                        Background="{DynamicResource SecondaryRegionBrush}"
-                                                        BorderBrush="{DynamicResource BorderBrush}"
-                                                        BorderThickness="1">
-                                                    <TextBlock FontSize="11" Foreground="{DynamicResource PrimaryTextBrush}">
-                                                        <Run Text="{Binding Band}"/>
-                                                        <Run Text="M"/>
-                                                    </TextBlock>
-                                                </Border>
-
-                                                <Border CornerRadius="4"
-                                                        Padding="6,2"
-                                                        Margin="0,0,5,4"
-                                                        Background="{DynamicResource SecondaryRegionBrush}"
-                                                        BorderBrush="{DynamicResource BorderBrush}"
-                                                        BorderThickness="1">
-                                                    <TextBlock Text="{Binding UDP, Converter={StaticResource UDPConverter}}"
-                                                               FontSize="11"
-                                                               Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                                </Border>
-
-                                                <Border CornerRadius="4"
-                                                        Padding="6,2"
-                                                        Margin="0,0,5,4"
-                                                        Background="{DynamicResource SideMenuBrush}"
-                                                        Visibility="{Binding KCP, Converter={StaticResource KCPVisibleConverter}}">
-                                                    <TextBlock Text="{Binding KCP, Converter={StaticResource KCPConverter}}"
-                                                               FontSize="11"
-                                                               FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource PrimaryBrush}"/>
-                                                </Border>
-
-                                                <Border CornerRadius="4"
-                                                        Padding="6,2"
-                                                        Margin="0,0,5,4"
-                                                        Background="{DynamicResource SideMenuBrush}">
-                                                    <Border.Style>
-                                                        <Style TargetType="Border">
-                                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding WSS}" Value="1">
-                                                                    <Setter Property="Visibility" Value="Visible"/>
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Border.Style>
-                                                    <TextBlock Text="WSS：支持"
-                                                               FontSize="11"
-                                                               FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource PrimaryBrush}"/>
-                                                </Border>
-                                            </WrapPanel>
-
-                                            <!-- 节点备注 -->
-                                            <TextBlock Text="{Binding Remark}"
-                                                       Margin="0,2,0,0"
-                                                       FontSize="12"
-                                                       Foreground="{DynamicResource SecondaryTextBrush}"
-                                                       TextWrapping="Wrap"/>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </controls:MagicListBox.ItemTemplate>
-                            </controls:MagicListBox>
-                        </Grid>
-                    </controls:MagicCard>
-
-                    <!-- 右侧：隧道参数表单 -->
-                    <Grid Grid.Column="2">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <controls:MagicCard Grid.Row="0" Title="" Padding="14">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="*"/>
-                                </Grid.RowDefinitions>
-
-                                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
-                                    <iconPacks:PackIconMaterial Kind="Tune"
-                                                                Width="15" Height="15"
-                                                                Foreground="{DynamicResource PrimaryBrush}"
-                                                                VerticalAlignment="Center"
-                                                                Margin="0,0,6,0"/>
-                                    <TextBlock Text="{Binding [Frp_MSLFrp_FillTunnelParams], Source={x:Static langs:LanguageManager.Instance}}"
-                                               FontSize="15.5"
-                                               FontWeight="Bold"
-                                               Foreground="{DynamicResource PrimaryTextBrush}"
-                                               VerticalAlignment="Center"/>
-                                </StackPanel>
-
-                                <hc:ScrollViewer Grid.Row="1" IsInertiaEnabled="True" VerticalScrollBarVisibility="Auto">
-                                    <hc:UniformSpacingPanel Orientation="Vertical" Spacing="9" Margin="0,0,4,0">
-                                        <!-- 隧道名称 -->
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding [Frp_MSLFrp_TunnelNameEn], Source={x:Static langs:LanguageManager.Instance}}"
-                                                       FontSize="12"
-                                                       Foreground="{DynamicResource SecondaryTextBrush}"
-                                                       Margin="0,0,0,4"/>
-                                            <TextBox x:Name="Create_Name" Text="MyTunnel" Height="30"/>
-                                        </StackPanel>
-
-                                        <!-- 备注 -->
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding [Frp_MSLFrp_RemarkCn], Source={x:Static langs:LanguageManager.Instance}}"
-                                                       FontSize="12"
-                                                       Foreground="{DynamicResource SecondaryTextBrush}"
-                                                       Margin="0,0,0,4"/>
-                                            <TextBox x:Name="Create_Remarks" Text="Create By MSL Client" Height="30"/>
-                                        </StackPanel>
-
-                                        <!-- 本地 IP + 本地端口 -->
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="1.3*"/>
-                                                <ColumnDefinition Width="8"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel Grid.Column="0">
-                                                <TextBlock Text="{Binding [Frp_MSLFrp_LocalIP], Source={x:Static langs:LanguageManager.Instance}}"
-                                                           FontSize="12"
-                                                           Foreground="{DynamicResource SecondaryTextBrush}"
-                                                           Margin="0,0,0,4"/>
-                                                <TextBox x:Name="Create_LocalIP" Text="127.0.0.1" Height="30"/>
-                                            </StackPanel>
-                                            <StackPanel Grid.Column="2">
-                                                <TextBlock Text="{Binding [Frp_MSLFrp_LocalPort], Source={x:Static langs:LanguageManager.Instance}}"
-                                                           FontSize="12"
-                                                           Foreground="{DynamicResource SecondaryTextBrush}"
-                                                           Margin="0,0,0,4"/>
-                                                <TextBox x:Name="Create_LocalPort" Text="25565" Height="30"/>
-                                            </StackPanel>
-                                        </Grid>
-
-                                        <!-- 远程端口 -->
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding [Frp_MSLFrp_RemotePort], Source={x:Static langs:LanguageManager.Instance}}"
-                                                       FontSize="12"
-                                                       Foreground="{DynamicResource SecondaryTextBrush}"
-                                                       Margin="0,0,0,4"/>
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="6"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <TextBox Grid.Column="0" x:Name="Create_RemotePort" Text="25565" Height="30"/>
-                                                <Button Grid.Column="2"
-                                                        x:Name="GenerateRandomPort"
-                                                        Height="30"
-                                                        Padding="10,0"
-                                                        Content="{Binding [Frp_MSLFrp_RandomGen], Source={x:Static langs:LanguageManager.Instance}}"
-                                                        Click="GenerateRandomPort_Click"/>
-                                            </Grid>
-                                        </StackPanel>
-
-                                        <!-- 协议 + 加速协议 -->
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="8"/>
-                                                <ColumnDefinition Width="1.2*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel Grid.Column="0">
+                                    <hc:ScrollViewer Grid.Row="1" IsInertiaEnabled="True" VerticalScrollBarVisibility="Auto">
+                                        <hc:UniformSpacingPanel Orientation="Vertical" Spacing="9" Margin="0,0,4,0">
+                                            <!-- 协议类型 -->
+                                            <StackPanel>
                                                 <TextBlock Text="{Binding [Frp_MSLFrp_Protocol], Source={x:Static langs:LanguageManager.Instance}}"
                                                            FontSize="12"
                                                            Foreground="{DynamicResource SecondaryTextBrush}"
                                                            Margin="0,0,0,4"/>
-                                                <hc:ComboBox SelectedIndex="0" x:Name="Create_Protocol" Height="30">
-                                                    <ComboBoxItem Content="tcp"/>
-                                                    <ComboBoxItem Content="udp"/>
+                                                <hc:ComboBox SelectedIndex="0" x:Name="Create_Protocol" Height="30" SelectionChanged="Create_Protocol_SelectionChanged">
+                                                    <ComboBoxItem Content="tcp" Tag="tcp" x:Name="Type_TCP"/>
+                                                    <ComboBoxItem Content="udp" Tag="udp" x:Name="Type_UDP" Visibility="Collapsed"/>
+                                                    <ComboBoxItem Content="http" Tag="http" x:Name="Type_HTTP" Visibility="Collapsed"/>
+                                                    <ComboBoxItem Content="https" Tag="https" x:Name="Type_HTTPS" Visibility="Collapsed"/>
                                                 </hc:ComboBox>
                                             </StackPanel>
-                                            <StackPanel Grid.Column="2">
+
+                                            <!-- 隧道名称 -->
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding [Frp_MSLFrp_TunnelNameEn], Source={x:Static langs:LanguageManager.Instance}}"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                                           Margin="0,0,0,4"/>
+                                                <TextBox x:Name="Create_Name" Text="MyTunnel" Height="30"/>
+                                            </StackPanel>
+
+                                            <!-- 备注 -->
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding [Frp_MSLFrp_RemarkCn], Source={x:Static langs:LanguageManager.Instance}}"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                                           Margin="0,0,0,4"/>
+                                                <TextBox x:Name="Create_Remarks" Text="Create By MSL Client" Height="30"/>
+                                            </StackPanel>
+
+                                            <!-- 本地 IP + 本地端口 -->
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="1.3*"/>
+                                                    <ColumnDefinition Width="8"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="{Binding [Frp_MSLFrp_LocalIP], Source={x:Static langs:LanguageManager.Instance}}"
+                                                               FontSize="12"
+                                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                                               Margin="0,0,0,4"/>
+                                                    <TextBox x:Name="Create_LocalIP" Text="127.0.0.1" Height="30"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="{Binding [Frp_MSLFrp_LocalPort], Source={x:Static langs:LanguageManager.Instance}}"
+                                                               FontSize="12"
+                                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                                               Margin="0,0,0,4"/>
+                                                    <TextBox x:Name="Create_LocalPort" Text="25565" Height="30"/>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <!-- 远程端口 (仅 TCP / UDP 显示) -->
+                                            <StackPanel x:Name="RemotePortPanel">
+                                                <TextBlock Text="{Binding [Frp_MSLFrp_RemotePort], Source={x:Static langs:LanguageManager.Instance}}"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                                           Margin="0,0,0,4"/>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="6"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBox Grid.Column="0" x:Name="Create_RemotePort" Text="25565" Height="30"/>
+                                                    <Button Grid.Column="2"
+                                                            x:Name="GenerateRandomPort"
+                                                            Height="30"
+                                                            Padding="10,0"
+                                                            Content="{Binding [Frp_MSLFrp_RandomGen], Source={x:Static langs:LanguageManager.Instance}}"
+                                                            Click="GenerateRandomPort_Click"/>
+                                                </Grid>
+                                            </StackPanel>
+
+                                            <!-- 网页隧道：绑定多域名 + DNS 解析提示 (仅 HTTP / HTTPS 显示) -->
+                                            <StackPanel x:Name="WebDomainPanel" Visibility="Collapsed">
+                                                <TextBlock Text="{Binding [Frp_MSLFrp_BindDomains], Source={x:Static langs:LanguageManager.Instance}}"
+                                                           FontSize="12"
+                                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                                           Margin="0,0,0,4"/>
+
+                                                <Border CornerRadius="6"
+                                                        Padding="6,5"
+                                                        Background="{DynamicResource RegionBrush}"
+                                                        BorderBrush="{DynamicResource BorderBrush}"
+                                                        BorderThickness="1">
+                                                    <StackPanel>
+                                                        <ItemsControl x:Name="Create_DomainChips">
+                                                            <ItemsControl.ItemsPanel>
+                                                                <ItemsPanelTemplate>
+                                                                    <WrapPanel Orientation="Horizontal"/>
+                                                                </ItemsPanelTemplate>
+                                                            </ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <Border CornerRadius="4"
+                                                                            Padding="7,2"
+                                                                            Margin="0,0,5,5"
+                                                                            Background="{DynamicResource SideMenuBrush}"
+                                                                            BorderBrush="{DynamicResource PrimaryBrush}"
+                                                                            BorderThickness="1">
+                                                                        <StackPanel Orientation="Horizontal">
+                                                                            <TextBlock Text="{Binding}"
+                                                                                       FontSize="11.5"
+                                                                                       FontFamily="Consolas, Microsoft YaHei UI"
+                                                                                       Foreground="{DynamicResource PrimaryBrush}"
+                                                                                       VerticalAlignment="Center"/>
+                                                                            <Button Width="16" Height="16"
+                                                                                    Margin="4,0,0,0"
+                                                                                    Padding="0"
+                                                                                    Background="Transparent"
+                                                                                    BorderThickness="0"
+                                                                                    Cursor="Hand"
+                                                                                    Tag="{Binding}"
+                                                                                    Click="RemoveDomainChip_Click"
+                                                                                    VerticalAlignment="Center">
+                                                                                <TextBlock Text="×" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}"/>
+                                                                            </Button>
+                                                                        </StackPanel>
+                                                                    </Border>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="6"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <hc:TextBox Grid.Column="0"
+                                                                        x:Name="Create_DomainDraft"
+                                                                        Height="28"
+                                                                        BorderThickness="0"
+                                                                        Background="Transparent"
+                                                                        hc:InfoElement.Placeholder="{Binding [Frp_MSLFrp_BindDomainPlaceholder], Source={x:Static langs:LanguageManager.Instance}}"
+                                                                        TextChanged="Create_DomainDraft_TextChanged"
+                                                                        KeyDown="Create_DomainDraft_KeyDown"/>
+                                                            <Button Grid.Column="2"
+                                                                    x:Name="AddDomainBtn"
+                                                                    Height="26"
+                                                                    Padding="10,0"
+                                                                    FontSize="11.5"
+                                                                    Click="AddDomainBtn_Click"
+                                                                    Content="{Binding [Frp_MSLFrp_AddDomain], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                                        </Grid>
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <TextBlock Text="{Binding [Frp_MSLFrp_DomainHelp], Source={x:Static langs:LanguageManager.Instance}}"
+                                                           FontSize="11"
+                                                           Foreground="{DynamicResource SecondaryTextBrush}"
+                                                           Margin="0,4,0,0"/>
+
+                                                <TextBlock x:Name="Create_DomainError"
+                                                           Visibility="Collapsed"
+                                                           FontSize="11.5"
+                                                           Foreground="{DynamicResource DangerBrush}"
+                                                           Margin="0,3,0,0"
+                                                           TextWrapping="Wrap"/>
+
+                                                <!-- DNS 解析指引卡片 -->
+                                                <Border x:Name="CreateDnsHintPanel"
+                                                        Margin="0,6,0,0"
+                                                        CornerRadius="6"
+                                                        Padding="9,7"
+                                                        Background="{DynamicResource SecondaryRegionBrush}"
+                                                        BorderBrush="{DynamicResource BorderBrush}"
+                                                        BorderThickness="1">
+                                                    <StackPanel>
+                                                        <StackPanel x:Name="CreateDnsRecordPanel">
+                                                            <TextBlock Text="{Binding [Frp_MSLFrp_DnsHintAddRecord], Source={x:Static langs:LanguageManager.Instance}}"
+                                                                       FontSize="11.5"
+                                                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                                                       Margin="0,0,0,4"
+                                                                       TextWrapping="Wrap"/>
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="6"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <Grid.RowDefinitions>
+                                                                    <RowDefinition Height="Auto"/>
+                                                                    <RowDefinition Height="Auto"/>
+                                                                    <RowDefinition Height="Auto"/>
+                                                                </Grid.RowDefinitions>
+
+                                                                <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding [Frp_MSLFrp_DnsHintRecordName], Source={x:Static langs:LanguageManager.Instance}}" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                                <TextBlock Grid.Row="0" Grid.Column="2" x:Name="CreateDnsNamesText" FontSize="11.5" Foreground="{DynamicResource PrimaryTextBrush}" TextWrapping="Wrap"/>
+
+                                                                <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,3,0,0" Text="{Binding [Frp_MSLFrp_DnsHintRecordType], Source={x:Static langs:LanguageManager.Instance}}" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                                <TextBlock Grid.Row="1" Grid.Column="2" Margin="0,3,0,0" x:Name="CreateDnsTypeText" FontSize="11.5" FontWeight="Bold" FontFamily="Consolas" Foreground="{DynamicResource PrimaryTextBrush}"/>
+
+                                                                <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,3,0,0" VerticalAlignment="Center" Text="{Binding [Frp_MSLFrp_DnsHintRecordValue], Source={x:Static langs:LanguageManager.Instance}}" FontSize="11.5" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                                <WrapPanel Grid.Row="2" Grid.Column="2" Margin="0,3,0,0" Orientation="Horizontal" VerticalAlignment="Center">
+                                                                    <TextBlock x:Name="CreateDnsValueText" FontSize="11.5" FontFamily="Consolas" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,8,0"/>
+                                                                    <Button x:Name="CreateCopyDnsBtn"
+                                                                            Height="20"
+                                                                            Padding="7,0"
+                                                                            FontSize="11"
+                                                                            Click="CreateCopyDnsBtn_Click"
+                                                                            Content="{Binding [Frp_MSLFrp_DnsHintCopyValue], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                                                </WrapPanel>
+                                                            </Grid>
+                                                        </StackPanel>
+
+                                                        <TextBlock x:Name="CreateDnsUnavailableText"
+                                                                   Visibility="Collapsed"
+                                                                   Text="{Binding [Frp_MSLFrp_DnsHintUnavailable], Source={x:Static langs:LanguageManager.Instance}}"
+                                                                   FontSize="11.5"
+                                                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                                                   TextWrapping="Wrap"/>
+
+                                                        <TextBlock x:Name="CreateDnsAutoTlsText"
+                                                                   Visibility="Collapsed"
+                                                                   Margin="0,5,0,0"
+                                                                   Text="{Binding [Frp_MSLFrp_DnsHintAutoTlsTip], Source={x:Static langs:LanguageManager.Instance}}"
+                                                                   FontSize="11.5"
+                                                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                                                   TextWrapping="Wrap"/>
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <!-- 大陆节点白名单提示 -->
+                                                <WrapPanel Orientation="Horizontal" Margin="0,4,0,0" VerticalAlignment="Center">
+                                                    <TextBlock x:Name="CreateWhitelistTipText"
+                                                               FontSize="11.5"
+                                                               VerticalAlignment="Center"
+                                                               TextWrapping="Wrap"/>
+                                                    <Button x:Name="CreateOpenWhitelistBtn"
+                                                            Margin="6,0,0,0"
+                                                            Padding="4,0"
+                                                            Height="20"
+                                                            FontSize="11"
+                                                            Background="Transparent"
+                                                            BorderThickness="0"
+                                                            Foreground="{DynamicResource PrimaryBrush}"
+                                                            Cursor="Hand"
+                                                            Click="WhitelistBtn_Click"
+                                                            Content="{Binding [Frp_MSLFrp_Whitelist], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                                </WrapPanel>
+                                            </StackPanel>
+
+                                            <!-- AutoTLS 开关 (仅 HTTPS 显示) -->
+                                            <Border x:Name="AutoTlsPanel"
+                                                    Visibility="Collapsed"
+                                                    CornerRadius="6"
+                                                    Padding="10,8"
+                                                    Background="{DynamicResource SecondaryRegionBrush}"
+                                                    BorderBrush="{DynamicResource BorderBrush}"
+                                                    BorderThickness="1">
+                                                <StackPanel>
+                                                    <Grid>
+                                                        <TextBlock Text="{Binding [Frp_MSLFrp_AutoTls], Source={x:Static langs:LanguageManager.Instance}}"
+                                                                   FontSize="12.5"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                                                   VerticalAlignment="Center"/>
+                                                        <ToggleButton x:Name="Create_AutoTls"
+                                                                      HorizontalAlignment="Right"
+                                                                      Style="{StaticResource ToggleButtonSwitch}"
+                                                                      Checked="Create_AutoTls_Changed"
+                                                                      Unchecked="Create_AutoTls_Changed"/>
+                                                    </Grid>
+                                                    <TextBlock Margin="0,5,0,0"
+                                                               FontSize="11"
+                                                               LineHeight="16"
+                                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                                               TextWrapping="Wrap">
+                                                        <Run Text="{Binding [Frp_MSLFrp_AutoTlsHelpPrefix], Source={x:Static langs:LanguageManager.Instance}, Mode=OneWay}"/>
+                                                        <Hyperlink NavigateUri="https://letsencrypt.org/repository/" RequestNavigate="Hyperlink_RequestNavigate">
+                                                            <Run Text="{Binding [Frp_MSLFrp_AutoTlsTos], Source={x:Static langs:LanguageManager.Instance}, Mode=OneWay}"/>
+                                                        </Hyperlink>
+                                                        <Run Text="{Binding [Frp_MSLFrp_AutoTlsHelpSuffix], Source={x:Static langs:LanguageManager.Instance}, Mode=OneWay}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <!-- 加速协议 + 提示框 -->
+                                            <StackPanel>
                                                 <TextBlock Text="{Binding [Frp_MSLFrp_AccelProtocol], Source={x:Static langs:LanguageManager.Instance}}"
                                                            FontSize="12"
                                                            Foreground="{DynamicResource SecondaryTextBrush}"
@@ -642,47 +1150,64 @@
                                                     <ComboBoxItem Content="KCP 加速" Tag="kcp" x:Name="Accel_KCP" Visibility="Collapsed"/>
                                                     <ComboBoxItem Content="WSS 加速" Tag="wss" x:Name="Accel_WSS" Visibility="Collapsed"/>
                                                 </hc:ComboBox>
+                                                <Border Margin="0,6,0,0"
+                                                        CornerRadius="6"
+                                                        Padding="10,7"
+                                                        Background="{DynamicResource SideMenuBrush}"
+                                                        BorderBrush="{DynamicResource BorderBrush}"
+                                                        BorderThickness="1">
+                                                    <TextBlock Text="{Binding [Frp_MSLFrp_AccelProtocolTip], Source={x:Static langs:LanguageManager.Instance}}"
+                                                               Foreground="{DynamicResource SecondaryTextBrush}"
+                                                               FontSize="11.5"
+                                                               TextWrapping="Wrap"/>
+                                                </Border>
                                             </StackPanel>
-                                        </Grid>
 
-                                        <!-- 加速协议提示框 -->
-                                        <Border CornerRadius="6"
-                                                Padding="10,7"
-                                                Background="{DynamicResource SideMenuBrush}"
-                                                BorderBrush="{DynamicResource BorderBrush}"
-                                                BorderThickness="1">
-                                            <TextBlock Text="{Binding [Frp_MSLFrp_AccelProtocolTip], Source={x:Static langs:LanguageManager.Instance}}"
-                                                       Foreground="{DynamicResource SecondaryTextBrush}"
-                                                       FontSize="11.5"
-                                                       TextWrapping="Wrap"/>
-                                        </Border>
-                                    </hc:UniformSpacingPanel>
-                                </hc:ScrollViewer>
-                            </Grid>
-                        </controls:MagicCard>
+                                            <!-- 高级参数（可折叠） -->
+                                            <Expander Header="{Binding [Frp_MSLFrp_ExtraConfig], Source={x:Static langs:LanguageManager.Instance}}"
+                                                      FontSize="12"
+                                                      Foreground="{DynamicResource SecondaryTextBrush}"
+                                                      IsExpanded="False">
+                                                <hc:TextBox x:Name="Create_ExtraConfig"
+                                                            Margin="0,6,0,0"
+                                                            MinHeight="54"
+                                                            AcceptsReturn="True"
+                                                            TextWrapping="Wrap"
+                                                            VerticalScrollBarVisibility="Auto"
+                                                            FontFamily="Consolas, Microsoft YaHei UI"
+                                                            FontSize="12"
+                                                            hc:InfoElement.Placeholder="{Binding [Frp_MSLFrp_ExtraConfigPlaceholder], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                            </Expander>
+                                        </hc:UniformSpacingPanel>
+                                    </hc:ScrollViewer>
+                                </Grid>
+                            </controls:MagicCard>
 
-                        <Button Grid.Row="1"
-                                Margin="0,10,0,0"
-                                Height="36"
-                                Padding="20,0"
-                                HorizontalAlignment="Right"
-                                Style="{DynamicResource ButtonPrimary}"
-                                FontSize="13.5"
-                                x:Name="Create_OKBtn"
-                                Click="Create_OKBtn_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <iconPacks:PackIconMaterial Kind="Plus" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                <TextBlock Text="{Binding [Frp_MSLFrp_ConfirmCreate], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
+                            <Button Grid.Row="1"
+                                    Margin="0,10,0,0"
+                                    Height="36"
+                                    Padding="20,0"
+                                    HorizontalAlignment="Right"
+                                    Style="{DynamicResource ButtonPrimary}"
+                                    FontSize="13.5"
+                                    x:Name="Create_OKBtn"
+                                    Click="Create_OKBtn_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="Plus" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                    <TextBlock x:Name="Create_OKBtnText"
+                                               Text="{Binding [Frp_MSLFrp_ConfirmCreate], Source={x:Static langs:LanguageManager.Instance}}"
+                                               VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
                     </Grid>
-                </Grid>
-            </TabItem>
+                </TabItem>
 
-            <!-- Tab 3: 个人中心 -->
-            <TabItem Header="{Binding [Frp_MSLFrp_UserCenter], Source={x:Static langs:LanguageManager.Instance}}">
-                <Frame x:Name="UserCenterFrame" BorderThickness="0"/>
-            </TabItem>
-        </TabControl>
+                <!-- Tab 3: 个人中心 -->
+                <TabItem Header="{Binding [Frp_MSLFrp_UserCenter], Source={x:Static langs:LanguageManager.Instance}}">
+                    <Frame x:Name="UserCenterFrame" BorderThickness="0"/>
+                </TabItem>
+            </TabControl>
+        </Grid>
     </Grid>
 </Page>

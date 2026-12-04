@@ -1,12 +1,20 @@
+using MSL.langs;
 using MSL.utils;
 using MSL.utils.Config;
 using Newtonsoft.Json.Linq;
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Navigation;
 
 namespace MSL.pages.frpProviders.MSLFrp
 {
@@ -17,11 +25,18 @@ namespace MSL.pages.frpProviders.MSLFrp
     {
         private MSLFrpProfile FrpProfile = new MSLFrpProfile();
         public Action _onReturn;
+
+        private List<MSLFrpApi.NodeInfo> _allNodes = [];
+        private readonly ObservableCollection<string> _bindDomains = [];
+        private string _createDnsTarget;
+        private string _detailDnsTarget;
+
         public MSLFrp(Action onReturn)
         {
             InitializeComponent();
             LogHelper.Write.Info("MSLFrp 页面已初始化。");
             _onReturn = onReturn;
+            Create_DomainChips.ItemsSource = _bindDomains;
         }
 
         private bool isInit = false;
@@ -41,16 +56,14 @@ namespace MSL.pages.frpProviders.MSLFrp
             if (!string.IsNullOrEmpty(token))
             {
                 LogHelper.Write.Info("检测到用户 Token，尝试自动登录。");
-                // 登录并获取用户信息
                 var loginSuccess = await AttemptLogin(token);
                 if (!loginSuccess)
                 {
                     LogHelper.Write.Warn("自动登录失败，显示手动登录界面。");
                     ShowLoginControl();
-                    return;  // 登录失败，返回
+                    return;
                 }
 
-                // 获取隧道列表
                 await GetTunnelList();
                 return;
             }
@@ -61,22 +74,20 @@ namespace MSL.pages.frpProviders.MSLFrp
 
         private void ShowLoginControl()
         {
-            // 显示登录页面
             MSLFrpLogin loginControl = new MSLFrpLogin();
             loginControl.LoginSuccess += async delegate (JObject UserInfo)
             {
                 LogHelper.Write.Info("用户手动登录成功。");
                 LoginControl.Visibility = Visibility.Collapsed;
-                MainCtrl.Visibility = Visibility.Visible;
+                MainWrapper.Visibility = Visibility.Visible;
                 UpdateUserInfo(UserInfo);
                 await GetTunnelList();
             };
             LoginControl.Content = loginControl;
             LoginControl.Visibility = Visibility.Visible;
-            MainCtrl.Visibility = Visibility.Collapsed;
+            MainWrapper.Visibility = Visibility.Collapsed;
         }
 
-        // 封装登录操作
         private async Task<bool> AttemptLogin(string token)
         {
             MagicDialog magicDialog = new MagicDialog();
@@ -93,14 +104,12 @@ namespace MSL.pages.frpProviders.MSLFrp
                 return false;
             }
 
-            // 解析用户信息并更新UI
             LogHelper.Write.Info($"MSLFrp API 登录成功。用户名: {UserInfo["data"]["name"]}");
             UpdateUserInfo(UserInfo);
             MagicFlowMsg.ShowMessage("登录成功！", 1);
             return true;
         }
 
-        // 更新用户信息UI
         private void UpdateUserInfo(JObject JsonUserInfo)
         {
             int userLevel = Functions.GetCurrentUnixTimestamp() < (long)JsonUserInfo["data"]["outdated"]
@@ -116,11 +125,9 @@ namespace MSL.pages.frpProviders.MSLFrp
                 string.Format(outDate, Functions.ConvertUnixTimeSeconds((long)JsonUserInfo["data"]["outdated"]));
         }
 
-
         private async Task GetTunnelList()
         {
             LogHelper.Write.Info("正在获取隧道列表...");
-            //获取隧道
             var (Code, TunnelList, Msg) = await MSLFrpApi.GetTunnelList();
             if (Code != 200)
             {
@@ -128,14 +135,15 @@ namespace MSL.pages.frpProviders.MSLFrp
                 MagicShow.ShowMsgDialog(Window.GetWindow(this), "获取失败！\n" + Msg, "错误");
                 return;
             }
-            LogHelper.Write.Info($"隧道列表获取成功，共 {TunnelList.Count} 条隧道。");
+            LogHelper.Write.Info($"隧道列表获取成功，共 {TunnelList?.Count ?? 0} 条隧道。");
             FrpList.ItemsSource = TunnelList;
+            DetailWebPanel.Visibility = Visibility.Collapsed;
+            TunnelInfo_Text.Content = LanguageManager.Instance["Frp_MSLFrp_SelectTunnel"];
         }
 
         private async Task GetNodeList()
         {
             LogHelper.Write.Info("正在获取节点列表...");
-            //获取隧道
             var (Code, _NodeList, Msg) = await MSLFrpApi.GetNodeList();
             if (Code != 200)
             {
@@ -143,8 +151,38 @@ namespace MSL.pages.frpProviders.MSLFrp
                 MagicShow.ShowMsgDialog(Window.GetWindow(this), "获取失败！\n" + Msg, "错误");
                 return;
             }
-            LogHelper.Write.Info($"节点列表获取成功，共 {_NodeList.Count} 个节点。");
-            NodeList.ItemsSource = _NodeList;
+            _allNodes = _NodeList ?? [];
+            LogHelper.Write.Info($"节点列表获取成功，共 {_allNodes.Count} 个节点。");
+            ApplyNodeFilter();
+        }
+
+        private void ApplyNodeFilter()
+        {
+            string keyword = NodeSearchBox?.Text?.Trim();
+            int? selectedId = (NodeList.SelectedItem as MSLFrpApi.NodeInfo)?.ID;
+
+            List<MSLFrpApi.NodeInfo> filtered = string.IsNullOrEmpty(keyword)
+                ? _allNodes
+                : _allNodes.Where(n => n.Name != null && n.Name.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+
+            var view = new ListCollectionView(filtered);
+            view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(MSLFrpApi.NodeInfo.VipName)));
+            NodeList.ItemsSource = view;
+            if (selectedId.HasValue)
+            {
+                var match = filtered.FirstOrDefault(n => n.ID == selectedId.Value);
+                if (match != null)
+                {
+                    NodeList.SelectedItem = match;
+                }
+            }
+        }
+
+        private void NodeSearchBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (!IsLoaded)
+                return;
+            ApplyNodeFilter();
         }
 
         private async void MainCtrl_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -166,10 +204,7 @@ namespace MSL.pages.frpProviders.MSLFrp
                 case 1:
                     LogHelper.Write.Info("切换到创建隧道标签页。");
                     await GetNodeList();
-                    Create_Name.Text = Functions.RandomString("MSL_", 6);
-                    Accel_KCP.Visibility = Visibility.Collapsed;
-                    Accel_WSS.Visibility = Visibility.Collapsed;
-                    Create_AccelProtocol.SelectedIndex = 0;
+                    ResetCreateFormState();
                     break;
                 case 2:
                     LogHelper.Write.Info("切换到用户中心标签页。");
@@ -178,36 +213,99 @@ namespace MSL.pages.frpProviders.MSLFrp
             }
         }
 
+        private void ResetCreateFormState()
+        {
+            Create_Name.Text = Functions.RandomString("MSL_", 6);
+            _bindDomains.Clear();
+            Create_DomainDraft.Text = string.Empty;
+            SetDomainError(null);
+            Create_AutoTls.IsChecked = false;
+            Create_ExtraConfig.Text = string.Empty;
 
+            Type_UDP.Visibility = Visibility.Collapsed;
+            Type_HTTP.Visibility = Visibility.Collapsed;
+            Type_HTTPS.Visibility = Visibility.Collapsed;
+            Create_Protocol.SelectedIndex = 0;
 
-        //显示隧道信息
+            Accel_KCP.Visibility = Visibility.Collapsed;
+            Accel_WSS.Visibility = Visibility.Collapsed;
+            Create_AccelProtocol.SelectedIndex = 0;
+
+            UpdateCreateTunnelTypeUi();
+        }
+
+        // 显示隧道信息
         private void FrpList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            var listBox = sender as ListBox;
-            if (listBox.SelectedItem is MSLFrpApi.TunnelInfo selectedTunnel)
+            if (sender is ListBox listBox && listBox.SelectedItem is MSLFrpApi.TunnelInfo selectedTunnel)
             {
-                string accelProtocol = string.Empty;
-                if (!string.IsNullOrEmpty(selectedTunnel.Protocol) && !selectedTunnel.Protocol.Equals("tcp", StringComparison.OrdinalIgnoreCase))
+                string accelProtocol = selectedTunnel.HasAccelProtocol
+                    ? $"\n加速协议：{selectedTunnel.AccelUpper}"
+                    : string.Empty;
+                string banLine = selectedTunnel.IsBanned
+                    ? $"\n封禁原因：{selectedTunnel.Ban}"
+                    : string.Empty;
+
+                if (selectedTunnel.IsWebTunnel)
                 {
-                    accelProtocol = $"\n加速协议: {selectedTunnel.Protocol.ToUpper()}";
+                    TunnelInfo_Text.Content = $"#{selectedTunnel.ID} {selectedTunnel.Name} [{selectedTunnel.TypeUpper}]\n" +
+                        $"节点：{selectedTunnel.Node}\n" +
+                        $"本地地址：{selectedTunnel.LIP}:{selectedTunnel.LPort}" +
+                        accelProtocol +
+                        $"\n隧道状态：{(selectedTunnel.Online ? "在线" : "未启动")}" +
+                        banLine +
+                        $"\n备注：{selectedTunnel.Remarks}";
+
+                    string scheme = selectedTunnel.TypeUpper.ToLowerInvariant();
+                    DetailAccessUrlsText.Text = selectedTunnel.BindDomains.Count > 0
+                        ? string.Join("\n", selectedTunnel.BindDomains.Select(d => $"{scheme}://{d}"))
+                        : "—";
+
+                    UpdateDnsHintPanel(
+                        selectedTunnel.BindDomains,
+                        selectedTunnel.NodeDomain,
+                        selectedTunnel.NodeIP,
+                        selectedTunnel.AutoTls,
+                        DetailDnsRecordPanel,
+                        DetailDnsUnavailableText,
+                        DetailDnsNamesText,
+                        DetailDnsTypeText,
+                        DetailDnsValueText,
+                        DetailDnsAutoTlsText,
+                        out _detailDnsTarget);
+
+                    DetailAutoTlsNoticeText.Visibility = selectedTunnel.AutoTls ? Visibility.Visible : Visibility.Collapsed;
+                    DetailWebPanel.Visibility = Visibility.Visible;
                 }
-                TunnelInfo_Text.Content = $"#{selectedTunnel.ID} {selectedTunnel.Name}\n" +
-                    $"本地IP：{selectedTunnel.LIP} 本地端口：{selectedTunnel.LPort}\n远程端口: {selectedTunnel.RPort}" +
-                    accelProtocol +
-                    $"\n隧道状态: {(selectedTunnel.Online ? "在线" : "未启动")}" + $"\n备注：{selectedTunnel.Remarks}";
+                else
+                {
+                    TunnelInfo_Text.Content = $"#{selectedTunnel.ID} {selectedTunnel.Name} [{selectedTunnel.TypeUpper}]\n" +
+                        $"节点：{selectedTunnel.Node}\n" +
+                        $"本地IP：{selectedTunnel.LIP} 本地端口：{selectedTunnel.LPort}\n远程端口：{selectedTunnel.RPort}" +
+                        accelProtocol +
+                        $"\n隧道状态：{(selectedTunnel.Online ? "在线" : "未启动")}" +
+                        banLine +
+                        $"\n备注：{selectedTunnel.Remarks}";
+                    DetailWebPanel.Visibility = Visibility.Collapsed;
+                }
             }
         }
 
-        //确定 输出config
+        // 确定 输出config
         private async void OKBtn_Click(object sender, RoutedEventArgs e)
         {
-            var listBox = FrpList;
-            if (listBox.SelectedItem is MSLFrpApi.TunnelInfo selectedTunnel)
+            if (FrpList.SelectedItem is MSLFrpApi.TunnelInfo selectedTunnel)
             {
+                if (selectedTunnel.IsBanned)
+                {
+                    await MagicShow.ShowMsgDialogAsync(Window.GetWindow(this), $"该隧道已被封禁：{selectedTunnel.Ban}", "错误");
+                    return;
+                }
+
                 string format = (Environment.OSVersion.Version.Major == 6 && Environment.OSVersion.Version.Minor == 1) ? "ini" : "toml";
                 LogHelper.Write.Info($"用户请求为隧道 ID: {selectedTunnel.ID} 生成配置文件。格式: {format}");
                 OKBtn.IsEnabled = false;
-                var (Code, Content) = await Task.Run(() => MSLFrpApi.GetTunnelConfig(selectedTunnel.ID,format));
+                var (Code, Content) = await Task.Run(() => MSLFrpApi.GetTunnelConfig(selectedTunnel.ID, format));
                 OKBtn.IsEnabled = true;
                 if (Code != 200)
                 {
@@ -215,7 +313,6 @@ namespace MSL.pages.frpProviders.MSLFrp
                     MagicShow.ShowMsgDialog(Window.GetWindow(this), "出现错误！" + Content, "错误");
                     return;
                 }
-                //输出配置文件
                 if (Config.WriteFrpcConfig(0, $"MSLFrp - {selectedTunnel.Name} | {selectedTunnel.Node}", Content, $".{format}") == true)
                 {
                     LogHelper.Write.Info($"隧道 ID: {selectedTunnel.ID} 的配置文件写入成功。");
@@ -242,9 +339,14 @@ namespace MSL.pages.frpProviders.MSLFrp
 
         private async void Del_Tunnel_Click(object sender, RoutedEventArgs e)
         {
-            var listBox = FrpList;
-            if (listBox.SelectedItem is MSLFrpApi.TunnelInfo selectedTunnel)
+            if (FrpList.SelectedItem is MSLFrpApi.TunnelInfo selectedTunnel)
             {
+                if (selectedTunnel.IsBanned)
+                {
+                    await MagicShow.ShowMsgDialogAsync(Window.GetWindow(this), LanguageManager.Instance["Frp_MSLFrp_BannedCannotDelete"], "提示");
+                    return;
+                }
+
                 LogHelper.Write.Info($"用户请求删除隧道。ID: {selectedTunnel.ID}, 名称: {selectedTunnel.Name}");
                 Del_Tunnel.IsEnabled = false;
                 var (Code, Msg) = await MSLFrpApi.DelTunnel(selectedTunnel.ID);
@@ -264,7 +366,6 @@ namespace MSL.pages.frpProviders.MSLFrp
                 LogHelper.Write.Warn("用户未选择任何隧道就点击了“删除”按钮。");
                 await MagicShow.ShowMsgDialogAsync(Window.GetWindow(this), "您似乎没有选择任何隧道！", "错误");
             }
-
         }
 
         private void NodeList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -272,67 +373,352 @@ namespace MSL.pages.frpProviders.MSLFrp
             if (NodeList.SelectedItem is MSLFrpApi.NodeInfo selectedNode)
             {
                 Create_RemotePort.Text = Functions.GenerateRandomNumber(selectedNode.MinPort, selectedNode.MaxPort).ToString();
+
+                Type_UDP.Visibility = selectedNode.UDP == 1 ? Visibility.Visible : Visibility.Collapsed;
+                Type_HTTP.Visibility = selectedNode.HTTP == 1 ? Visibility.Visible : Visibility.Collapsed;
+                Type_HTTPS.Visibility = selectedNode.HTTP == 1 ? Visibility.Visible : Visibility.Collapsed;
+                if (Create_Protocol.SelectedItem is ComboBoxItem selectedProtoItem && selectedProtoItem.Visibility == Visibility.Collapsed)
+                {
+                    Create_Protocol.SelectedIndex = 0;
+                }
+
                 Accel_KCP.Visibility = selectedNode.KCP == 1 ? Visibility.Visible : Visibility.Collapsed;
                 Accel_WSS.Visibility = selectedNode.WSS == 1 ? Visibility.Visible : Visibility.Collapsed;
-
-                if (Create_AccelProtocol.SelectedItem is ComboBoxItem selectedItem && selectedItem.Visibility == Visibility.Collapsed)
+                if (Create_AccelProtocol.SelectedItem is ComboBoxItem selectedAccelItem && selectedAccelItem.Visibility == Visibility.Collapsed)
                 {
                     Create_AccelProtocol.SelectedIndex = 0;
                 }
             }
             else
             {
+                Type_UDP.Visibility = Visibility.Collapsed;
+                Type_HTTP.Visibility = Visibility.Collapsed;
+                Type_HTTPS.Visibility = Visibility.Collapsed;
+                Create_Protocol.SelectedIndex = 0;
+
                 Accel_KCP.Visibility = Visibility.Collapsed;
                 Accel_WSS.Visibility = Visibility.Collapsed;
                 Create_AccelProtocol.SelectedIndex = 0;
+            }
+
+            UpdateCreateTunnelTypeUi();
+        }
+
+        private string GetSelectedTunnelType()
+        {
+            return (Create_Protocol.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "tcp";
+        }
+
+        private void Create_Protocol_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!IsLoaded)
+                return;
+            UpdateCreateTunnelTypeUi();
+        }
+
+        private void Create_AutoTls_Changed(object sender, RoutedEventArgs e)
+        {
+            if (!IsLoaded)
+                return;
+            SetDomainError(null);
+            UpdateCreateDnsHint();
+        }
+
+        private void UpdateCreateTunnelTypeUi()
+        {
+            if (RemotePortPanel == null || WebDomainPanel == null || AutoTlsPanel == null)
+                return;
+
+            string tunnelType = GetSelectedTunnelType();
+            bool isWeb = tunnelType == "http" || tunnelType == "https";
+            bool isHttps = tunnelType == "https";
+
+            RemotePortPanel.Visibility = isWeb ? Visibility.Collapsed : Visibility.Visible;
+            WebDomainPanel.Visibility = isWeb ? Visibility.Visible : Visibility.Collapsed;
+            AutoTlsPanel.Visibility = isHttps ? Visibility.Visible : Visibility.Collapsed;
+
+            if (isWeb)
+            {
+                if (NodeList.SelectedItem is MSLFrpApi.NodeInfo selectedNode && selectedNode.IsNonMainland == 1)
+                {
+                    CreateWhitelistTipText.Text = LanguageManager.Instance["Frp_MSLFrp_NonMainlandWhitelistTip"];
+                    CreateWhitelistTipText.Foreground = (Brush)FindResource("SuccessBrush");
+                    CreateOpenWhitelistBtn.Visibility = Visibility.Collapsed;
+                }
+                else
+                {
+                    CreateWhitelistTipText.Text = LanguageManager.Instance["Frp_MSLFrp_MainlandWhitelistTip"];
+                    CreateWhitelistTipText.Foreground = (Brush)FindResource("SecondaryTextBrush");
+                    CreateOpenWhitelistBtn.Visibility = Visibility.Visible;
+                }
+                UpdateCreateDnsHint();
+            }
+        }
+
+        private void UpdateCreateDnsHint()
+        {
+            var selectedNode = NodeList.SelectedItem as MSLFrpApi.NodeInfo;
+            string draft = MSLFrpTunnelHelper.NormalizeDomain(Create_DomainDraft.Text);
+            List<string> domainsForHint = [.. _bindDomains];
+            if (MSLFrpTunnelHelper.IsValidDomain(draft) && !domainsForHint.Contains(draft))
+            {
+                domainsForHint.Add(draft);
+            }
+
+            bool autoTlsEnabled = GetSelectedTunnelType() == "https" && Create_AutoTls.IsChecked == true;
+            UpdateDnsHintPanel(
+                domainsForHint,
+                selectedNode?.Domain,
+                selectedNode?.Host,
+                autoTlsEnabled,
+                CreateDnsRecordPanel,
+                CreateDnsUnavailableText,
+                CreateDnsNamesText,
+                CreateDnsTypeText,
+                CreateDnsValueText,
+                CreateDnsAutoTlsText,
+                out _createDnsTarget);
+        }
+
+        private static void UpdateDnsHintPanel(
+            IReadOnlyList<string> domains,
+            string nodeDomain,
+            string nodeIp,
+            bool autoTls,
+            UIElement recordPanel,
+            UIElement unavailableText,
+            TextBlock namesText,
+            TextBlock typeText,
+            TextBlock valueText,
+            UIElement autoTlsText,
+            out string resolvedTarget)
+        {
+            var (recordType, target) = MSLFrpTunnelHelper.ResolveDnsRecord(nodeDomain, nodeIp);
+            resolvedTarget = target;
+
+            if (!string.IsNullOrEmpty(target))
+            {
+                recordPanel.Visibility = Visibility.Visible;
+                unavailableText.Visibility = Visibility.Collapsed;
+                namesText.Text = domains != null && domains.Count > 0
+                    ? string.Join("\n", domains)
+                    : LanguageManager.Instance["Frp_MSLFrp_DnsHintDefaultName"];
+                typeText.Text = recordType;
+                valueText.Text = target;
+            }
+            else
+            {
+                recordPanel.Visibility = Visibility.Collapsed;
+                unavailableText.Visibility = Visibility.Visible;
+            }
+
+            autoTlsText.Visibility = autoTls ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void SetDomainError(string message)
+        {
+            if (string.IsNullOrEmpty(message))
+            {
+                Create_DomainError.Text = string.Empty;
+                Create_DomainError.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                Create_DomainError.Text = message;
+                Create_DomainError.Visibility = Visibility.Visible;
+            }
+        }
+
+        private bool TryAddDraftDomain()
+        {
+            string domain = MSLFrpTunnelHelper.NormalizeDomain(Create_DomainDraft.Text);
+            if (string.IsNullOrEmpty(domain))
+            {
+                return true;
+            }
+            if (!MSLFrpTunnelHelper.IsValidDomain(domain))
+            {
+                SetDomainError(LanguageManager.Instance["Frp_MSLFrp_DomainInvalid"]);
+                return false;
+            }
+            if (_bindDomains.Contains(domain))
+            {
+                SetDomainError(LanguageManager.Instance["Frp_MSLFrp_DomainDuplicate"]);
+                return false;
+            }
+            if (_bindDomains.Count >= MSLFrpTunnelHelper.MaxBindDomains)
+            {
+                SetDomainError(LanguageManager.Instance["Frp_MSLFrp_DomainMaxLimit"]);
+                return false;
+            }
+
+            _bindDomains.Add(domain);
+            Create_DomainDraft.Text = string.Empty;
+            SetDomainError(null);
+            UpdateCreateDnsHint();
+            return true;
+        }
+
+        private void AddDomainBtn_Click(object sender, RoutedEventArgs e)
+        {
+            TryAddDraftDomain();
+        }
+
+        private void Create_DomainDraft_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                e.Handled = true;
+                TryAddDraftDomain();
+            }
+        }
+
+        private void Create_DomainDraft_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (!IsLoaded)
+                return;
+            SetDomainError(null);
+            UpdateCreateDnsHint();
+        }
+
+        private void RemoveDomainChip_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.Tag is string domain)
+            {
+                _bindDomains.Remove(domain);
+                SetDomainError(null);
+                UpdateCreateDnsHint();
+            }
+        }
+
+        private void CreateCopyDnsBtn_Click(object sender, RoutedEventArgs e)
+        {
+            CopyDnsTarget(_createDnsTarget);
+        }
+
+        private void DetailCopyDnsBtn_Click(object sender, RoutedEventArgs e)
+        {
+            CopyDnsTarget(_detailDnsTarget);
+        }
+
+        private static void CopyDnsTarget(string target)
+        {
+            if (string.IsNullOrWhiteSpace(target))
+                return;
+            try
+            {
+                Clipboard.SetText(target);
+                MagicFlowMsg.ShowMessage(LanguageManager.Instance["Frp_MSLFrp_DnsHintCopied"], 1);
+            }
+            catch
+            {
+                MagicFlowMsg.ShowMessage(LanguageManager.Instance["Frp_MSLFrp_DnsHintCopyFailed"], 2);
             }
         }
 
         private async void Create_OKBtn_Click(object sender, RoutedEventArgs e)
         {
-            var listBox = NodeList;
-            if (listBox.SelectedItem is MSLFrpApi.NodeInfo selectedNode)
-            {
-                Create_OKBtn.IsEnabled = false;
-                try
-                {
-                    string protocol = (Create_AccelProtocol.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "tcp";
-                    LogHelper.Write.Info($"用户请求创建新隧道。节点ID: {selectedNode.ID}, 隧道名称: {Create_Name.Text}, 加速协议: {protocol}");
-                    var (Code, Msg) = await MSLFrpApi.CreateTunnel(selectedNode.ID, Create_Name.Text, Create_Protocol.Text, Create_Remarks.Text, Create_LocalIP.Text, int.Parse(Create_LocalPort.Text), int.Parse(Create_RemotePort.Text), protocol);
-                    if (Code == 200)
-                    {
-                        LogHelper.Write.Info($"创建隧道成功。名称: {Create_Name.Text}, 节点ID: {selectedNode.ID}, 消息: {Msg}");
-                        await MagicShow.ShowMsgDialogAsync(Window.GetWindow(this), $"{Msg}\n隧道名称：{Create_Name.Text}\n远程端口： {Create_RemotePort.Text}", "成功");
-                        //显示main页面
-                        MainCtrl.SelectedIndex = 0;
-                    }
-                    else
-                    {
-                        LogHelper.Write.Error($"创建隧道失败。返回码: {Code}, 消息: {Msg}");
-                        await MagicShow.ShowMsgDialogAsync(Window.GetWindow(this), "创建失败！请尝试更换隧道名称/节点！\n" + Msg, "错误");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    LogHelper.Write.Error($"创建隧道时发生未知异常: {ex.Message}");
-                    await MagicShow.ShowMsgDialogAsync(Window.GetWindow(this), "创建失败！请检查输入是否正确！", "错误");
-                }
-                finally
-                {
-                    Create_OKBtn.IsEnabled = true;
-                }
-            }
-            else
+            if (NodeList.SelectedItem is not MSLFrpApi.NodeInfo selectedNode)
             {
                 LogHelper.Write.Warn("用户未选择任何节点就点击了“创建”按钮。");
                 await MagicShow.ShowMsgDialogAsync(Window.GetWindow(this), "您似乎没有选择任何节点！", "错误");
+                return;
+            }
+
+            string tunnelType = GetSelectedTunnelType();
+            bool isWeb = tunnelType == "http" || tunnelType == "https";
+            bool autoTlsEnabled = tunnelType == "https" && Create_AutoTls.IsChecked == true;
+
+            if (isWeb)
+            {
+                if (!TryAddDraftDomain())
+                    return;
+                if (_bindDomains.Count == 0)
+                {
+                    SetDomainError(LanguageManager.Instance["Frp_MSLFrp_DomainRequired"]);
+                    return;
+                }
+                if (autoTlsEnabled && _bindDomains.Any(d => d.StartsWith("*.", StringComparison.Ordinal)))
+                {
+                    SetDomainError(LanguageManager.Instance["Frp_MSLFrp_AutoTlsWildcardUnsupported"]);
+                    return;
+                }
+            }
+
+            if (!int.TryParse(Create_LocalPort.Text?.Trim(), out int localPort) || localPort <= 0 || localPort > 65535)
+            {
+                await MagicShow.ShowMsgDialogAsync(Window.GetWindow(this), "请输入有效的本地端口 (1-65535)！", "错误");
+                return;
+            }
+
+            int? remotePort = null;
+            if (!isWeb)
+            {
+                if (!int.TryParse(Create_RemotePort.Text?.Trim(), out int parsedRemote) || parsedRemote <= 0 || parsedRemote > 65535)
+                {
+                    await MagicShow.ShowMsgDialogAsync(Window.GetWindow(this), "请输入有效的远程端口 (1-65535)！", "错误");
+                    return;
+                }
+                remotePort = parsedRemote;
+            }
+
+            Create_OKBtn.IsEnabled = false;
+            Create_OKBtnText.Text = LanguageManager.Instance["Frp_MSLFrp_Creating"];
+            try
+            {
+                string protocol = (Create_AccelProtocol.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "tcp";
+                string tunnelName = Create_Name.Text?.Trim();
+                string localIp = Create_LocalIP.Text?.Trim();
+                string remarks = Create_Remarks.Text;
+                string extraConfig = Create_ExtraConfig.Text;
+
+                LogHelper.Write.Info($"用户请求创建新隧道。节点ID: {selectedNode.ID}, 类型: {tunnelType}, 隧道名称: {tunnelName}, 加速协议: {protocol}, AutoTLS: {autoTlsEnabled}");
+                var (Code, Msg) = await MSLFrpApi.CreateTunnel(
+                    selectedNode.ID,
+                    tunnelName,
+                    tunnelType,
+                    remarks,
+                    localIp,
+                    localPort,
+                    remotePort,
+                    protocol,
+                    isWeb ? _bindDomains.ToList() : null,
+                    autoTlsEnabled,
+                    extraConfig);
+
+                if (Code == 200)
+                {
+                    LogHelper.Write.Info($"创建隧道成功。名称: {tunnelName}, 节点ID: {selectedNode.ID}, 消息: {Msg}");
+                    string successDetail = autoTlsEnabled
+                        ? LanguageManager.Instance["Frp_MSLFrp_CreateSuccessAutoTls"]
+                        : isWeb
+                            ? $"{Msg}\n隧道名称：{tunnelName}\n绑定域名：{string.Join("、", _bindDomains)}"
+                            : $"{Msg}\n隧道名称：{tunnelName}\n远程端口： {remotePort}";
+
+                    await MagicShow.ShowMsgDialogAsync(Window.GetWindow(this), successDetail, "成功");
+                    MainCtrl.SelectedIndex = 0;
+                }
+                else
+                {
+                    LogHelper.Write.Error($"创建隧道失败。返回码: {Code}, 消息: {Msg}");
+                    await MagicShow.ShowMsgDialogAsync(Window.GetWindow(this), "创建失败！\n" + Msg, "错误");
+                }
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Write.Error($"创建隧道时发生未知异常: {ex.Message}");
+                await MagicShow.ShowMsgDialogAsync(Window.GetWindow(this), "创建失败！请检查输入是否正确！", "错误");
+            }
+            finally
+            {
+                Create_OKBtn.IsEnabled = true;
+                Create_OKBtnText.Text = LanguageManager.Instance["Frp_MSLFrp_ConfirmCreate"];
             }
         }
 
         private void GenerateRandomPort_Click(object sender, RoutedEventArgs e)
         {
-            var listBox = NodeList;
-            if (listBox.SelectedItem is MSLFrpApi.NodeInfo selectedNode)
+            if (NodeList.SelectedItem is MSLFrpApi.NodeInfo selectedNode)
             {
                 Create_RemotePort.Text = Functions.GenerateRandomNumber(selectedNode.MinPort, selectedNode.MaxPort).ToString();
             }
@@ -345,11 +731,41 @@ namespace MSL.pages.frpProviders.MSLFrp
         private void ExitBtn_Click(object sender, RoutedEventArgs e)
         {
             LogHelper.Write.Info("用户点击“退出登录”。");
-            //显示登录页面
             ShowLoginControl();
             MSLFrpApi.UserToken = string.Empty;
             Config.Remove("MSLUserAccessToken");
             FrpProfile = new MSLFrpProfile();
+        }
+
+        private async void WhitelistBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new MSLFrpWhiteListDialog();
+            await dialog.ShowDialogAsync(Window.GetWindow(this));
+        }
+
+        private async void ProhibitedDetailsBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new MSLFrpProhibitedDialog();
+            await dialog.ShowDialogAsync(Window.GetWindow(this));
+        }
+
+        private void DismissProhibitedStrip_Click(object sender, RoutedEventArgs e)
+        {
+            ProhibitedStripTunnels.Visibility = Visibility.Collapsed;
+            ProhibitedStripCreate.Visibility = Visibility.Collapsed;
+        }
+
+        private void Hyperlink_RequestNavigate(object sender, RequestNavigateEventArgs e)
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+                e.Handled = true;
+            }
+            catch (Exception ex)
+            {
+                LogHelper.Write.Error($"打开链接失败: {ex.Message}");
+            }
         }
     }
 
@@ -378,40 +794,6 @@ namespace MSL.pages.frpProviders.MSLFrp
             {
                 1 => "UDP：支持",
                 _ => "UDP：不支持"
-            };
-        }
-
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            throw new NotImplementedException();
-        }
-    }
-
-    internal class MSLKCPConverter : IValueConverter
-    {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            if ((int)value == 1)
-            {
-                return "KCP：支持";
-            }
-            return string.Empty;
-        }
-
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            throw new NotImplementedException();
-        }
-    }
-
-    internal class MSLKCPVisibleConverter : IValueConverter
-    {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            return (int)value switch
-            {
-                1 => Visibility.Visible,
-                _ => Visibility.Collapsed
             };
         }
 

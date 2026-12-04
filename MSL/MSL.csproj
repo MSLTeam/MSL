@@ -144,8 +144,15 @@
     <Compile Include="pages\frpProviders\MSLFrp\MSLFrpProfile.xaml.cs">
       <DependentUpon>MSLFrpProfile.xaml</DependentUpon>
     </Compile>
+    <Compile Include="pages\frpProviders\MSLFrp\MSLFrpProhibitedDialog.xaml.cs">
+      <DependentUpon>MSLFrpProhibitedDialog.xaml</DependentUpon>
+    </Compile>
     <Compile Include="pages\frpProviders\MSLFrp\MSLFrpPurchaseDialog.xaml.cs">
       <DependentUpon>MSLFrpPurchaseDialog.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="pages\frpProviders\MSLFrp\MSLFrpTunnelHelper.cs" />
+    <Compile Include="pages\frpProviders\MSLFrp\MSLFrpWhiteListDialog.xaml.cs">
+      <DependentUpon>MSLFrpWhiteListDialog.xaml</DependentUpon>
     </Compile>
     <Compile Include="pages\frpProviders\SakuraFrp.xaml.cs">
       <DependentUpon>SakuraFrp.xaml</DependentUpon>
@@ -386,7 +393,15 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="pages\frpProviders\MSLFrp\MSLFrpProhibitedDialog.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="pages\frpProviders\MSLFrp\MSLFrpPurchaseDialog.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="pages\frpProviders\MSLFrp\MSLFrpWhiteListDialog.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
