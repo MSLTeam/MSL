@@ -77,8 +77,22 @@ namespace MSL.utils
                         }
                     }
 
-                    if (cfg.DarkTheme != "Auto")
+                    if (cfg.DarkTheme == "Auto")
+                    {
+                        ThemeManager.Current.UsingSystemTheme = true;
+                    }
+                    else
+                    {
                         ThemeManager.Current.UsingSystemTheme = false;
+                        if (!string.IsNullOrEmpty(cfg.SkinColor))
+                        {
+                            try
+                            {
+                                ThemeManager.Current.AccentColor = (Brush)new BrushConverter().ConvertFromString(cfg.SkinColor);
+                            }
+                            catch { }
+                        }
+                    }
 
                     ChangeTitleStyle(window, useTranslucentShell);
 

@@ -84,9 +84,15 @@ namespace MSL.pages
                     case "False":
                         autoSetTheme.IsChecked = false;
                         ChangeSkinColor.IsEnabled = true;
+                        darkTheme.IsChecked = false;
                         darkTheme.IsEnabled = true;
                         break;
-                        // "Auto": 保持默认（autoSetTheme = true）
+                    default: // "Auto"
+                        autoSetTheme.IsChecked = true;
+                        ChangeSkinColor.IsEnabled = false;
+                        darkTheme.IsChecked = false;
+                        darkTheme.IsEnabled = false;
+                        break;
                 }
 
                 // 语言
@@ -327,6 +333,11 @@ namespace MSL.pages
                 Cfg.SkinColor = "#0078D4";
                 Cfg.Save();
                 ThemeManager.Current.UsingSystemTheme = false;
+                try
+                {
+                    ThemeManager.Current.AccentColor = (Brush)new BrushConverter().ConvertFromString(Cfg.SkinColor);
+                }
+                catch { }
                 ThemeManager.Current.ApplicationTheme = ApplicationTheme.Light;
                 darkTheme.IsEnabled = true;
                 ChangeSkinColor.IsEnabled = true;

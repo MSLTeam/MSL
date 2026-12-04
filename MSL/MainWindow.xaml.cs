@@ -19,6 +19,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
@@ -44,6 +45,8 @@ namespace MSL
 
         private bool _isSwitchingNav;
         private string _loadedUserAvatarUrl;
+        private bool _isQuickThemeSwitching;
+        private int _themeAnimVersion;
 
         private static readonly string[] PageTitleKeys =
         {
@@ -68,6 +71,7 @@ namespace MSL
             SettingsPage.ChangeSkinStyle += ChangeSkinStyle;
             ServerRunner.ServerStateChange += UpdateNavIndicatorsOnDispatcher;
             MSLFrpApi.UserStateChanged += UpdateSideUserInfoOnDispatcher;
+            ThemeManager.Current.ActualApplicationThemeChanged += OnActualApplicationThemeChanged;
         }
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
@@ -198,7 +202,11 @@ namespace MSL
                 LogHelper.Write.Info("读取皮肤配置成功！");
 
                 // 暗色模式
-                if (cfg.DarkTheme == "True")
+                if (cfg.DarkTheme == "Auto")
+                {
+                    ThemeManager.Current.UsingSystemTheme = true;
+                }
+                else if (cfg.DarkTheme == "True")
                 {
                     ThemeManager.Current.ApplicationTheme = ApplicationTheme.Dark;
                 }
@@ -609,6 +617,7 @@ namespace MSL
 
         private void Window_Closed(object sender, EventArgs e)
         {
+            ThemeManager.Current.ActualApplicationThemeChanged -= OnActualApplicationThemeChanged;
             MSLFrpApi.UserStateChanged -= UpdateSideUserInfoOnDispatcher;
             DownloadManager.Instance.Dispose();
             try { AppConfig.Current.SaveImmediate(); }       // 同步写，阻塞直到完成
@@ -767,9 +776,46 @@ namespace MSL
             bool isMica = cfg.MicaEffect;
             QuickThemeBtn.IsEnabled = !isMica;
 
-            bool isDark = ThemeManager.Current.ApplicationTheme == ApplicationTheme.Dark
+            bool isDark = ThemeManager.Current.ActualApplicationTheme == ApplicationTheme.Dark
                           || (!ThemeManager.Current.UsingSystemTheme && cfg.DarkTheme == "True");
-            QuickThemeIcon.Kind = isDark ? PackIconMaterialKind.WeatherSunny : PackIconMaterialKind.WeatherNight;
+
+            string mode = isMica ? "Auto" : cfg.DarkTheme;
+            bool isEn = CultureInfo.CurrentUICulture.Name.StartsWith("en", StringComparison.OrdinalIgnoreCase);
+
+            if (mode == "Auto")
+            {
+                QuickThemeIcon.Kind = PackIconMaterialKind.Monitor;
+                string currentState = isDark ? LanguageManager.Instance["Page_SettingsPage_SS_DarkTheme"] : (isEn ? "Light mode" : "浅色模式");
+                QuickThemeBtn.ToolTip = $"{LanguageManager.Instance["Page_SettingsPage_SS_UseSysTheme"]} ({currentState})";
+            }
+            else if (mode == "True")
+            {
+                QuickThemeIcon.Kind = PackIconMaterialKind.WeatherNight;
+                QuickThemeBtn.ToolTip = LanguageManager.Instance["Page_SettingsPage_SS_DarkTheme"];
+            }
+            else
+            {
+                QuickThemeIcon.Kind = PackIconMaterialKind.WeatherSunny;
+                QuickThemeBtn.ToolTip = isEn ? "Light mode" : "浅色模式";
+            }
+        }
+
+        private void OnActualApplicationThemeChanged(ThemeManager sender, object args)
+        {
+            UpdateQuickThemeButton();
+            if (LoadingCompleted && !_isQuickThemeSwitching)
+            {
+                AnimateQuickThemeIcon();
+                if (ShellBodyGrid != null)
+                {
+                    var fadeIn = new DoubleAnimation(0.75, 1.0, TimeSpan.FromMilliseconds(240))
+                    {
+                        EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                        FillBehavior = FillBehavior.Stop
+                    };
+                    ShellBodyGrid.BeginAnimation(OpacityProperty, fadeIn);
+                }
+            }
         }
 
         private void QuickThemeBtn_Click(object sender, RoutedEventArgs e)
@@ -777,24 +823,138 @@ namespace MSL
             var cfg = AppConfig.Current;
             if (cfg.MicaEffect) return;
 
-            bool isDark = ThemeManager.Current.ApplicationTheme == ApplicationTheme.Dark;
-            bool nextDark = !isDark;
-
-            ThemeManager.Current.UsingSystemTheme = false;
-            if (string.IsNullOrEmpty(cfg.SkinColor))
+            string nextMode = cfg.DarkTheme switch
             {
-                cfg.SkinColor = "#0078D4";
-                try
+                "False" => "True",
+                "True" => "Auto",
+                "Auto" => "False",
+                _ => "True"
+            };
+
+            bool hasSnapshot = CaptureThemeSnapshot();
+
+            _isQuickThemeSwitching = true;
+            try
+            {
+                if (nextMode == "Auto")
                 {
-                    ThemeManager.Current.AccentColor = (Brush)new BrushConverter().ConvertFromString(cfg.SkinColor);
+                    cfg.DarkTheme = "Auto";
+                    ThemeManager.Current.UsingSystemTheme = true;
                 }
-                catch { }
+                else
+                {
+                    ThemeManager.Current.UsingSystemTheme = false;
+                    if (string.IsNullOrEmpty(cfg.SkinColor))
+                        cfg.SkinColor = "#0078D4";
+                    try
+                    {
+                        ThemeManager.Current.AccentColor = (Brush)new BrushConverter().ConvertFromString(cfg.SkinColor);
+                    }
+                    catch
+                    {
+                        ThemeManager.Current.AccentColor = (Brush)new BrushConverter().ConvertFromString("#0078D4");
+                    }
+                    ThemeManager.Current.ApplicationTheme = nextMode == "True" ? ApplicationTheme.Dark : ApplicationTheme.Light;
+                    cfg.DarkTheme = nextMode;
+                }
+
+                cfg.Save();
+            }
+            finally
+            {
+                _isQuickThemeSwitching = false;
             }
 
-            ThemeManager.Current.ApplicationTheme = nextDark ? ApplicationTheme.Dark : ApplicationTheme.Light;
-            cfg.DarkTheme = nextDark ? "True" : "False";
-            cfg.Save();
             UpdateQuickThemeButton();
+            AnimateQuickThemeIcon();
+            if (hasSnapshot)
+            {
+                PlayRadialThemeReveal();
+            }
+        }
+
+        private bool CaptureThemeSnapshot()
+        {
+            if (ShellBodyGrid == null || ThemeTransitionOverlay == null) return false;
+            if (ShellBodyGrid.ActualWidth <= 0 || ShellBodyGrid.ActualHeight <= 0) return false;
+
+            try
+            {
+                ShellBodyGrid.Clip = null;
+                var dpi = VisualTreeHelper.GetDpi(ShellBodyGrid);
+                int pxW = Math.Max(1, (int)Math.Ceiling(ShellBodyGrid.ActualWidth * dpi.DpiScaleX));
+                int pxH = Math.Max(1, (int)Math.Ceiling(ShellBodyGrid.ActualHeight * dpi.DpiScaleY));
+                var rtb = new RenderTargetBitmap(pxW, pxH, dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+                rtb.Render(ShellBodyGrid);
+                ThemeTransitionOverlay.Source = rtb;
+                ThemeTransitionOverlay.Visibility = Visibility.Visible;
+                return true;
+            }
+            catch
+            {
+                ThemeTransitionOverlay.Visibility = Visibility.Collapsed;
+                ThemeTransitionOverlay.Source = null;
+                return false;
+            }
+        }
+
+        private void PlayRadialThemeReveal()
+        {
+            double width = ShellBodyGrid.ActualWidth;
+            double height = ShellBodyGrid.ActualHeight;
+            Point center = new Point(Math.Max(0, width - 20), 0);
+            try
+            {
+                if (QuickThemeBtn != null && QuickThemeBtn.ActualWidth > 0)
+                {
+                    center = QuickThemeBtn.TransformToVisual(ShellBodyGrid).Transform(new Point(QuickThemeBtn.ActualWidth / 2, 0));
+                    center.Y = 0;
+                }
+            }
+            catch { }
+
+            double dx = Math.Max(center.X, width - center.X);
+            double dy = Math.Max(center.Y, height - center.Y);
+            double maxRadius = Math.Sqrt(dx * dx + dy * dy) + 16;
+
+            var clip = new EllipseGeometry(center, 0, 0);
+            ShellBodyGrid.Clip = clip;
+
+            int animVersion = ++_themeAnimVersion;
+            var duration = TimeSpan.FromMilliseconds(360);
+            var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
+            var animX = new DoubleAnimation(0, maxRadius, duration) { EasingFunction = ease };
+            var animY = new DoubleAnimation(0, maxRadius, duration) { EasingFunction = ease };
+            animX.Completed += (_, __) =>
+            {
+                if (_themeAnimVersion != animVersion) return;
+                ShellBodyGrid.Clip = null;
+                ThemeTransitionOverlay.Visibility = Visibility.Collapsed;
+                ThemeTransitionOverlay.Source = null;
+            };
+            clip.BeginAnimation(EllipseGeometry.RadiusXProperty, animX);
+            clip.BeginAnimation(EllipseGeometry.RadiusYProperty, animY);
+        }
+
+        private void AnimateQuickThemeIcon()
+        {
+            if (QuickThemeIconRotate == null || QuickThemeIconScale == null) return;
+
+            var duration = TimeSpan.FromMilliseconds(300);
+            var rotateAnim = new DoubleAnimation(-90, 0, duration)
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+                FillBehavior = FillBehavior.Stop
+            };
+            var scaleEase = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.45 };
+            var scaleAnim = new DoubleAnimation(0.65, 1.0, duration)
+            {
+                EasingFunction = scaleEase,
+                FillBehavior = FillBehavior.Stop
+            };
+            QuickThemeIconRotate.BeginAnimation(RotateTransform.AngleProperty, rotateAnim);
+            QuickThemeIconScale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnim);
+            QuickThemeIconScale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim);
         }
         #endregion
 

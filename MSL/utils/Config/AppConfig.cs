@@ -23,7 +23,7 @@ namespace MSL.utils.Config
         public int DownloadChunkCount { get; set; } = 4;
 
         /// <summary>"True" | "False" | "Auto"</summary>
-        public string DarkTheme { get; set; } = "False";
+        public string DarkTheme { get; set; } = "Auto";
         public string SkinColor { get; set; } = "#0078D4";
         public bool SemitransparentTitle { get; set; } = false;
         public bool MicaEffect { get; set; } = false;

@@ -58,12 +58,26 @@
                         Style="{StaticResource ShellHeaderIconButtonStyle}"
                         Click="QuickThemeBtn_Click"
                         ToolTip="{Binding [Page_SettingsPage_SS_DarkTheme], Source={x:Static langs:LanguageManager.Instance}}">
-                    <iconPacks:PackIconMaterial x:Name="QuickThemeIcon" Kind="WeatherNight" Width="14" Height="14"/>
+                    <iconPacks:PackIconMaterial x:Name="QuickThemeIcon"
+                                                Kind="Monitor"
+                                                Width="14" Height="14"
+                                                RenderTransformOrigin="0.5,0.5">
+                        <iconPacks:PackIconMaterial.RenderTransform>
+                            <TransformGroup>
+                                <ScaleTransform x:Name="QuickThemeIconScale" ScaleX="1" ScaleY="1"/>
+                                <RotateTransform x:Name="QuickThemeIconRotate" Angle="0"/>
+                            </TransformGroup>
+                        </iconPacks:PackIconMaterial.RenderTransform>
+                    </iconPacks:PackIconMaterial>
                 </Button>
             </StackPanel>
         </Grid>
     </hc:Window.NonClientAreaContent>
     <Grid x:Name="MainGrid">
+        <Image x:Name="ThemeTransitionOverlay"
+               IsHitTestVisible="False"
+               Visibility="Collapsed"
+               Stretch="Fill"/>
         <Grid x:Name="ShellBodyGrid" Background="{DynamicResource ShellSideMenuBrush}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
