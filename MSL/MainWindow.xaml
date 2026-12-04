@@ -132,7 +132,7 @@
                          controls:ListBoxBehaviors.SideMenuExpanded="{Binding Path=(controls:ListBoxBehaviors.SideMenuExpanded), ElementName=SideMenu, Mode=OneWay}"
                          SelectionChanged="BottomSideMenu_SelectionChanged">
                     <ListBoxItem>
-                        <controls:ListBoxSideMenu Icon="pack://application:,,,/images/150px-Wooden_Pickaxe_JE3_BE3.png"
+                        <controls:ListBoxSideMenu Icon="pack://application:,,,/images/150px-Netherite_Pickaxe_JE3.png"
                                                   Text="{Binding [MainWindow_Menu_Setting], Source={x:Static langs:LanguageManager.Instance}}"/>
                     </ListBoxItem>
                     <ListBoxItem>

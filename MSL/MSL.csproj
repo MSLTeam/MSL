@@ -592,6 +592,7 @@
     <Resource Include="images\150px-Diamond_Revision_2.png" />
     <Resource Include="images\150px-Enchanted_Book.png" />
     <Resource Include="images\150px-Grass_Block_JE7_BE6.png" />
+    <Resource Include="images\150px-Netherite_Pickaxe_JE3.png" />
     <Resource Include="images\150px-Wooden_Pickaxe_JE3_BE3.png" />
     <Resource Include="icon.ico" />
     <EmbeddedResource Include="Resources\MSLX_ModDictionary.json" />
