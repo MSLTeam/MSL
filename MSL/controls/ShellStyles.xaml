@@ -315,13 +315,14 @@
                             <Setter TargetName="ContentPresenterMain" Property="Opacity" Value="0.72"/>
                             <Setter TargetName="ButtonPanel" Property="Opacity" Value="0.68"/>
                         </Trigger>
-                        <Trigger Property="ShowIcon" Value="False">
+                        <!-- 显式指定 HandyControl 属性的所属类型，避免 VS 设计器按原生 Window 解析触发条件。 -->
+                        <Trigger Property="hc:Window.ShowIcon" Value="False">
                             <Setter TargetName="ButtonIcon" Property="Visibility" Value="Collapsed"/>
                         </Trigger>
                         <Trigger Property="Icon" Value="{x:Null}">
                             <Setter TargetName="ButtonIcon" Property="Visibility" Value="Collapsed"/>
                         </Trigger>
-                        <Trigger Property="ShowTitle" Value="False">
+                        <Trigger Property="hc:Window.ShowTitle" Value="False">
                             <Setter TargetName="TitleTextBlock" Property="Visibility" Value="Collapsed"/>
                         </Trigger>
                         <DataTrigger Binding="{Binding Title, RelativeSource={RelativeSource Self}}" Value="{x:Null}">
@@ -363,21 +364,21 @@
                             <Setter TargetName="ButtonMin" Property="Background" Value="{Binding OtherButtonHoverBackground, RelativeSource={RelativeSource TemplatedParent}}"/>
                             <Setter TargetName="ButtonMin" Property="Foreground" Value="{Binding OtherButtonHoverForeground, RelativeSource={RelativeSource TemplatedParent}}"/>
                         </Trigger>
-                        <Trigger Property="ShowCloseButton" Value="False">
+                        <Trigger Property="hc:Window.ShowCloseButton" Value="False">
                             <Setter TargetName="ButtonClose" Property="Visibility" Value="Collapsed"/>
                         </Trigger>
-                        <Trigger Property="ShowMinButton" Value="False">
+                        <Trigger Property="hc:Window.ShowMinButton" Value="False">
                             <Setter TargetName="ButtonMin" Property="Visibility" Value="Collapsed"/>
                         </Trigger>
-                        <Trigger Property="ShowMaxButton" Value="False">
+                        <Trigger Property="hc:Window.ShowMaxButton" Value="False">
                             <Setter TargetName="ButtonMax" Property="Visibility" Value="Collapsed"/>
                             <Setter TargetName="ButtonRestore" Property="Visibility" Value="Collapsed"/>
                         </Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
-                                <Condition Property="ShowCloseButton" Value="False"/>
-                                <Condition Property="ShowMaxButton" Value="False"/>
-                                <Condition Property="ShowMinButton" Value="False"/>
+                                <Condition Property="hc:Window.ShowCloseButton" Value="False"/>
+                                <Condition Property="hc:Window.ShowMaxButton" Value="False"/>
+                                <Condition Property="hc:Window.ShowMinButton" Value="False"/>
                             </MultiTrigger.Conditions>
                             <Setter TargetName="ButtonClose" Property="Visibility" Value="Hidden"/>
                         </MultiTrigger>
@@ -391,7 +392,7 @@
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="WindowStyle" Value="None"/>
-                                <Condition Property="SystemBackdropType" Value="Disable"/>
+                                <Condition Property="hc:Window.SystemBackdropType" Value="Disable"/>
                             </MultiTrigger.Conditions>
                             <Setter Property="ShowNonClientArea" Value="False"/>
                         </MultiTrigger>
