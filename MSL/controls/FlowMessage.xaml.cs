@@ -29,6 +29,8 @@ namespace MSL.controls
         {
             InitializeComponent();
             Body.Text = message;
+            // 根元素的 AutomationProperties.Name 绑定到子元素时，NameScope 尚未建立会持续报错，改为代码设置。
+            System.Windows.Automation.AutomationProperties.SetName(this, message);
             MessageType = type;
             var (icon, brush) = type switch
             {

@@ -30,6 +30,7 @@ namespace MSL.pages
     {
         public static event App.DeleControl C_NotifyIcon;
         public static event App.DeleControl ChangeSkinStyle;
+        public static event App.DeleControl ThemeChanged;
 
         private string _autoStartList = "";
         private string _autoStartFrpcList = "";
@@ -40,6 +41,45 @@ namespace MSL.pages
         public SettingsPage()
         {
             InitializeComponent();
+        }
+
+        /// <summary>根据当前配置同步主题样式区域的开关和可用状态。</summary>
+        public void RefreshThemeState()
+        {
+            bool isMica = Cfg.MicaEffect;
+            UseMicaEffect.IsChecked = isMica;
+            autoSetTheme.IsEnabled = !isMica;
+
+            if (isMica)
+            {
+                autoSetTheme.IsChecked = true;
+                darkTheme.IsChecked = false;
+                darkTheme.IsEnabled = false;
+                ChangeSkinColor.IsEnabled = false;
+                return;
+            }
+
+            switch (Cfg.DarkTheme)
+            {
+                case "True":
+                    autoSetTheme.IsChecked = false;
+                    ChangeSkinColor.IsEnabled = true;
+                    darkTheme.IsChecked = true;
+                    darkTheme.IsEnabled = true;
+                    break;
+                case "False":
+                    autoSetTheme.IsChecked = false;
+                    ChangeSkinColor.IsEnabled = true;
+                    darkTheme.IsChecked = false;
+                    darkTheme.IsEnabled = true;
+                    break;
+                default: // "Auto"
+                    autoSetTheme.IsChecked = true;
+                    ChangeSkinColor.IsEnabled = false;
+                    darkTheme.IsChecked = false;
+                    darkTheme.IsEnabled = false;
+                    break;
+            }
         }
 
         // 页面加载
@@ -73,40 +113,11 @@ namespace MSL.pages
                 autoGetPlayerInfo.IsChecked = Cfg.AutoGetPlayerInfo;
                 autoGetServerInfo.IsChecked = Cfg.AutoGetServerInfo;
 
-                // 主题设置
-                switch (Cfg.DarkTheme)
-                {
-                    case "True":
-                        autoSetTheme.IsChecked = false;
-                        ChangeSkinColor.IsEnabled = true;
-                        darkTheme.IsChecked = true;
-                        darkTheme.IsEnabled = true;
-                        break;
-                    case "False":
-                        autoSetTheme.IsChecked = false;
-                        ChangeSkinColor.IsEnabled = true;
-                        darkTheme.IsChecked = false;
-                        darkTheme.IsEnabled = true;
-                        break;
-                    default: // "Auto"
-                        autoSetTheme.IsChecked = true;
-                        ChangeSkinColor.IsEnabled = false;
-                        darkTheme.IsChecked = false;
-                        darkTheme.IsEnabled = false;
-                        break;
-                }
-
                 // 语言
                 ChangeLanguage.SelectedIndex = Cfg.Lang == "en-US" ? 1 : 0;
 
-                // 云母效果
-                if (Cfg.MicaEffect)
-                {
-                    UseMicaEffect.IsChecked = true;
-                    autoSetTheme.IsEnabled = false;
-                    ChangeSkinColor.IsEnabled = false;
-                    darkTheme.IsEnabled = false;
-                }
+                // 主题样式（含云母效果）
+                RefreshThemeState();
 
                 // 日志字体
                 InitFontComboBox();
@@ -337,6 +348,8 @@ namespace MSL.pages
                 ChangeSkinColor.IsEnabled = true;
                 MagicFlowMsg.ShowMessage(LanguageManager.Instance["SettingsPage_ToggleOff"], 1);
             }
+            RefreshThemeState();
+            ThemeChanged?.Invoke();
         }
 
         private void ChangeSkinColor_Click(object sender, RoutedEventArgs e)
@@ -374,6 +387,7 @@ namespace MSL.pages
             }
             Cfg.Save();
             MagicFlowMsg.ShowMessage(darkTheme.IsChecked == true ? LanguageManager.Instance["SettingsPage_ToggleOn"] : LanguageManager.Instance["SettingsPage_ToggleOff"], 1);
+            ThemeChanged?.Invoke();
         }
 
         // 云母效果
@@ -384,21 +398,17 @@ namespace MSL.pages
             if (enabled)
             {
                 Cfg.DarkTheme = "Auto";
-                autoSetTheme.IsEnabled = false;
-                ChangeSkinColor.IsEnabled = false;
                 MagicFlowMsg.ShowMessage(LanguageManager.Instance["SettingsPage_MicaOn"], 1);
             }
             else
             {
-                autoSetTheme.IsEnabled = true;
-                if (autoSetTheme.IsChecked == false)
-                    ChangeSkinColor.IsEnabled = true;
+                // 关闭云母后回到跟随系统。
+                Cfg.DarkTheme = "Auto";
                 MagicFlowMsg.ShowMessage(LanguageManager.Instance["SettingsPage_MicaOff"], 1);
             }
             Cfg.Save();
-            autoSetTheme.IsChecked = true;
-            darkTheme.IsChecked = false;
-            darkTheme.IsEnabled = false;
+            RefreshThemeState();
+            ThemeChanged?.Invoke();
             await Task.Delay(500);
             ChangeSkinStyle();
         }

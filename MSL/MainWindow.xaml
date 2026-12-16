@@ -20,30 +20,12 @@
     <hc:Window.NonClientAreaContent>
         <Grid Margin="10,0,8,0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <!-- 当前页面胶囊提示 -->
-            <Border Grid.Column="0"
-                    Style="{StaticResource ShellHeaderPillStyle}"
-                    IsHitTestVisible="False">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Ellipse Width="6" Height="6"
-                             Margin="0,0,6,0"
-                             VerticalAlignment="Center"
-                             Fill="{DynamicResource PrimaryBrush}"/>
-                    <TextBlock x:Name="CurrentPageTitleText"
-                               Text="{Binding [MainWindow_Menu_Home], Source={x:Static langs:LanguageManager.Instance}}"
-                               FontSize="11"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource PrimaryTextBrush}"/>
-                </StackPanel>
-            </Border>
-
-            <!-- 右侧版本徽章 + 快捷深浅色切换 -->
-            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+            <!-- 右侧版本徽章 + 快捷主题切换 -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <Border x:Name="VersionBadge"
                         Style="{StaticResource ShellHeaderPillStyle}"
                         Margin="0,0,6,0"

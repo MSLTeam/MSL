@@ -19,6 +19,9 @@ namespace MSL.utils
     {
         public static ImageBrush BackImageBrush;
 
+        /// <summary>当前系统是否支持 HandyControl 的云母（Mica）背景。</summary>
+        public static bool IsMicaSupported => BackdropType.Mica.IsSupported();
+
         /// <summary>
         /// 应用皮肤样式到指定窗口
         /// </summary>

@@ -17,7 +17,6 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
@@ -48,17 +47,6 @@ namespace MSL
         private bool _isQuickThemeSwitching;
         private int _themeAnimVersion;
 
-        private static readonly string[] PageTitleKeys =
-        {
-            "MainWindow_Menu_Home",
-            "MainWindow_Menu_ServerList",
-            "MainWindow_Menu_Frpc",
-            "MainWindow_Menu_OnlinePlay",
-            "MainWindow_Menu_Setting",
-            "MainWindow_Menu_About",
-            "Page_Home_CreateServer"
-        };
-
         public MainWindow()
         {
             InitializeComponent();
@@ -69,6 +57,7 @@ namespace MSL
             CreateServer.GotoServerList += GotoListPage;
             SettingsPage.C_NotifyIcon += CtrlNotifyIcon;
             SettingsPage.ChangeSkinStyle += ChangeSkinStyle;
+            SettingsPage.ThemeChanged += UpdateQuickThemeButton;
             ServerRunner.ServerStateChange += UpdateNavIndicatorsOnDispatcher;
             MSLFrpApi.UserStateChanged += UpdateSideUserInfoOnDispatcher;
             ThemeManager.Current.ActualApplicationThemeChanged += OnActualApplicationThemeChanged;
@@ -685,7 +674,7 @@ namespace MSL
         #endregion
 
         #region 导航
-        private void SelectNavIndex(int index, Page overridePage = null, int? titleKeyIndex = null)
+        private void SelectNavIndex(int index, Page overridePage = null)
         {
             if (_isSwitchingNav) return;
 
@@ -704,21 +693,12 @@ namespace MSL
                 }
 
                 frame.Content = overridePage ?? Pages[index];
-                UpdateCurrentPageBadge(titleKeyIndex ?? index);
                 UpdateNavIndicators();
             }
             finally
             {
                 _isSwitchingNav = false;
             }
-        }
-
-        private void UpdateCurrentPageBadge(int keyIndex)
-        {
-            if (keyIndex < 0 || keyIndex >= PageTitleKeys.Length) return;
-            CurrentPageTitleText.SetBinding(
-                TextBlock.TextProperty,
-                new Binding($"[{PageTitleKeys[keyIndex]}]") { Source = LanguageManager.Instance });
         }
 
         private void UpdateNavIndicatorsOnDispatcher()
@@ -734,7 +714,7 @@ namespace MSL
                 FrpcMenuItem.HasActiveIndicator = CheckFrpcRunning();
         }
 
-        private void GotoCreatePage() => SelectNavIndex(1, Pages[6], 6);
+        private void GotoCreatePage() => SelectNavIndex(1, Pages[6]);
 
         private void GotoListPage() => SelectNavIndex(1);
 
@@ -774,21 +754,22 @@ namespace MSL
 
             var cfg = AppConfig.Current;
             bool isMica = cfg.MicaEffect;
-            QuickThemeBtn.IsEnabled = !isMica;
-
-            bool isDark = ThemeManager.Current.ActualApplicationTheme == ApplicationTheme.Dark
-                          || (!ThemeManager.Current.UsingSystemTheme && cfg.DarkTheme == "True");
-
-            string mode = isMica ? "Auto" : cfg.DarkTheme;
             bool isEn = CultureInfo.CurrentUICulture.Name.StartsWith("en", StringComparison.OrdinalIgnoreCase);
+            QuickThemeBtn.IsEnabled = true;
 
-            if (mode == "Auto")
+            if (isMica)
+            {
+                QuickThemeIcon.Kind = PackIconMaterialKind.Blur;
+                QuickThemeBtn.ToolTip = LanguageManager.Instance["SettingsPage_UseMica"];
+            }
+            else if (cfg.DarkTheme == "Auto")
             {
                 QuickThemeIcon.Kind = PackIconMaterialKind.Monitor;
+                bool isDark = ThemeManager.Current.ActualApplicationTheme == ApplicationTheme.Dark;
                 string currentState = isDark ? LanguageManager.Instance["Page_SettingsPage_SS_DarkTheme"] : (isEn ? "Light mode" : "浅色模式");
                 QuickThemeBtn.ToolTip = $"{LanguageManager.Instance["Page_SettingsPage_SS_UseSysTheme"]} ({currentState})";
             }
-            else if (mode == "True")
+            else if (cfg.DarkTheme == "True")
             {
                 QuickThemeIcon.Kind = PackIconMaterialKind.WeatherNight;
                 QuickThemeBtn.ToolTip = LanguageManager.Instance["Page_SettingsPage_SS_DarkTheme"];
@@ -821,41 +802,69 @@ namespace MSL
         private void QuickThemeBtn_Click(object sender, RoutedEventArgs e)
         {
             var cfg = AppConfig.Current;
-            if (cfg.MicaEffect) return;
+            bool wasMica = cfg.MicaEffect;
+            bool useMica = false;
+            string nextMode;
 
-            string nextMode = cfg.DarkTheme switch
+            if (wasMica)
             {
-                "False" => "True",
-                "True" => "Auto",
-                "Auto" => "False",
-                _ => "True"
-            };
+                nextMode = "False";
+            }
+            else
+            {
+                nextMode = cfg.DarkTheme switch
+                {
+                    "False" => "True",
+                    "True" => "Auto",
+                    "Auto" => SkinHelper.IsMicaSupported ? "Mica" : "False",
+                    _ => "True"
+                };
+                if (nextMode == "Mica")
+                {
+                    useMica = true;
+                    nextMode = "Auto";
+                }
+            }
 
             bool hasSnapshot = CaptureThemeSnapshot();
 
             _isQuickThemeSwitching = true;
             try
             {
-                if (nextMode == "Auto")
+                if (useMica)
                 {
+                    cfg.MicaEffect = true;
                     cfg.DarkTheme = "Auto";
-                    ThemeManager.Current.UsingSystemTheme = true;
+                    ChangeSkinStyle();
                 }
                 else
                 {
-                    ThemeManager.Current.UsingSystemTheme = false;
-                    if (string.IsNullOrEmpty(cfg.SkinColor))
-                        cfg.SkinColor = "#0078D4";
-                    try
-                    {
-                        ThemeManager.Current.AccentColor = (Brush)new BrushConverter().ConvertFromString(cfg.SkinColor);
-                    }
-                    catch
-                    {
-                        ThemeManager.Current.AccentColor = (Brush)new BrushConverter().ConvertFromString("#0078D4");
-                    }
-                    ThemeManager.Current.ApplicationTheme = nextMode == "True" ? ApplicationTheme.Dark : ApplicationTheme.Light;
+                    cfg.MicaEffect = false;
                     cfg.DarkTheme = nextMode;
+
+                    if (nextMode == "Auto")
+                    {
+                        ThemeManager.Current.UsingSystemTheme = true;
+                    }
+                    else
+                    {
+                        ThemeManager.Current.UsingSystemTheme = false;
+                        if (string.IsNullOrEmpty(cfg.SkinColor))
+                            cfg.SkinColor = "#0078D4";
+                        try
+                        {
+                            ThemeManager.Current.AccentColor = (Brush)new BrushConverter().ConvertFromString(cfg.SkinColor);
+                        }
+                        catch
+                        {
+                            ThemeManager.Current.AccentColor = (Brush)new BrushConverter().ConvertFromString("#0078D4");
+                        }
+                        ThemeManager.Current.ApplicationTheme = nextMode == "True" ? ApplicationTheme.Dark : ApplicationTheme.Light;
+                    }
+
+                    // 离开云母时清除 DWM 背景，恢复普通外壳。
+                    if (wasMica)
+                        ChangeSkinStyle();
                 }
 
                 cfg.Save();
@@ -866,10 +875,23 @@ namespace MSL
             }
 
             UpdateQuickThemeButton();
+            SyncSettingsThemeState();
             AnimateQuickThemeIcon();
             if (hasSnapshot)
             {
                 PlayRadialThemeReveal();
+            }
+        }
+
+        private void SyncSettingsThemeState()
+        {
+            foreach (var page in Pages)
+            {
+                if (page is SettingsPage settingsPage)
+                {
+                    settingsPage.RefreshThemeState();
+                    break;
+                }
             }
         }
 
