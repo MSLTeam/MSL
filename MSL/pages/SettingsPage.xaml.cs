@@ -47,7 +47,8 @@ namespace MSL.pages
         {
             try
             {
-                DCID.Content = Functions.GetDeviceID();
+                DCID.Text = Functions.GetDeviceID();
+                downthreadCount.Text = Cfg.DownloadChunkCount.ToString();
 
                 notifyIconbtn.IsChecked = Cfg.NotifyIcon;
                 MSLTips.IsChecked = Cfg.MSLTips;
@@ -98,20 +99,13 @@ namespace MSL.pages
                 // 语言
                 ChangeLanguage.SelectedIndex = Cfg.Lang == "en-US" ? 1 : 0;
 
-                // 半透明标题
-                semitransparentTitle.IsChecked = Cfg.SemitransparentTitle;
-
                 // 云母效果
                 if (Cfg.MicaEffect)
                 {
                     UseMicaEffect.IsChecked = true;
-                    semitransparentTitle.IsEnabled = false;
                     autoSetTheme.IsEnabled = false;
                     ChangeSkinColor.IsEnabled = false;
                     darkTheme.IsEnabled = false;
-                    changeBackImg.Visibility = Visibility.Collapsed;
-                    delBackImg.Visibility = Visibility.Collapsed;
-                    WesternEgg.Visibility = Visibility.Collapsed;
                 }
 
                 // 日志字体
@@ -382,15 +376,6 @@ namespace MSL.pages
             MagicFlowMsg.ShowMessage(darkTheme.IsChecked == true ? LanguageManager.Instance["SettingsPage_ToggleOn"] : LanguageManager.Instance["SettingsPage_ToggleOff"], 1);
         }
 
-        private void semitransparentTitle_Click(object sender, RoutedEventArgs e)
-        {
-            Cfg.SemitransparentTitle = semitransparentTitle.IsChecked == true;
-            Cfg.Save();
-            ChangeSkinStyle();
-            LogHelper.Write.Info($"[Settings] 半透明标题栏功能已{(Cfg.SemitransparentTitle ? "打开" : "关闭")}！");
-            MagicFlowMsg.ShowMessage(Cfg.SemitransparentTitle ? LanguageManager.Instance["SettingsPage_ToggleOn"] : LanguageManager.Instance["SettingsPage_ToggleOff"], 1);
-        }
-
         // 云母效果
         private async void UseMicaEffect_Click(object sender, RoutedEventArgs e)
         {
@@ -399,23 +384,15 @@ namespace MSL.pages
             if (enabled)
             {
                 Cfg.DarkTheme = "Auto";
-                semitransparentTitle.IsEnabled = false;
                 autoSetTheme.IsEnabled = false;
                 ChangeSkinColor.IsEnabled = false;
-                changeBackImg.Visibility = Visibility.Collapsed;
-                delBackImg.Visibility = Visibility.Collapsed;
-                WesternEgg.Visibility = Visibility.Collapsed;
                 MagicFlowMsg.ShowMessage(LanguageManager.Instance["SettingsPage_MicaOn"], 1);
             }
             else
             {
-                semitransparentTitle.IsEnabled = true;
                 autoSetTheme.IsEnabled = true;
                 if (autoSetTheme.IsChecked == false)
                     ChangeSkinColor.IsEnabled = true;
-                changeBackImg.Visibility = Visibility.Visible;
-                delBackImg.Visibility = Visibility.Visible;
-                WesternEgg.Visibility = Visibility.Visible;
                 MagicFlowMsg.ShowMessage(LanguageManager.Instance["SettingsPage_MicaOff"], 1);
             }
             Cfg.Save();
@@ -645,11 +622,12 @@ namespace MSL.pages
         }
 
         // 自启动列表操作
-        private void AutoStartServers_ItemsChanged()
+        // 列表项形如 [12]服务器名，ID 可以有多位。
+        private static string GetStartupIds(System.Windows.Controls.ListBox list)
         {
-            _autoStartList = string.Join(",",
-                AutoStartServers.Items.Cast<string>().Select(s => s.Substring(1, 1)));
-            if (_autoStartList != "") _autoStartList += ",";
+            var ids = list.Items.Cast<string>()
+                .Select(entry => entry.Substring(1, entry.IndexOf(']') - 1));
+            return list.Items.Count == 0 ? "" : string.Join(",", ids) + ",";
         }
 
         private void TransferOut_Click(object sender, RoutedEventArgs e)
@@ -660,7 +638,7 @@ namespace MSL.pages
                 return;
             }
             MoveItems(AutoStartServers, ServersList);
-            AutoStartServers_ItemsChanged();
+            _autoStartList = GetStartupIds(AutoStartServers);
         }
 
         private void TransferIn_Click(object sender, RoutedEventArgs e)
@@ -671,23 +649,7 @@ namespace MSL.pages
                 return;
             }
             MoveItems(ServersList, AutoStartServers);
-            AutoStartServers_ItemsChanged();
-        }
-
-        private void AutoStartFrpcList_ItemsChanged()
-        {
-            var ids = new List<string>();
-            foreach (var item in AutoStartFrpcList.Items)
-            {
-                string s = item?.ToString() ?? "";
-                int left = s.IndexOf('[');
-                int right = s.IndexOf(']');
-                if (left >= 0 && right > left)
-                {
-                    ids.Add(s.Substring(left + 1, right - left - 1));
-                }
-            }
-            _autoStartFrpcList = ids.Count > 0 ? string.Join(",", ids) + "," : "";
+            _autoStartList = GetStartupIds(AutoStartServers);
         }
 
         private void TransferFrpcOut_Click(object sender, RoutedEventArgs e)
@@ -698,7 +660,7 @@ namespace MSL.pages
                 return;
             }
             MoveItems(AutoStartFrpcList, FrpcAvailableList);
-            AutoStartFrpcList_ItemsChanged();
+            _autoStartFrpcList = GetStartupIds(AutoStartFrpcList);
         }
 
         private void TransferFrpcIn_Click(object sender, RoutedEventArgs e)
@@ -709,7 +671,7 @@ namespace MSL.pages
                 return;
             }
             MoveItems(FrpcAvailableList, AutoStartFrpcList);
-            AutoStartFrpcList_ItemsChanged();
+            _autoStartFrpcList = GetStartupIds(AutoStartFrpcList);
         }
 
         private static void MoveItems(System.Windows.Controls.ListBox from, System.Windows.Controls.ListBox to)
@@ -849,7 +811,7 @@ namespace MSL.pages
             try
             {
                 Clipboard.Clear();
-                Clipboard.SetText(Functions.GetDeviceID());
+                Clipboard.SetText(DCID.Text);
                 MagicFlowMsg.ShowMessage(LanguageManager.Instance["SettingsPage_CopyIdSuc"], 1);
             }
             catch

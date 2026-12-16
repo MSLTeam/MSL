@@ -25,7 +25,6 @@ namespace MSL.utils.Config
         /// <summary>"True" | "False" | "Auto"</summary>
         public string DarkTheme { get; set; } = "Auto";
         public string SkinColor { get; set; } = "#0078D4";
-        public bool SemitransparentTitle { get; set; } = false;
         public bool MicaEffect { get; set; } = false;
 
         public bool AutoRunApp { get; set; } = false;
@@ -101,11 +100,14 @@ namespace MSL.utils.Config
         // 迁移旧格式
         private static void Migrate(JObject raw)
         {
+            // 移除废弃的两种旧键名，避免 JsonExtensionData 在下次保存时写回。
+            raw.Remove("semitransparentTitle");
+            raw.Remove("SemitransparentTitle");
+
             RenameKey(raw, "sidemenuExpanded", "SideMenuExpanded");
             RenameKey(raw, "notice", "NoticeVer");
             RenameKey(raw, "notifyIcon", "NotifyIcon");
             RenameKey(raw, "darkTheme", "DarkTheme");
-            RenameKey(raw, "semitransparentTitle", "SemitransparentTitle");
             RenameKey(raw, "eula", "Eula");
             RenameKey(raw, "lang", "Lang");
             RenameKey(raw, "mslTips", "MSLTips");

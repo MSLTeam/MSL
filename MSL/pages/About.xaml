@@ -1,390 +1,336 @@
 <Page x:Class="MSL.pages.About"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:hc="https://handyorg.github.io/handycontrol"
+      xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+      xmlns:controls="clr-namespace:MSL.controls"
       xmlns:langs="clr-namespace:MSL.langs"
       xmlns:local="clr-namespace:MSL.pages"
-      xmlns:controls="clr-namespace:MSL.controls"
-      xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
-      mc:Ignorable="d" d:DesignHeight="460" d:DesignWidth="750" Style="{StaticResource AnimationPage}"
-      Title="About" Loaded="Page_Loaded">
+      mc:Ignorable="d" d:DesignHeight="580" d:DesignWidth="840"
+      Style="{StaticResource AnimationPage}" Title="About" Loaded="Page_Loaded">
     <Page.Resources>
         <controls:NoCacheBitmapConverter x:Key="NoCacheBitmapConverter"/>
-
-        <local:SponsorTemplateSelector x:Key="SponsorTemplateSelector">
-            <local:SponsorTemplateSelector.GoldTemplate>
-                <DataTemplate DataType="{x:Type local:SponsorItem}">
-                    <Border Width="215" Height="50" Margin="5,4" CornerRadius="12"
-                            BorderBrush="{DynamicResource GoldSponsorBorder}" BorderThickness="1.5"
-                            Background="{DynamicResource GoldSponsorBackground}" Padding="8,4">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Border Grid.Column="0" Width="34" Height="34" CornerRadius="17"
-                                    BorderBrush="#F59E0B" BorderThickness="1.5" Margin="0,0,7,0" VerticalAlignment="Center">
-                                <Ellipse Margin="1.5">
-                                    <Ellipse.Fill>
-                                        <ImageBrush ImageSource="{Binding Avatar, Converter={StaticResource NoCacheBitmapConverter}}" Stretch="UniformToFill"/>
-                                    </Ellipse.Fill>
-                                </Ellipse>
-                            </Border>
-
-                            <Grid Grid.Column="1" VerticalAlignment="Center">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-
-                                <Grid Grid.Row="0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
-                                        <iconPacks:PackIconMaterial Kind="Crown" Width="12" Height="12" Foreground="#E67E22" VerticalAlignment="Center" Margin="0,0,3,0"/>
-                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="12.5" Foreground="{DynamicResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" MaxWidth="105"/>
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="1" Text="{Binding DisplayAmount}" FontWeight="Bold" FontSize="12.5" Foreground="#D9780B" VerticalAlignment="Center" HorizontalAlignment="Right"/>
-                                </Grid>
-
-                                <Grid Grid.Row="1" Margin="0,2,0,0">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Visibility="{Binding SloganVisibility}">
-                                        <iconPacks:PackIconMaterial Kind="FormatQuoteOpen" Width="10" Height="10" Foreground="#E67E22" VerticalAlignment="Center" Margin="0,0,2,0"/>
-                                        <TextBlock Text="{Binding Slogan}" FontStyle="Italic" FontSize="10.5" Foreground="{DynamicResource PrimaryTextBrush}" Opacity="0.8" TextTrimming="CharacterEllipsis" MaxWidth="135" ToolTip="{Binding Slogan}"/>
-                                    </StackPanel>
-                                    <TextBlock Text="{Binding RoleText}" FontSize="10.5" Foreground="{DynamicResource PrimaryTextBrush}" Opacity="0.6" VerticalAlignment="Center" Visibility="{Binding RoleTextVisibility}"/>
-                                </Grid>
-                            </Grid>
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </local:SponsorTemplateSelector.GoldTemplate>
-
-            <local:SponsorTemplateSelector.NormalTemplate>
-                <DataTemplate DataType="{x:Type local:SponsorItem}">
-                    <Border Width="215" Height="50" Margin="5,4" CornerRadius="12"
-                            BorderBrush="{DynamicResource NormalSponsorBorder}" BorderThickness="1"
-                            Background="{DynamicResource NormalSponsorBackground}" Padding="8,4">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Ellipse Grid.Column="0" Width="34" Height="34" Margin="0,0,7,0" VerticalAlignment="Center">
-                                <Ellipse.Fill>
-                                    <ImageBrush ImageSource="{Binding Avatar, Converter={StaticResource NoCacheBitmapConverter}}" Stretch="UniformToFill"/>
-                                </Ellipse.Fill>
-                            </Ellipse>
-
-                            <Grid Grid.Column="1" VerticalAlignment="Center">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-
-                                <Grid Grid.Row="0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="Bold" FontSize="12.5" Foreground="{DynamicResource PrimaryTextBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" HorizontalAlignment="Left" MaxWidth="115"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding DisplayAmount}" FontWeight="Bold" FontSize="12.5" Foreground="#3C82F6" VerticalAlignment="Center" HorizontalAlignment="Right"/>
-                                </Grid>
-
-                                <TextBlock Grid.Row="1" Text="{Binding RoleText}" FontSize="10.5" Foreground="{DynamicResource PrimaryTextBrush}" Opacity="0.6" VerticalAlignment="Center" HorizontalAlignment="Left" Margin="0,2,0,0"/>
-                            </Grid>
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </local:SponsorTemplateSelector.NormalTemplate>
-        </local:SponsorTemplateSelector>
-    </Page.Resources>
-    <controls:MagicScrollViewer>
-        <controls:MagicCard x:Name="AbortSoftwareCard" Title="{Binding [Page_About_AboutMSL], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,10,0,0">
-            <Grid Margin="15">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-
-                <Image Grid.Column="0" Source="pack://application:,,,/icon.ico" Width="80" Height="80" Margin="0,0,20,0" VerticalAlignment="Center"/>
-
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-
-                    <TextBlock FontSize="14" 
-                       TextWrapping="Wrap" 
-                       Foreground="{DynamicResource PrimaryTextBrush}" 
-                       Text="{Binding [Page_About_MainContent], Source={x:Static langs:LanguageManager.Instance}}"/>
-
-                    <hc:Shield Subject="{Binding [Page_About_Website], Source={x:Static langs:LanguageManager.Instance}}" 
-                               Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" 
-                               Command="hc:ControlCommands.OpenLink" 
-                               CommandParameter="https://www.mslmc.cn/" 
-                               Margin="0,10,0,0" 
-                               HorizontalAlignment="Left" 
-                               Cursor="Hand"/>
-
-                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                        <hc:Shield Subject="GitHub" 
-                                   Status="MSLTeam/MSL 🌟" 
-                                   Command="hc:ControlCommands.OpenLink" 
-                                   CommandParameter="https://github.com/MSLTeam/MSL" 
-                                   Cursor="Hand"/>
-                        <TextBlock Text="（好用的话点个star支持下叭~）" 
-                                   VerticalAlignment="Center" 
-                                   FontSize="12" 
-                                   Foreground="{DynamicResource PrimaryTextBrush}" 
-                                   Opacity="0.75" 
-                                   Margin="8,0,0,0"/>
+        <ItemsPanelTemplate x:Key="PeoplePanel">
+            <UniformGrid Columns="3"/>
+        </ItemsPanelTemplate>
+        <DataTemplate DataType="{x:Type local:SponsorItem}">
+            <Border x:Name="Tile" CornerRadius="8" Margin="4" Padding="10,9" BorderThickness="1"
+                    Background="{DynamicResource NormalSponsorBackground}" BorderBrush="{DynamicResource NormalSponsorBorder}">
+                <DockPanel>
+                    <Grid Width="34" Height="34" Margin="0,0,9,0" VerticalAlignment="Center">
+                        <iconPacks:PackIconMaterial Kind="AccountCircleOutline" Width="32" Height="32" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                        <Ellipse>
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="{Binding Avatar, Converter={StaticResource NoCacheBitmapConverter}}" Stretch="UniformToFill"/>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                    </Grid>
+                    <StackPanel VerticalAlignment="Center">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontWeight="SemiBold" FontSize="12"
+                                       Text="{Binding DisplayAmount}" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                            <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                        </DockPanel>
+                        <DockPanel Margin="0,3,0,0">
+                            <iconPacks:PackIconMaterial x:Name="Crown" Kind="Crown" Width="12" Height="12"
+                                                        VerticalAlignment="Center" Margin="0,0,4,0" Foreground="#E69524" Visibility="Collapsed"/>
+                            <TextBlock x:Name="Role" Text="{Binding [Page_About_SponsorRole], Source={x:Static langs:LanguageManager.Instance}}" Foreground="{DynamicResource SecondaryTextBrush}"
+                                       FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
                     </StackPanel>
-
-                </StackPanel>
-            </Grid>
-        </controls:MagicCard>
-        <controls:MagicCard Title="{Binding [Page_About_Contributors], Source={x:Static langs:LanguageManager.Instance}}">
-            <ItemsControl x:Name="ContributorsItemsControl" Margin="10,15,10,15">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Grid Width="280" Margin="10,10,20,15">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Ellipse Grid.Column="0" Width="48" Height="48" VerticalAlignment="Top" Margin="0,2,0,0">
-                                <Ellipse.Fill>
-                                    <ImageBrush ImageSource="{Binding AvatarUrl, Converter={StaticResource NoCacheBitmapConverter}}" Stretch="UniformToFill"/>
-                                </Ellipse.Fill>
-                            </Ellipse>
-
-                            <StackPanel Grid.Column="1" Margin="15,0,0,0">
-                                <TextBlock Text="{Binding User}" 
-                                           FontSize="15" 
-                                           FontWeight="Bold" 
-                                           Foreground="{DynamicResource PrimaryTextBrush}"/>
-
-                                <TextBlock Text="{Binding Description}" 
-                                           FontSize="12" 
-                                           Margin="0,4,0,0" 
-                                           Foreground="{DynamicResource PrimaryTextBrush}" 
-                                           Opacity="0.75" 
-                                           TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </Grid>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </controls:MagicCard>
-        <controls:MagicCard Title="{Binding [Page_About_Sponsor], Source={x:Static langs:LanguageManager.Instance}}">
-            <StackPanel Margin="10,6,10,12">
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
-                    <TextBlock Text="{Binding [Page_About_SponsorText], Source={x:Static langs:LanguageManager.Instance}}" 
-                               Foreground="{DynamicResource PrimaryTextBrush}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                    <hc:Shield Subject="爱发电" Status="前往赞助 ⚡" 
-                               Command="hc:ControlCommands.OpenLink" 
-                               CommandParameter="https://afdian.com/a/mslteam" 
-                               Cursor="Hand"/>
-                </StackPanel>
-
-                <ItemsControl x:Name="SponsorsItemsControl" ItemTemplateSelector="{StaticResource SponsorTemplateSelector}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                </ItemsControl>
-            </StackPanel>
-        </controls:MagicCard>
-        <controls:MagicCard Title="{Binding [Page_About_Thanks], Source={x:Static langs:LanguageManager.Instance}}" Visibility="Collapsed">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-
-                <StackPanel Grid.Row="0" Margin="15,10,15,10">
-                    <TextBlock Text="{Binding [Page_About_ThanksContent], Source={x:Static langs:LanguageManager.Instance}}" TextWrapping="Wrap" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="14" Margin="0,0,0,8"/>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding [Page_About_GitHubStar], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="14"/>
-                        <hc:Shield Subject="MSLTeam/MSL" Status="Star 🌟" Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/MSLTeam/MSL" Cursor="Hand" Margin="5,0,0,0"/>
-                    </StackPanel>
-                </StackPanel>
-
-                <ItemsControl x:Name="StarsItemsControl" Grid.Row="1" Margin="10,0,10,10" Visibility="Collapsed">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel Width="64" Margin="4,8,4,8" ToolTip="{Binding User}">
-                                <Ellipse Width="40" Height="40" HorizontalAlignment="Center">
-                                    <Ellipse.Fill>
-                                        <ImageBrush ImageSource="{Binding AvatarUrl, Converter={StaticResource NoCacheBitmapConverter}}" Stretch="UniformToFill"/>
-                                    </Ellipse.Fill>
-                                </Ellipse>
-                                <TextBlock Text="{Binding User}" 
-                                           FontSize="11" 
-                                           Foreground="{DynamicResource PrimaryTextBrush}" 
-                                           TextAlignment="Center" 
-                                           TextTrimming="CharacterEllipsis" 
-                                           Margin="0,4,0,0" 
-                                           HorizontalAlignment="Center" 
-                                           MaxWidth="60"/>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-                <Button x:Name="BtnLoadMoreStars" Grid.Row="2" Content="{Binding [Page_About_LoadMore], Source={x:Static langs:LanguageManager.Instance}}" HorizontalAlignment="Center" Margin="0,0,0,15" Click="BtnLoadMoreStars_Click" Visibility="Collapsed"/>
-            </Grid>
-        </controls:MagicCard>
-        <controls:MagicCard Title="{Binding [Page_About_OpenSourceRepo], Source={x:Static langs:LanguageManager.Instance}}">
-            <StackPanel>
-                <TextBlock Margin="20,0,20,0" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource PrimaryTextBrush}" Text="MSLTeam/MSL is licensed under the GNU General Public License v3.0&#xA;Permissions of this strong copyleft license are conditioned on making available complete source code of licensed works and modifications, which include larger works using a licensed work, under the same license. Copyright and license notices must be preserved. Contributors provide an express grant of patent rights."/>
-                <hc:Shield Subject="https://github.com/MSLTeam/MSL" Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="20,5,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/MSLTeam/MSL" HorizontalAlignment="Left" VerticalAlignment="Top"/>
-            </StackPanel>
-        </controls:MagicCard>
-        <controls:MagicCard Margin="0,0,0,20" Title="{Binding [Page_About_Package], Source={x:Static langs:LanguageManager.Instance}}">
-            <Expander >
-                <Expander.Style>
-                    <Style TargetType="Expander" BasedOn="{StaticResource ExpanderBaseStyle}">
-                        <Style.Triggers>
-                            <Trigger Property="IsExpanded" Value="True">
-                                <Setter Property="Header" Value="{Binding [Collapse], Source={x:Static langs:LanguageManager.Instance}}"/>
-                            </Trigger>
-                            <Trigger Property="IsExpanded" Value="False">
-                                <Setter Property="Header" Value="{Binding [Expand], Source={x:Static langs:LanguageManager.Instance}}"/>
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </Expander.Style>
-                <StackPanel Margin="0,10,0,0">
+                </DockPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsGold}" Value="True">
+                    <Setter TargetName="Tile" Property="Background" Value="{DynamicResource GoldSponsorBackground}"/>
+                    <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource GoldSponsorBorder}"/>
+                    <Setter TargetName="Crown" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="Role" Property="Text" Value="{Binding [Page_About_GoldRole], Source={x:Static langs:LanguageManager.Instance}}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding HasSlogan}" Value="True">
+                    <Setter TargetName="Role" Property="Text" Value="{Binding Slogan}"/>
+                    <Setter TargetName="Role" Property="ToolTip" Value="{Binding Slogan}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type local:PackageNotice}">
+            <Border BorderBrush="{DynamicResource ShellDividerBrush}" BorderThickness="0,1,0,0" Padding="0,10">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Margin="14,0,0,0" Width="32" Height="32" Padding="0"
+                            ToolTip="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" AutomationProperties.Name="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}"
+                            Command="hc:ControlCommands.OpenLink" CommandParameter="{Binding Url}">
+                        <iconPacks:PackIconMaterial Kind="OpenInNew" Width="15" Height="15"/>
+                    </Button>
                     <StackPanel>
-                        <TextBlock Text="1.HandyControls" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Copyright (c) 2018-2022 HandyOrg.&#xA;Licensed under the MIT License." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/ghost1372/HandyControls" HorizontalAlignment="Right" VerticalAlignment="Top"/>
+                        <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                        <TextBlock Text="{Binding License}" Margin="0,4,0,0" Style="{StaticResource PageSecondaryText}"/>
                     </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="2.Fody" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Copyright (c) Simon Cropp.&#xA;Licensed under the MIT License." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/Fody/Fody" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="3.Costura.Fody" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Copyright (c) 2012 Simon Cropp and contributors.&#xA;Licensed under the MIT License." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/Fody/Costura" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="4.CurseForge.APIClient" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Copyright (c) 2021 Chris Gårdenberg (NoLifeKing85 / It's Simple Studios).&#xA;Licensed under the MIT License." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/CurseForgeCommunity/.NET-APIClient" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="5.Modrinth.NetFramework" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Copyright (c) 2022 Zechiax. Modify by luluxiaoyu.&#xA;Licensed under the MIT License." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://www.nuget.org/packages/Modrinth.NetFramework/" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="6.Downloader" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Copyright (c) 2021 Behzad Khosravifar.&#xA;Licensed under the MIT License." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/bezzad/Downloader" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="7.Microsoft.Windows.SDK.Contracts" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Copyright (c) MICROSOFT SOFTWARE.&#xA;Licensed under the MICROSOFT SOFTWARE LICENSE TERMS." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://www.nuget.org/packages/Microsoft.Windows.SDK.Contracts" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="8.Newtonsoft.Json" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Copyright (c) 2007 James Newton-King.&#xA;Licensed under the MIT License." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://www.newtonsoft.com/json" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="9.SharpZipLib" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Copyright © 2000-2018 SharpZipLib Contributors.&#xA;Licensed under the MIT License." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/icsharpcode/SharpZipLib" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="10.System.Runtime.WindowsRuntime" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="11.System.Runtime.WindowsRuntime.UI.Xaml" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="12.System.ValueTuple" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="13.System.Memory" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="14.Microsoft.NETFrameworkReferenceAssemblies" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Copyright (c) .NET Foundation and Contributors.&#xA;Licensed under the MIT License." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/dotnet/runtime" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="15.XAMLTools.MSBuild" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Copyright (c) 2017 - 2022 Bastian Schmidt.&#xA;Licensed under the MIT License." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/batzen/XAMLTools" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="16.Microsoft.Terminal.Wpf" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="17.Microsoft.Terminal.Control" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Copyright (c) Microsoft Corporation. All rights reserved.&#xA;Licensed under the MIT License." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/microsoft/terminal" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="18.Microsoft.Windows.CsWin32" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Copyright (c) Microsoft Corporation.&#xA;Licensed under the MIT License." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/Microsoft/CsWin32" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="19.ConPtyTermEmulatorLib" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="By Mitch Capper(Github)." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/mitchcapper/ConPtyTermEmulator" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="20.Resource.Embedder" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Licensed under the MIT License." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://www.nuget.org/packages/Resource.Embedder" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="21.QRCoder" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Copyright (c) 2013-2018 Raffael Herrmann.&#xA;Licensed under the MIT License." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/codebude/QRCoder" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="22.Chaos.NaCl" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Public domain.&#xA;C# port + code by Christian Winnerlein (CodesInChaos)." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/p3root/Chaos.NaCl" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="23.Material Design Icons" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="By Google.&#xA;Licensed under the Apache License." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://pictogrammers.com/library/mdi/" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="24.MahApps.Metro.IconPacks" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Copyright (c) MahApps, Jan Karger.&#xA;Licensed under the MIT License." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/MahApps/MahApps.Metro.IconPacks" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="25.ookii-dialogs-wpf" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Copyright (c) C. Augusto Proiete 2018-2021.&#xA;Licensed under the BSD 3-Clause License." Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://www.nuget.org/packages/Modrinth.NetFramework/" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
-                    <StackPanel Margin="0,10,0,0">
-                        <TextBlock Text="26.MCSL Java Scanner" Margin="20,0,0,5" FontSize="16" VerticalAlignment="Top" HorizontalAlignment="Left" FontWeight="Bold" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <TextBlock Text="Copyright (c) 2022-2024 MCSLTeam.&#xA;Original Author: LxHTT &amp; AresConnor &amp; Tigercrl" Margin="20,0,0,5" VerticalAlignment="Top" HorizontalAlignment="Left" Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <hc:Shield Subject="..." Status="{Binding [OpenWebsite], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,-45,20,0" Command="hc:ControlCommands.OpenLink" CommandParameter="https://mcsl.com.cn/" HorizontalAlignment="Right" VerticalAlignment="Top"/>
-                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </DataTemplate>
+    </Page.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <controls:MagicCard Padding="16,12" Margin="0,0,0,10">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <iconPacks:PackIconMaterial Kind="InformationOutline" Style="{StaticResource PageHeaderIcon}"/>
+                    <TextBlock Text="{Binding [MainWindow_Menu_About], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageHeaderText}"/>
+                    <Border Style="{StaticResource PageBadge}">
+                        <TextBlock x:Name="VersionText" d:Text="v3.7.6.4"/>
+                    </Border>
                 </StackPanel>
-            </Expander>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Command="hc:ControlCommands.OpenLink" CommandParameter="https://www.mslmc.cn/" Margin="0,0,8,0" Height="32" Padding="12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="Web" Style="{StaticResource PageActionIcon}"/>
+                            <TextBlock Text="{Binding [Page_About_Website], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/MSLTeam/MSL" ToolTip="{Binding [Page_About_GitHubStar], Source={x:Static langs:LanguageManager.Instance}}" Height="32" Padding="12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="CodeTags" Style="{StaticResource PageActionIcon}"/>
+                            <TextBlock Text="GitHub" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </DockPanel>
         </controls:MagicCard>
-    </controls:MagicScrollViewer>
+
+        <hc:ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsInertiaEnabled="True">
+            <StackPanel>
+                <controls:MagicCard Padding="16,14" Margin="0,0,0,10">
+                    <DockPanel>
+                        <Image Source="pack://application:,,,/icon.ico" Width="60" Height="60" Margin="0,0,16,0"
+                               VerticalAlignment="Top" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <StackPanel>
+                            <TextBlock Text="Minecraft Server Launcher" Style="{StaticResource PageHeaderText}"/>
+                            <TextBlock Text="Copyright © 2021–2026 MSLTeam" Style="{StaticResource PageSecondaryText}" Margin="0,3,0,8"/>
+                            <TextBlock Text="{Binding [Page_About_MainContent], Source={x:Static langs:LanguageManager.Instance}}" LineHeight="21" TextWrapping="Wrap" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </controls:MagicCard>
+
+                <controls:MagicCard Padding="16,14" Margin="0,0,0,10">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <iconPacks:PackIconMaterial Kind="AccountGroupOutline" Style="{StaticResource PageSectionIcon}"/>
+                            <TextBlock Text="{Binding [Page_About_Contributors], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSectionText}"/>
+                        </StackPanel>
+                        <ItemsControl x:Name="ContributorsItemsControl" ItemsPanel="{StaticResource PeoplePanel}" Margin="-4,10,-4,-4">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="4" LastChildFill="True">
+                                        <Grid Width="38" Height="38" Margin="0,0,10,0" VerticalAlignment="Top">
+                                            <iconPacks:PackIconMaterial Kind="AccountCircleOutline" Width="36" Height="36" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                            <Ellipse>
+                                                <Ellipse.Fill>
+                                                    <ImageBrush ImageSource="{Binding AvatarUrl, Converter={StaticResource NoCacheBitmapConverter}}" Stretch="UniformToFill"/>
+                                                </Ellipse.Fill>
+                                            </Ellipse>
+                                        </Grid>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding User}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource PageSecondaryText}" Margin="0,3,4,0"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </controls:MagicCard>
+
+                <controls:MagicCard Padding="16,14" Margin="0,0,0,10">
+                    <StackPanel>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Click="BtnAfdian_Click" Margin="12,0,0,0" Height="32" Padding="12,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="HeartOutline" Style="{StaticResource PageActionIcon}"/>
+                                    <TextBlock Text="{Binding [Page_About_Support], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <iconPacks:PackIconMaterial Kind="HandHeartOutline" Style="{StaticResource PageSectionIcon}"/>
+                                    <TextBlock Text="{Binding [Page_About_Sponsor], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSectionText}"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding [Page_About_SponsorText], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSecondaryText}" Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <ItemsControl x:Name="SponsorsItemsControl" ItemsPanel="{StaticResource PeoplePanel}" Margin="-4,8,-4,-4">
+                            <ItemsControl.Style>
+                                <Style TargetType="ItemsControl">
+                                    <Style.Triggers>
+                                        <Trigger Property="HasItems" Value="False">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ItemsControl.Style>
+                        </ItemsControl>
+                    </StackPanel>
+                </controls:MagicCard>
+
+                <controls:MagicCard Title="{Binding [Page_About_Thanks], Source={x:Static langs:LanguageManager.Instance}}" Visibility="Collapsed">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Margin="15,10,15,10">
+                            <TextBlock Text="{Binding [Page_About_ThanksContent], Source={x:Static langs:LanguageManager.Instance}}" TextWrapping="Wrap" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="14" Margin="0,0,0,8"/>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding [Page_About_GitHubStar], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="14"/>
+                                <hc:Shield Subject="MSLTeam/MSL" Status="Star 🌟" Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/MSLTeam/MSL" Cursor="Hand" Margin="5,0,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <ItemsControl x:Name="StarsItemsControl" Grid.Row="1" Margin="10,0,10,10" Visibility="Collapsed">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Width="64" Margin="4,8,4,8" ToolTip="{Binding User}">
+                                        <Ellipse Width="40" Height="40" HorizontalAlignment="Center">
+                                            <Ellipse.Fill>
+                                                <ImageBrush ImageSource="{Binding AvatarUrl, Converter={StaticResource NoCacheBitmapConverter}}" Stretch="UniformToFill"/>
+                                            </Ellipse.Fill>
+                                        </Ellipse>
+                                        <TextBlock Text="{Binding User}"
+                                                   FontSize="11"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                                   TextAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   Margin="0,4,0,0"
+                                                   HorizontalAlignment="Center"
+                                                   MaxWidth="60"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Button x:Name="BtnLoadMoreStars" Grid.Row="2" Content="{Binding [Page_About_LoadMore], Source={x:Static langs:LanguageManager.Instance}}" HorizontalAlignment="Center" Margin="0,0,0,15" Click="BtnLoadMoreStars_Click" Visibility="Collapsed"/>
+                    </Grid>
+                </controls:MagicCard>
+
+                <controls:MagicCard Padding="16,12">
+                    <StackPanel>
+                        <Expander>
+                            <Expander.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <iconPacks:PackIconMaterial Kind="StarOutline" Style="{StaticResource PageSectionIcon}"/>
+                                    <TextBlock Text="{Binding [Page_About_CreditsTitle], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSectionText}"/>
+                                </StackPanel>
+                            </Expander.Header>
+                            <TextBlock Text="{Binding [Page_About_Credits], Source={x:Static langs:LanguageManager.Instance}}" Margin="0,10" LineHeight="22" Style="{StaticResource PageSecondaryText}"/>
+                        </Expander>
+                        <Border Height="1" Background="{DynamicResource ShellDividerBrush}" Margin="0,8"/>
+                        <Expander>
+                            <Expander.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <iconPacks:PackIconMaterial Kind="SourceBranch" Style="{StaticResource PageSectionIcon}"/>
+                                    <TextBlock Text="{Binding [Page_About_OpenSourceRepo], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSectionText}"/>
+                                    <Border Style="{StaticResource PageBadge}">
+                                        <TextBlock Text="GPL-3.0"/>
+                                    </Border>
+                                </StackPanel>
+                            </Expander.Header>
+                            <StackPanel Margin="0,10">
+                                <TextBlock Text="MSLTeam/MSL is licensed under the GNU General Public License v3.0&#xA;Permissions of this strong copyleft license are conditioned on making available complete source code of licensed works and modifications, which include larger works using a licensed work, under the same license. Copyright and license notices must be preserved. Contributors provide an express grant of patent rights."
+                                           Style="{StaticResource PageSecondaryText}" LineHeight="21"/>
+                                <Button HorizontalAlignment="Left" Margin="0,10,0,0" Content="MSLTeam/MSL"
+                                        Command="hc:ControlCommands.OpenLink" CommandParameter="https://github.com/MSLTeam/MSL"/>
+                            </StackPanel>
+                        </Expander>
+                        <Border Height="1" Background="{DynamicResource ShellDividerBrush}" Margin="0,8"/>
+                        <Expander>
+                            <Expander.Header>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <iconPacks:PackIconMaterial Kind="PackageVariantClosed" Style="{StaticResource PageSectionIcon}"/>
+                                    <TextBlock Text="{Binding [Page_About_Package], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSectionText}"/>
+                                </StackPanel>
+                            </Expander.Header>
+                            <ItemsControl Margin="0,10,0,0">
+                                    <local:PackageNotice Title="HandyControls"
+                                                         License="Copyright (c) 2018-2022 HandyOrg.&#xA;Licensed under the MIT License."
+                                                         Url="https://github.com/ghost1372/HandyControls"/>
+                                    <local:PackageNotice Title="Fody"
+                                                         License="Copyright (c) Simon Cropp.&#xA;Licensed under the MIT License."
+                                                         Url="https://github.com/Fody/Fody"/>
+                                    <local:PackageNotice Title="Costura.Fody"
+                                                         License="Copyright (c) 2012 Simon Cropp and contributors.&#xA;Licensed under the MIT License."
+                                                         Url="https://github.com/Fody/Costura"/>
+                                    <local:PackageNotice Title="CurseForge.APIClient"
+                                                         License="Copyright (c) 2021 Chris Gårdenberg (NoLifeKing85 / It's Simple Studios).&#xA;Licensed under the MIT License."
+                                                         Url="https://github.com/CurseForgeCommunity/.NET-APIClient"/>
+                                    <local:PackageNotice Title="Modrinth.NetFramework"
+                                                         License="Copyright (c) 2022 Zechiax. Modify by luluxiaoyu.&#xA;Licensed under the MIT License."
+                                                         Url="https://www.nuget.org/packages/Modrinth.NetFramework/"/>
+                                    <local:PackageNotice Title="Downloader"
+                                                         License="Copyright (c) 2021 Behzad Khosravifar.&#xA;Licensed under the MIT License."
+                                                         Url="https://github.com/bezzad/Downloader"/>
+                                    <local:PackageNotice Title="Microsoft.Windows.SDK.Contracts"
+                                                         License="Copyright (c) MICROSOFT SOFTWARE.&#xA;Licensed under the MICROSOFT SOFTWARE LICENSE TERMS."
+                                                         Url="https://www.nuget.org/packages/Microsoft.Windows.SDK.Contracts"/>
+                                    <local:PackageNotice Title="Newtonsoft.Json"
+                                                         License="Copyright (c) 2007 James Newton-King.&#xA;Licensed under the MIT License."
+                                                         Url="https://www.newtonsoft.com/json"/>
+                                    <local:PackageNotice Title="SharpZipLib"
+                                                         License="Copyright © 2000-2018 SharpZipLib Contributors.&#xA;Licensed under the MIT License."
+                                                         Url="https://github.com/icsharpcode/SharpZipLib"/>
+                                    <local:PackageNotice Title="System.Runtime.WindowsRuntime&#xA;System.Runtime.WindowsRuntime.UI.Xaml&#xA;System.ValueTuple&#xA;System.Memory&#xA;Microsoft.NETFrameworkReferenceAssemblies"
+                                                         License="Copyright (c) .NET Foundation and Contributors.&#xA;Licensed under the MIT License."
+                                                         Url="https://github.com/dotnet/runtime"/>
+                                    <local:PackageNotice Title="XAMLTools.MSBuild"
+                                                         License="Copyright (c) 2017 - 2022 Bastian Schmidt.&#xA;Licensed under the MIT License."
+                                                         Url="https://github.com/batzen/XAMLTools"/>
+                                    <local:PackageNotice Title="Microsoft.Terminal.Wpf&#xA;Microsoft.Terminal.Control"
+                                                         License="Copyright (c) Microsoft Corporation. All rights reserved.&#xA;Licensed under the MIT License."
+                                                         Url="https://github.com/microsoft/terminal"/>
+                                    <local:PackageNotice Title="Microsoft.Windows.CsWin32"
+                                                         License="Copyright (c) Microsoft Corporation.&#xA;Licensed under the MIT License."
+                                                         Url="https://github.com/Microsoft/CsWin32"/>
+                                    <local:PackageNotice Title="ConPtyTermEmulatorLib"
+                                                         License="By Mitch Capper(Github)."
+                                                         Url="https://github.com/mitchcapper/ConPtyTermEmulator"/>
+                                    <local:PackageNotice Title="Resource.Embedder"
+                                                         License="Licensed under the MIT License."
+                                                         Url="https://www.nuget.org/packages/Resource.Embedder"/>
+                                    <local:PackageNotice Title="QRCoder"
+                                                         License="Copyright (c) 2013-2018 Raffael Herrmann.&#xA;Licensed under the MIT License."
+                                                         Url="https://github.com/codebude/QRCoder"/>
+                                    <local:PackageNotice Title="Chaos.NaCl"
+                                                         License="Public domain.&#xA;C# port + code by Christian Winnerlein (CodesInChaos)."
+                                                         Url="https://github.com/p3root/Chaos.NaCl"/>
+                                    <local:PackageNotice Title="Material Design Icons"
+                                                         License="By Google.&#xA;Licensed under the Apache License."
+                                                         Url="https://pictogrammers.com/library/mdi/"/>
+                                    <local:PackageNotice Title="MahApps.Metro.IconPacks"
+                                                         License="Copyright (c) MahApps, Jan Karger.&#xA;Licensed under the MIT License."
+                                                         Url="https://github.com/MahApps/MahApps.Metro.IconPacks"/>
+                                    <local:PackageNotice Title="ookii-dialogs-wpf"
+                                                         License="Copyright (c) C. Augusto Proiete 2018-2021.&#xA;Licensed under the BSD 3-Clause License."
+                                                         Url="https://github.com/ookii-dialogs/ookii-dialogs-wpf"/>
+                                    <local:PackageNotice Title="MCSL Java Scanner"
+                                                         License="Copyright (c) 2022-2024 MCSLTeam.&#xA;Original Author: LxHTT &amp; AresConnor &amp; Tigercrl"
+                                                         Url="https://mcsl.com.cn/"/>
+                            </ItemsControl>
+                        </Expander>
+                    </StackPanel>
+                </controls:MagicCard>
+            </StackPanel>
+        </hc:ScrollViewer>
+    </Grid>
 </Page>

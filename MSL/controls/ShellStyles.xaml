@@ -6,6 +6,53 @@
 
     <hcConverter:BorderClipConverter x:Key="ShellBorderClipConverter"/>
 
+    <!-- 页面标题、分区和操作按钮沿用实例列表的间距与字号。 -->
+    <Style x:Key="PageHeaderIcon" TargetType="iconPacks:PackIconMaterial" BasedOn="{StaticResource {x:Type iconPacks:PackIconMaterial}}">
+        <Setter Property="Width" Value="18"/>
+        <Setter Property="Height" Value="18"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0,0,8,0"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+    </Style>
+    <Style x:Key="PageSectionIcon" TargetType="iconPacks:PackIconMaterial" BasedOn="{StaticResource PageHeaderIcon}">
+        <Setter Property="Width" Value="16"/>
+        <Setter Property="Height" Value="16"/>
+    </Style>
+    <Style x:Key="PageActionIcon" TargetType="iconPacks:PackIconMaterial" BasedOn="{StaticResource {x:Type iconPacks:PackIconMaterial}}">
+        <Setter Property="Width" Value="14"/>
+        <Setter Property="Height" Value="14"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="0,0,6,0"/>
+    </Style>
+    <Style x:Key="PageHeaderText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+    </Style>
+    <Style x:Key="PageSectionText" TargetType="TextBlock" BasedOn="{StaticResource PageHeaderText}">
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="PageSecondaryText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="PageBadge" TargetType="Border">
+        <Setter Property="Padding" Value="8,2"/>
+        <Setter Property="Margin" Value="10,0,0,0"/>
+        <Setter Property="CornerRadius" Value="10"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Background" Value="{DynamicResource SecondaryRegionBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+        <Setter Property="TextElement.FontSize" Value="12"/>
+        <Setter Property="TextElement.FontWeight" Value="SemiBold"/>
+    </Style>
+
     <!-- 内容区外框：四角 12px 内凹圆角 + 1px 连续冷调边框，配合右/下 8px 外框留白形成完整悬浮圆角画布 -->
     <Style x:Key="ShellContentContainerStyle" TargetType="Border">
         <Setter Property="CornerRadius" Value="12"/>

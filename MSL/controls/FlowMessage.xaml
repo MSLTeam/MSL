@@ -1,0 +1,92 @@
+<UserControl x:Class="MSL.controls.FlowMessage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             xmlns:langs="clr-namespace:MSL.langs"
+             mc:Ignorable="d" HorizontalAlignment="Center" VerticalAlignment="Top"
+             Margin="12,10,12,0" MaxWidth="460" Focusable="False"
+             AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="{Binding Text, ElementName=Body}">
+    <Grid>
+        <Border CornerRadius="11" Background="{DynamicResource RegionBrush}" IsHitTestVisible="False">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.2" Color="Black"/>
+            </Border.Effect>
+        </Border>
+        <Border CornerRadius="11" BorderThickness="1" BorderBrush="{DynamicResource SecondaryBorderBrush}"
+                Background="{DynamicResource RegionBrush}">
+            <Grid>
+                <Grid Margin="12,9,8,9">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid Width="28" Height="28" VerticalAlignment="Top" Margin="0,0,10,0">
+                        <Ellipse Fill="{Binding Foreground, ElementName=StatusIcon}" Opacity="0.12"/>
+                        <iconPacks:PackIconMaterial x:Name="StatusIcon" Kind="BellOutline" Width="17" Height="17"
+                                                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                    Foreground="{DynamicResource PrimaryBrush}"/>
+                    </Grid>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="Heading" Visibility="Collapsed" FontSize="14" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PrimaryTextBrush}" TextWrapping="Wrap" Margin="0,3,0,5"/>
+                        <ScrollViewer MaxHeight="116" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                      Focusable="False">
+                            <TextBlock x:Name="Body" d:Text="设置已保存" FontSize="13.5" LineHeight="20" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
+                        </ScrollViewer>
+                    </StackPanel>
+                    <Border x:Name="RepeatBadge" Grid.Column="2" Visibility="Collapsed" VerticalAlignment="Center"
+                            Margin="8,0,0,0" Padding="6,2" CornerRadius="9" Background="{DynamicResource SecondaryRegionBrush}">
+                        <TextBlock x:Name="RepeatCount" Foreground="{DynamicResource SecondaryTextBrush}" FontSize="11.5" FontWeight="SemiBold"/>
+                    </Border>
+                    <Button x:Name="DismissButton" Grid.Column="3" Width="28" Height="28" Margin="10,0,0,0" Padding="0"
+                            VerticalAlignment="Top" Cursor="Hand" Click="Dismiss_Click"
+                            ToolTip="{Binding [Close], Source={x:Static langs:LanguageManager.Instance}}"
+                            AutomationProperties.Name="{Binding [Close], Source={x:Static langs:LanguageManager.Instance}}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="HitArea" CornerRadius="6" Background="Transparent">
+                                    <iconPacks:PackIconMaterial Kind="Close" Width="15" Height="15" HorizontalAlignment="Center"
+                                                                VerticalAlignment="Center" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="HitArea" Property="Background" Value="{DynamicResource SideMenuHoverBrush}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsKeyboardFocused" Value="True">
+                                        <Setter TargetName="HitArea" Property="Background" Value="{DynamicResource SideMenuHoverBrush}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="HitArea" Property="Opacity" Value="0.65"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                    <DockPanel x:Name="Actions" Grid.Row="1" Grid.ColumnSpan="4" Visibility="Collapsed" Margin="4,12,4,3">
+                        <TextBlock x:Name="Countdown" VerticalAlignment="Center" Margin="0,0,10,0"
+                                   Foreground="{DynamicResource SecondaryTextBrush}" FontSize="13" FontWeight="SemiBold"/>
+                        <WrapPanel HorizontalAlignment="Right">
+                            <Button x:Name="CancelButton" Height="30" Click="Dismiss_Click" Padding="12,0" Margin="0,0,8,0"/>
+                            <Button x:Name="ConfirmButton" Height="30" Click="Confirm_Click" Padding="12,0" Style="{StaticResource ButtonPrimary}"/>
+                        </WrapPanel>
+                    </DockPanel>
+                </Grid>
+                <Border x:Name="ProgressLine" Height="2" CornerRadius="1" VerticalAlignment="Bottom" Margin="12,0,12,0"
+                        Background="{Binding Foreground, ElementName=StatusIcon}" Opacity="0.8">
+                    <Border.RenderTransform>
+                        <ScaleTransform x:Name="ProgressScale"/>
+                    </Border.RenderTransform>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

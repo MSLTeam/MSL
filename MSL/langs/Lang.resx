@@ -306,34 +306,24 @@
     <value>关于软件（{0}）</value>
   </data>
   <data name="Page_About_MainContent" xml:space="preserve">
-    <value>Minecraft Server Launcher(MSL) Copyright © 2021-2026 By MSLTeam
-本软件与Microsoft、Mojang Studio(Mojang AB)无任何隶属关系
-本软件为开源软件，用户使用本软件从事的任何行为均与开发者无关
-本软件接入的第三方服务，其相关权利归第三方所有
-
-开服器的正常运行离不开下面的下载源/站点，特此感谢：
-CurseForge/Modrinth —— 模组、模组整合包下载源API
-BMCLAPI —— Forge服务端安装文件国内镜像源
-MSLAPI —— MSL自有服务端&amp;运行库镜像源
-以及其他服务端官方和第三方下载源……
-
-同时感谢所有使用MSL的用户，以及给MSL提出过改进建议和Bug的用户
-感谢各位的支持与信任！</value>
+    <value>本软件与 Microsoft、Mojang Studio (Mojang AB) 无任何隶属关系。
+本软件为开源软件，用户使用本软件从事的任何行为均与开发者无关。
+本软件接入的第三方服务，其相关权利归第三方所有。</value>
   </data>
   <data name="Page_About_OpenSource" xml:space="preserve">
     <value>开源（Github）</value>
   </data>
   <data name="Page_About_Package" xml:space="preserve">
-    <value>依赖/包</value>
+    <value>第三方依赖与许可</value>
   </data>
   <data name="Page_About_Sponsor" xml:space="preserve">
-    <value>赞助</value>
+    <value>赞助者</value>
   </data>
   <data name="Page_About_SponsorText" xml:space="preserve">
-    <value>软件制作不易，您的支持就是我们的动力！</value>
+    <value>感谢大家支持 MSL 的开发与维护。</value>
   </data>
   <data name="Page_About_Website" xml:space="preserve">
-    <value>官方网站/文档：https://www.mslmc.cn/</value>
+    <value>官方网站</value>
   </data>
   <data name="Page_FrpcPage_Close" xml:space="preserve">
     <value>关闭内网映射</value>
@@ -512,52 +502,52 @@ MSLAPI —— MSL自有服务端&amp;运行库镜像源
     <value>输入需要自启动Frpc的ID（ID在方括号内，使用半角逗号分隔和结尾）：</value>
   </data>
   <data name="Page_SettingsPage_AS_ALF_AvailableList" xml:space="preserve">
-    <value>映射列表：</value>
+    <value>可用映射</value>
   </data>
   <data name="Page_SettingsPage_AS_ALF_AutoLaunchList" xml:space="preserve">
-    <value>启动列表：</value>
+    <value>启动列表</value>
   </data>
   <data name="Page_SettingsPage_AS_ALS_AutoLaunchServers" xml:space="preserve">
-    <value>启动列表：</value>
+    <value>启动列表</value>
   </data>
   <data name="Page_SettingsPage_AS_ALS_ServerList" xml:space="preserve">
-    <value>服务器列表：</value>
+    <value>可用服务器</value>
   </data>
   <data name="Page_SettingsPage_AS_ARASL_RecordPlayers" xml:space="preserve">
-    <value>记录玩家功能</value>
+    <value>开服时记录玩家信息</value>
   </data>
   <data name="Page_SettingsPage_AS_ARASL_ShowSysOccupation" xml:space="preserve">
-    <value>显示占用功能</value>
+    <value>开服时显示系统占用</value>
   </data>
   <data name="Page_SettingsPage_AS_AutoLaunchFrpc" xml:space="preserve">
-    <value>启动软件时自动运行Frpc隧道</value>
+    <value>启动 MSL 时自动运行映射</value>
   </data>
   <data name="Page_SettingsPage_AS_AutoLaunchServer" xml:space="preserve">
-    <value>启动软件时自动运行服务器</value>
+    <value>启动 MSL 时自动开启服务器</value>
   </data>
   <data name="Page_SettingsPage_AS_AutoRunAtServerLaunched" xml:space="preserve">
     <value>开服时自动开启</value>
   </data>
   <data name="Page_SettingsPage_AS_AutoRunAtStartup" xml:space="preserve">
-    <value>开机自动启动MSL：</value>
+    <value>开机自动启动 MSL</value>
   </data>
   <data name="Page_SettingsPage_AS_AutoUpdate" xml:space="preserve">
-    <value>遇到更新时自动更新MSL：</value>
+    <value>自动更新 MSL</value>
   </data>
   <data name="Page_SettingsPage_Card_AutomationSettings" xml:space="preserve">
-    <value>自动化选项</value>
+    <value>自动化</value>
   </data>
   <data name="Page_SettingsPage_Card_ChangeFunctions" xml:space="preserve">
-    <value>功能调整</value>
+    <value>常规</value>
   </data>
   <data name="Page_SettingsPage_Card_DeviceInfo" xml:space="preserve">
-    <value>设备信息</value>
+    <value>设备与重置</value>
   </data>
   <data name="Page_SettingsPage_Card_SkinSettings" xml:space="preserve">
-    <value>皮肤选项</value>
+    <value>外观</value>
   </data>
   <data name="Page_SettingsPage_CF_AddDownloadTask" xml:space="preserve">
-    <value>添加下载任务：</value>
+    <value>添加下载任务</value>
   </data>
   <data name="Page_SettingsPage_CF_BasicFunction" xml:space="preserve">
     <value>基础功能：</value>
@@ -566,10 +556,10 @@ MSLAPI —— MSL自有服务端&amp;运行库镜像源
     <value>检查更新</value>
   </data>
   <data name="Page_SettingsPage_CF_BF_MSLTips" xml:space="preserve">
-    <value>MSL提示：</value>
+    <value>MSL 提示</value>
   </data>
   <data name="Page_SettingsPage_CF_BF_NotifyIcon" xml:space="preserve">
-    <value>托盘图标：</value>
+    <value>显示托盘图标</value>
   </data>
   <data name="Page_SettingsPage_CF_BF_RecoveryBtn" xml:space="preserve">
     <value>恢复默认设置</value>
@@ -578,19 +568,19 @@ MSLAPI —— MSL自有服务端&amp;运行库镜像源
     <value>软件文档</value>
   </data>
   <data name="Page_SettingsPage_CF_DownloadThread" xml:space="preserve">
-    <value>下载线程（默认为4，建议不超过16）：</value>
+    <value>下载线程数（默认 4，建议不超过 16）</value>
   </data>
   <data name="Page_SettingsPage_CF_Language" xml:space="preserve">
-    <value>语言（Language）：</value>
+    <value>界面语言</value>
   </data>
   <data name="Page_SettingsPage_CF_OpenTaskManager" xml:space="preserve">
-    <value>打开任务列表</value>
+    <value>下载任务</value>
   </data>
   <data name="Page_SettingsPage_DI_CopyDID" xml:space="preserve">
     <value>复制设备ID</value>
   </data>
   <data name="Page_SettingsPage_DI_DeviceID" xml:space="preserve">
-    <value>设备ID：</value>
+    <value>设备 ID</value>
   </data>
   <data name="Page_SettingsPage_DI_Tips1" xml:space="preserve">
     <value>设备ID是MSL开发团队追踪MSL发生意外错误的重要依据，需要时请提供给我们！</value>
@@ -599,13 +589,13 @@ MSLAPI —— MSL自有服务端&amp;运行库镜像源
     <value>每台设备的设备ID是唯一的（仅当重装系统/切换用户会变化）</value>
   </data>
   <data name="Page_SettingsPage_SS_Background" xml:space="preserve">
-    <value>背景：</value>
+    <value>背景图片</value>
   </data>
   <data name="Page_SettingsPage_SS_BI_ChangeBackImg" xml:space="preserve">
-    <value>更改背景图片</value>
+    <value>更换图片</value>
   </data>
   <data name="Page_SettingsPage_SS_BI_DelBackImg" xml:space="preserve">
-    <value>清除背景图片</value>
+    <value>清除图片</value>
   </data>
   <data name="Page_SettingsPage_SS_BlueSkinBtn" xml:space="preserve">
     <value>蓝色皮肤（默认）</value>
@@ -628,11 +618,8 @@ MSLAPI —— MSL自有服务端&amp;运行库镜像源
   <data name="Page_SettingsPage_SS_RedSkinBtn" xml:space="preserve">
     <value>红色皮肤</value>
   </data>
-  <data name="Page_SettingsPage_SS_SemitransparentTitle" xml:space="preserve">
-    <value>半透明标题栏</value>
-  </data>
   <data name="Page_SettingsPage_SS_ThemeColor" xml:space="preserve">
-    <value>主题颜色：</value>
+    <value>主题颜色</value>
   </data>
   <data name="Page_SettingsPage_SS_UseSysTheme" xml:space="preserve">
     <value>使用系统样式</value>
@@ -880,7 +867,7 @@ MSLAPI —— MSL自有服务端&amp;运行库镜像源
     <value>我不确定QWQ</value>
   </data>
   <data name="SettingsPage_CloseWindowHint" xml:space="preserve">
-    <value>服务器运行窗口关闭时的运行提示: </value>
+    <value>关闭服务器运行窗口时提示</value>
   </data>
   <data name="SettingsPage_PickColor" xml:space="preserve">
     <value>点击选色</value>
@@ -889,19 +876,19 @@ MSLAPI —— MSL自有服务端&amp;运行库镜像源
     <value>使用云母效果</value>
   </data>
   <data name="SettingsPage_LogColor" xml:space="preserve">
-    <value>终端日志颜色：</value>
+    <value>日志颜色</value>
   </data>
   <data name="SettingsPage_Reset" xml:space="preserve">
     <value>重置</value>
   </data>
   <data name="SettingsPage_LogFont" xml:space="preserve">
-    <value>终端日志字体：</value>
+    <value>日志字体</value>
   </data>
   <data name="SettingsPage_SysDefault" xml:space="preserve">
     <value>系统默认</value>
   </data>
   <data name="SettingsPage_LogFontSize" xml:space="preserve">
-    <value>终端日志字号：</value>
+    <value>字号</value>
   </data>
   <data name="SettingsPage_Apply" xml:space="preserve">
     <value>应用</value>
@@ -1432,15 +1419,13 @@ MSLAPI —— MSL自有服务端&amp;运行库镜像源
     <value>检测到您配置了外置登录且关闭了正版验证，这样做是无效的！！！请您打开正版验证！！！</value>
   </data>
   <data name="SR_RestartConfirmMsg" xml:space="preserve">
-    <value>服务器已关闭。倒计时结束后将自动重启，
-您也可以提前点击按钮操作。</value>
+    <value>倒计时结束后将自动重启。关闭提示可取消本次重启。</value>
   </data>
   <data name="SR_RestartConfirmTitle" xml:space="preserve">
     <value>服务器已关闭，将自动重启。</value>
   </data>
   <data name="SR_RestartAutoTitle" xml:space="preserve">
-    <value>服务器已关闭。倒计时结束后将自动重启，
-您也可以提前点击按钮操作。</value>
+    <value>服务器已关闭</value>
   </data>
   <data name="SR_RestartNow" xml:space="preserve">
     <value>立即重启</value>
@@ -2335,7 +2320,7 @@ AI日志分析入口：服务器控制台的更多操作栏，或"更多功能"�
 如需正常使用外置登录+命令行开服，请先在MSL内正常开服一次！</value>
   </data>
   <data name="Page_About_Contributors" xml:space="preserve">
-    <value>项目贡献者 (Contributors)</value>
+    <value>项目贡献者</value>
   </data>
   <data name="Page_About_Thanks" xml:space="preserve">
     <value>致谢与支持 (Stargazers)</value>
@@ -2344,13 +2329,13 @@ AI日志分析入口：服务器控制台的更多操作栏，或"更多功能"�
     <value>感谢以下小伙伴为 MSL 点亮的星星！每一次 Star 都是对开源项目最大的鼓励。</value>
   </data>
   <data name="Page_About_GitHubStar" xml:space="preserve">
-    <value>觉得好用？欢迎去 GitHub 留个脚印：</value>
+    <value>喜欢 MSL？欢迎在 GitHub 上点亮 Star</value>
   </data>
   <data name="Page_About_LoadMore" xml:space="preserve">
     <value>查看更多...</value>
   </data>
   <data name="Page_About_OpenSourceRepo" xml:space="preserve">
-    <value>项目开源仓库 (Github)</value>
+    <value>开源仓库与许可</value>
   </data>
   <data name="Page_FrpcList_MyInfo" xml:space="preserve">
     <value>我的MSL Frp信息</value>
@@ -3852,5 +3837,58 @@ ID: {1} 远程端口: {2}</value>
   </data>
   <data name="Frp_ConfirmDeleteBtn" xml:space="preserve">
     <value>确定删除</value>
+  </data>
+  <data name="Page_Home_NewServer" xml:space="preserve">
+    <value>新建服务器</value>
+  </data>
+  <data name="Page_Home_QuickStart" xml:space="preserve">
+    <value>快速启动</value>
+  </data>
+  <data name="Page_Home_NoServers" xml:space="preserve">
+    <value>还没有服务器</value>
+  </data>
+  <data name="Page_About_Support" xml:space="preserve">
+    <value>爱发电赞助</value>
+  </data>
+  <data name="Page_About_GoldRole" xml:space="preserve">
+    <value>金牌赞助者</value>
+  </data>
+  <data name="Page_About_SponsorRole" xml:space="preserve">
+    <value>赞助者</value>
+  </data>
+  <data name="Page_About_Founder" xml:space="preserve">
+    <value>MSL 创始人、开发者</value>
+  </data>
+  <data name="Page_About_Developer" xml:space="preserve">
+    <value>MSL 开发者</value>
+  </data>
+  <data name="Page_About_ContributorFrp" xml:space="preserve">
+    <value>ME Frp 与 Java 扫描算法</value>
+  </data>
+  <data name="Page_About_CreditsTitle" xml:space="preserve">
+    <value>特别鸣谢</value>
+  </data>
+  <data name="Page_About_Credits" xml:space="preserve">
+    <value>感谢以下站点和其他官方及第三方下载源为 MSL 提供支持。
+CurseForge / Modrinth — 模组和整合包下载 API
+BMCLAPI — Forge 服务端安装文件国内镜像
+MSLAPI — MSL 服务端与运行库镜像
+
+感谢每一位使用 MSL、提出改进建议或反馈问题的用户！</value>
+  </data>
+  <data name="SettingsPage_Downloads" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="SettingsPage_AddToStartup" xml:space="preserve">
+    <value>加入启动列表</value>
+  </data>
+  <data name="SettingsPage_RemoveFromStartup" xml:space="preserve">
+    <value>移出启动列表</value>
+  </data>
+  <data name="SettingsPage_Terminal" xml:space="preserve">
+    <value>终端日志</value>
+  </data>
+  <data name="SettingsPage_ResetTitle" xml:space="preserve">
+    <value>重置设置</value>
   </data>
 </root>

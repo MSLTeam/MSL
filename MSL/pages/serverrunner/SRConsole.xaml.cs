@@ -227,21 +227,21 @@ namespace MSL.pages.serverrunner
                     {
                         if (_serverService != null)
                         {
-                            MagicFlowMsg.ShowMessage(LanguageManager.Instance["SR_ServerRestarting"], type: 1);
+                            MagicFlowMsg.ShowMessage(LanguageManager.Instance["SR_ServerRestarting"], type: 1, panel: _parent);
                             _parent.LaunchServer();
                         }
                     }
                     else
                     {
                         // 用户主动取消
-                        MagicFlowMsg.ShowMessage(LanguageManager.Instance["SR_RestartCancelled"], type: 3);
+                        MagicFlowMsg.ShowMessage(LanguageManager.Instance["SR_RestartCancelled"], type: 3, panel: _parent);
                     }
                 },
                 waitSeconds: 5,
                 titleText: LanguageManager.Instance["SR_RestartAutoTitle"],
                 confirmText: LanguageManager.Instance["SR_RestartNow"],
                 cancelText: LanguageManager.Instance["SR_RestartCancel"],
-                container: _parent.GrowlPanel
+                container: _parent.FlowMessagePanel
             );
         }
 

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Net;
 using System.Windows;
-using System.Windows.Media.Imaging;
 using Newtonsoft.Json.Linq;
 using System.Windows.Controls;
 using MSL.utils;
@@ -24,27 +23,18 @@ namespace MSL.pages
 
         public string DisplayAmount => $"¥{Amount:0.##}";
         public bool HasSlogan => IsGold && !string.IsNullOrWhiteSpace(Slogan);
-        public Visibility SloganVisibility => HasSlogan ? Visibility.Visible : Visibility.Collapsed;
-        public Visibility RoleTextVisibility => !HasSlogan ? Visibility.Visible : Visibility.Collapsed;
-        public string RoleText => IsGold ? "金牌赞助者" : "赞助者";
     }
 
-    public class SponsorTemplateSelector : DataTemplateSelector
+    public class PackageNotice
     {
-        public DataTemplate GoldTemplate { get; set; }
-        public DataTemplate NormalTemplate { get; set; }
-
-        public override DataTemplate SelectTemplate(object item, DependencyObject container)
-        {
-            if (item is SponsorItem sponsor && sponsor.IsGold)
-                return GoldTemplate;
-            return NormalTemplate;
-        }
+        public string Title { get; set; }
+        public string License { get; set; }
+        public string Url { get; set; }
     }
 
     public partial class About : Page
     {
-        private bool isInit = false;
+        private bool _loadingSponsors;
 
         public class Stargazer
         {
@@ -70,62 +60,36 @@ namespace MSL.pages
             StarsItemsControl.ItemsSource = _displayStars;
             ContributorsItemsControl.ItemsSource = _contributors;
             SponsorsItemsControl.ItemsSource = _sponsors;
-            this.Unloaded += About_Unloaded;
-        }
-
-        private void About_Unloaded(object sender, RoutedEventArgs e)
-        {
-            _displayStars.Clear();
-            _allStars.Clear();
-            _contributors.Clear();
-            _sponsors.Clear();
-
-            // 清除 WPF 图片缓存
-            BitmapImage dummy = new BitmapImage();
-            dummy.BeginInit();
-            dummy.UriSource = null;
-            dummy.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
-            dummy.CacheOption = BitmapCacheOption.None;
-            // 不 EndInit，直接丢弃，只是为了触发缓存清理时机
-
-            GC.Collect();
+            VersionText.Text = "v" + typeof(About).Assembly.GetName().Version;
         }
 
         private void Page_Loaded(object sender, RoutedEventArgs e)
         {
-            if (isInit)
-            {
-                LoadSponsorsDataAsync();
-                return;
-            }
-            isInit = true;
+            // 页面会被主窗口复用，切换语言后重新生成贡献者说明。
             LoadContributorsData();
             LoadSponsorsDataAsync();
-            AbortSoftwareCard.Title = string.Format(
-                LanguageManager.Instance["Page_About_AboutMSL"],
-                ConfigStore.MSLVersion.ToString());
-            // 致谢与支持卡片已完全隐藏，不再请求 Stars API（保留下方相关方法与数据结构）
         }
 
         private void LoadContributorsData()
         {
+            _contributors.Clear();
             _contributors.Add(new Contributor
             {
                 User = "Weheal",
                 AvatarUrl = "https://avatars.githubusercontent.com/u/77955152?v=4",
-                Description = "🌟MSL开发者/创始人"
+                Description = LanguageManager.Instance["Page_About_Founder"]
             });
             _contributors.Add(new Contributor
             {
                 User = "xiaoyu",
                 AvatarUrl = "https://avatars.githubusercontent.com/u/58876608?v=4",
-                Description = "🌟MSL开发者"
+                Description = LanguageManager.Instance["Page_About_Developer"]
             });
             _contributors.Add(new Contributor
             {
                 User = "LxHTT",
                 AvatarUrl = "https://avatars.githubusercontent.com/u/98154001?v=4",
-                Description = "ME Frp 部分代码 & Java扫描算法"
+                Description = LanguageManager.Instance["Page_About_ContributorFrp"]
             });
         }
 
@@ -193,6 +157,8 @@ namespace MSL.pages
 
         private async void LoadSponsorsDataAsync()
         {
+            if (_loadingSponsors) return;
+            _loadingSponsors = true;
             try
             {
                 HttpResponse response = await HttpService.GetAsync("https://user.mslmc.net/api/sponsor/public", headerUAMode: 2);
@@ -243,6 +209,10 @@ namespace MSL.pages
             catch (Exception ex)
             {
                 LogHelper.Write.Error($"获取赞助者列表异常: {ex.Message}");
+            }
+            finally
+            {
+                _loadingSponsors = false;
             }
         }
 

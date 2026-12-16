@@ -1,214 +1,429 @@
 <Page x:Class="MSL.pages.SettingsPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:hc="https://handyorg.github.io/handycontrol"
-      xmlns:lang="clr-namespace:MSL.langs"
-      xmlns:local="clr-namespace:MSL.pages"
+      xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
       xmlns:controls="clr-namespace:MSL.controls"
-      mc:Ignorable="d" d:DesignHeight="1000" d:DesignWidth="750" Style="{StaticResource AnimationPage}"
-      Title="SettingsPage" Loaded="Page_Loaded">
+      xmlns:langs="clr-namespace:MSL.langs"
+      mc:Ignorable="d" d:DesignHeight="580" d:DesignWidth="840"
+      Style="{StaticResource AnimationPage}" Title="SettingsPage" Loaded="Page_Loaded">
     <Page.Resources>
-        <controls:StringConcatConverter x:Key="StringConcatConverter"/>
+        <!-- 同一列对齐开关和输入框，长标签在左栏内换行。 -->
+        <Style x:Key="SettingRow" TargetType="HeaderedContentControl">
+            <Setter Property="MinHeight" Value="42"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="HeaderedContentControl">
+                        <Grid Margin="0,5">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{TemplateBinding Header}" Foreground="{DynamicResource PrimaryTextBrush}"
+                                       FontSize="13.5" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                            <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SettingsTab" TargetType="TabItem">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Panel" Cursor="Hand" CornerRadius="6" BorderThickness="1" Background="Transparent" MinHeight="34">
+                            <ContentPresenter ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Panel" Property="Background" Value="{DynamicResource SideMenuHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Panel" Property="Background" Value="{DynamicResource RegionBrush}"/>
+                                <Setter TargetName="Panel" Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SettingsDivider" TargetType="Border">
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource ShellDividerBrush}"/>
+        </Style>
     </Page.Resources>
-    <controls:MagicScrollViewer>
-        <controls:MagicScrollViewer.Resources>
-            <ResourceDictionary>
-                <Style TargetType="Label">
-                    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
-                    <Setter Property="Background" Value="Transparent"/>
-                    <Setter Property="BorderBrush" Value="Transparent"/>
-                    <Setter Property="HorizontalAlignment" Value="Left"/>
-                    <Setter Property="VerticalAlignment" Value="Top"/>
-                    <Setter Property="FontSize" Value="14"/>
-                </Style>
-            </ResourceDictionary>
-        </controls:MagicScrollViewer.Resources>
-        <controls:MagicCard Title="{Binding [Page_SettingsPage_Card_ChangeFunctions],Source={x:Static lang:LanguageManager.Instance}}" Margin="0,10,0,0">
-            <StackPanel>
-                <Grid Margin="0,-5,0,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition/>
-                    </Grid.ColumnDefinitions>
-                    <Label Grid.Column="0" Content="{Binding [Page_SettingsPage_CF_BasicFunction],Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center"/>
-                    <WrapPanel Orientation="Horizontal" Grid.Column="1">
-                        <Button Name="setdefault" Margin="5" Content="{Binding [Page_SettingsPage_CF_BF_RecoveryBtn],Source={x:Static lang:LanguageManager.Instance}}" Height="32" FontSize="14" Click="setdefault_Click" />
-                        <Button Name="WikiButton" Margin="5" Content="{Binding [Page_SettingsPage_CF_BF_SoftwareWiki],Source={x:Static lang:LanguageManager.Instance}}" Height="32" FontSize="14" Click="WikiButton_Click"/>
-                        <Button x:Name="checkUpdateBtn" Margin="5" Content="{Binding [Page_SettingsPage_CF_BF_CheckUpdate],Source={x:Static lang:LanguageManager.Instance}}" Height="32" Style="{StaticResource ButtonPrimary}" FontSize="14" Click="checkUpdateBtn_Click"/>
-                    </WrapPanel>
-                </Grid>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                    <Label Grid.Column="0" Content="{Binding [Page_SettingsPage_CF_Language],Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center"/>
-                    <ComboBox x:Name="ChangeLanguage" Height="32" FontSize="14" Margin="5,0,0,0" SelectionChanged="ChangeLanguage_SelectionChanged">
-                        <ComboBoxItem Content="简体中文"/>
-                        <ComboBoxItem Content="English"/>
-                    </ComboBox>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <controls:MagicCard Padding="16,12" Margin="0,0,0,10">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <iconPacks:PackIconMaterial Kind="CogOutline" Style="{StaticResource PageHeaderIcon}"/>
+                    <TextBlock Text="{Binding [MainWindow_Menu_Setting], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageHeaderText}"/>
                 </StackPanel>
-                <StackPanel Margin="0,0,0,15" Orientation="Horizontal">
-                    <Label Grid.Column="0" Content="{Binding [Page_SettingsPage_CF_BF_NotifyIcon],Source={x:Static lang:LanguageManager.Instance}}" Margin="0,0,10,0"/>
-                    <ToggleButton Name="notifyIconbtn" Style="{StaticResource ToggleButtonSwitch.Content}" HorizontalAlignment="Left" VerticalAlignment="Center" Click="notifyIconbtn_Click"/>
-                </StackPanel>
-                <StackPanel Margin="0,0,0,15" Orientation="Horizontal">
-                    <Label Grid.Column="0" Content="{Binding [Page_SettingsPage_CF_BF_MSLTips],Source={x:Static lang:LanguageManager.Instance}}" Margin="0,0,10,0"/>
-                    <ToggleButton Name="MSLTips" IsChecked="True" Style="{StaticResource ToggleButtonSwitch.Content}" HorizontalAlignment="Left" VerticalAlignment="Center" Click="MSLTips_Click"/>
-                </StackPanel>
-                <StackPanel Margin="0,0,0,15" Orientation="Horizontal">
-                    <Label Grid.Column="0" Content="{Binding [SettingsPage_CloseWindowHint],Source={x:Static lang:LanguageManager.Instance}}" Margin="0,0,10,0"/>
-                    <ToggleButton Name="CloseWindowDialog" IsChecked="True" Style="{StaticResource ToggleButtonSwitch.Content}" HorizontalAlignment="Left" VerticalAlignment="Center" Click="CloseWindowDialog_Click"/>
-                </StackPanel>
-                <Grid Margin="0,0,0,15">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <Label Grid.Column="0" Content="{Binding [Page_SettingsPage_CF_DownloadThread],Source={x:Static lang:LanguageManager.Instance}}"/>
-                    <TextBox Grid.Column="1" Name="downthreadCount" Text="4" FontSize="14"/>
-                    <Button Grid.Column="2" Name="mulitDownthread" Content="{Binding [_Done],Source={x:Static lang:LanguageManager.Instance}}" MinWidth="60" Click="mulitDownthread_Click" />
-                </Grid>
-                <Grid Margin="0,0,0,5">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <Label Grid.Column="0" Content="{Binding [Page_SettingsPage_CF_AddDownloadTask],Source={x:Static lang:LanguageManager.Instance}}"/>
-                    <TextBox Grid.Column="1" Name="DownloadUrl" Text="" FontSize="14"/>
-                    <Button Grid.Column="2" Name="AddDownloadTask" Content="{Binding [_Done],Source={x:Static lang:LanguageManager.Instance}}" MinWidth="60" Click="AddDownloadTask_Click" />
-                    <Button Grid.Column="3" Name="OpenDownloadManager" Content="{Binding [Page_SettingsPage_CF_OpenTaskManager],Source={x:Static lang:LanguageManager.Instance}}" MinWidth="60" Click="OpenDownloadManager_Click" />
-                </Grid>
-            </StackPanel>
-        </controls:MagicCard>
-        <controls:MagicCard Title="{Binding [Page_SettingsPage_Card_AutomationSettings],Source={x:Static lang:LanguageManager.Instance}}">
-            <StackPanel>
-                <StackPanel Margin="0,0,0,5">
-                    <Expander FontSize="14" Header="{Binding [Page_SettingsPage_AS_AutoLaunchServer],Source={x:Static lang:LanguageManager.Instance}}">
-                        <StackPanel Margin="10,10,10,0">
-                            <ToggleButton Name="openserversOnStart" Style="{StaticResource ToggleButtonSwitch.Content}" HorizontalAlignment="Left" VerticalAlignment="Center" Click="openserversOnStart_Click" />
-                            <Grid Margin="0,5,200,0" Height="150">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition/>
-                                </Grid.ColumnDefinitions>
-                                <Label Grid.Column="0" Content="{Binding [Page_SettingsPage_AS_ALS_ServerList],Source={x:Static lang:LanguageManager.Instance}}"/>
-                                <ListBox Grid.Column="0" x:Name="ServersList" Margin="0,30,5,0"/>
-                                <Button Grid.Column="1" x:Name="TransferOut" hc:IconElement.Geometry="{StaticResource LeftGeometry}" Margin="0,0,0,10" Click="TransferOut_Click"/>
-                                <Button Grid.Column="1" x:Name="TransferIn" hc:IconElement.Geometry="{StaticResource RightGeometry}" Margin="0,50,0,0" Click="TransferIn_Click"/>
-                                <Label Grid.Column="2" Content="{Binding [Page_SettingsPage_AS_ALS_AutoLaunchServers],Source={x:Static lang:LanguageManager.Instance}}"/>
-                                <ListBox Grid.Column="2" x:Name="AutoStartServers" Margin="5,30,0,0"/>
-                            </Grid>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="WikiButton" Margin="0,0,8,0" Click="WikiButton_Click" Height="32" Padding="12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="BookOpenPageVariantOutline" Style="{StaticResource PageActionIcon}"/>
+                            <TextBlock Text="{Binding [Page_SettingsPage_CF_BF_SoftwareWiki], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
                         </StackPanel>
-                    </Expander>
-                    <hc:Divider Margin="0,10,0,10"/>
-                    <Expander FontSize="14" Header="{Binding [Page_SettingsPage_AS_AutoLaunchFrpc],Source={x:Static lang:LanguageManager.Instance}}">
-                        <StackPanel Margin="10,10,10,0">
-                            <ToggleButton Name="openfrpOnStart" Style="{StaticResource ToggleButtonSwitch.Content}" HorizontalAlignment="Left" VerticalAlignment="Center" Click="openfrpOnStart_Click"/>
-                            <Grid Margin="0,5,200,0" Height="150">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition/>
-                                </Grid.ColumnDefinitions>
-                                <Label Grid.Column="0" Content="{Binding [Page_SettingsPage_AS_ALF_AvailableList],Source={x:Static lang:LanguageManager.Instance}}"/>
-                                <ListBox Grid.Column="0" x:Name="FrpcAvailableList" Margin="0,30,5,0"/>
-                                <Button Grid.Column="1" x:Name="TransferFrpcOut" hc:IconElement.Geometry="{StaticResource LeftGeometry}" Margin="0,0,0,10" Click="TransferFrpcOut_Click"/>
-                                <Button Grid.Column="1" x:Name="TransferFrpcIn" hc:IconElement.Geometry="{StaticResource RightGeometry}" Margin="0,50,0,0" Click="TransferFrpcIn_Click"/>
-                                <Label Grid.Column="2" Content="{Binding [Page_SettingsPage_AS_ALF_AutoLaunchList],Source={x:Static lang:LanguageManager.Instance}}"/>
-                                <ListBox Grid.Column="2" x:Name="AutoStartFrpcList" Margin="5,30,0,0"/>
-                            </Grid>
+                    </Button>
+                    <Button x:Name="checkUpdateBtn" Click="checkUpdateBtn_Click" Style="{StaticResource ButtonPrimary}" Height="32" Padding="12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="Update" Style="{StaticResource PageActionIcon}"/>
+                            <TextBlock Text="{Binding [Page_SettingsPage_CF_BF_CheckUpdate], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
                         </StackPanel>
-                    </Expander>
-                    <hc:Divider Margin="0,10,0,10"/>
-                    <Expander FontSize="14" Header="{Binding [Page_SettingsPage_AS_AutoRunAtServerLaunched],Source={x:Static lang:LanguageManager.Instance}}">
-                        <StackPanel Orientation="Horizontal" Margin="10,10,10,0">
-                            <ToggleButton x:Name="autoGetPlayerInfo" Margin="0,0,30,0" Style="{StaticResource ToggleButtonSwitch}" VerticalAlignment="Center" Click="autoGetPlayerInfo_Click" Content="{Binding [Page_SettingsPage_AS_ARASL_RecordPlayers],Source={x:Static lang:LanguageManager.Instance}}"/>
-                            <ToggleButton x:Name="autoGetServerInfo" Style="{StaticResource ToggleButtonSwitch}" VerticalAlignment="Center" Click="autoGetServerInfo_Click" Content="{Binding [Page_SettingsPage_AS_ARASL_ShowSysOccupation],Source={x:Static lang:LanguageManager.Instance}}"/>
-                        </StackPanel>
-                    </Expander>
+                    </Button>
                 </StackPanel>
-                <hc:Divider Margin="0,10,0,10"/>
-                <StackPanel Orientation="Horizontal">
-                    <Label Content="{Binding [Page_SettingsPage_AS_AutoRunAtStartup],Source={x:Static lang:LanguageManager.Instance}}" Margin="0,0,10,0"/>
-                    <ToggleButton x:Name="autoRunApp" Style="{StaticResource ToggleButtonSwitch}" VerticalAlignment="Center" Click="autoRunApp_Click" Margin="0,0,30,0"/>
-                </StackPanel>
-                <hc:Divider Margin="0,10,0,10"/>
-                <StackPanel Orientation="Horizontal">
-                    <Label Content="{Binding [Page_SettingsPage_AS_AutoUpdate],Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <ToggleButton x:Name="autoUpdateApp" Style="{StaticResource ToggleButtonSwitch}" VerticalAlignment="Center" Click="autoUpdateApp_Click"/>
-                </StackPanel>
-            </StackPanel>
+            </DockPanel>
         </controls:MagicCard>
-        <controls:MagicCard Title="{Binding [Page_SettingsPage_Card_SkinSettings],Source={x:Static lang:LanguageManager.Instance}}">
-            <StackPanel>
-                <StackPanel.Resources>
-                    <ResourceDictionary>
-                        <Style TargetType="RadioButton" BasedOn="{StaticResource RadioButtonBaseStyle}">
-                            <Setter Property="HorizontalAlignment" Value="Left"/>
-                            <Setter Property="VerticalAlignment" Value="Top"/>
-                            <Setter Property="IsEnabled" Value="False"/>
-                        </Style>
-                    </ResourceDictionary>
-                </StackPanel.Resources>
-                <WrapPanel Orientation="Horizontal" Margin="0,0,0,10">
-                    <Label Content="{Binding [Page_SettingsPage_SS_ThemeColor],Source={x:Static lang:LanguageManager.Instance}}" Margin="0,0,10,0"/>
-                    <ToggleButton x:Name="autoSetTheme" Margin="0,0,20,0" Style="{StaticResource ToggleButtonSwitch}" VerticalAlignment="Center" Click="autoSetTheme_Click" IsChecked="True" Content="{Binding [Page_SettingsPage_SS_UseSysTheme],Source={x:Static lang:LanguageManager.Instance}}" Height="25"/>
-                    <Button x:Name="ChangeSkinColor" Margin="0,0,20,0" Content="{Binding [SettingsPage_PickColor],Source={x:Static lang:LanguageManager.Instance}}" Click="ChangeSkinColor_Click" IsEnabled="False"/>
-                    <ToggleButton x:Name="darkTheme" Margin="0,0,20,0" Style="{StaticResource ToggleButtonSwitch}" VerticalAlignment="Center" Click="darkTheme_Click" IsEnabled="False" Content="{Binding [Page_SettingsPage_SS_DarkTheme],Source={x:Static lang:LanguageManager.Instance}}" Height="25"/>
-                    <ToggleButton x:Name="semitransparentTitle" Style="{StaticResource ToggleButtonSwitch}" VerticalAlignment="Center" Content="{Binding [Page_SettingsPage_SS_SemitransparentTitle],Source={x:Static lang:LanguageManager.Instance}}" Height="25" Click="semitransparentTitle_Click"/>
-                </WrapPanel>
-                
-                <WrapPanel Orientation="Horizontal" Margin="0,0,0,5">
-                    <Label Content="{Binding [Page_SettingsPage_SS_Background],Source={x:Static lang:LanguageManager.Instance}}" Margin="0,0,10,0"/>
-                    <ToggleButton x:Name="UseMicaEffect" Content="{Binding [SettingsPage_UseMica],Source={x:Static lang:LanguageManager.Instance}}" Margin="0,0,10,0" Style="{StaticResource ToggleButtonSwitch}" Click="UseMicaEffect_Click"/>
-                    <Button x:Name="changeBackImg" Margin="0,0,10,0" Content="{Binding [Page_SettingsPage_SS_BI_ChangeBackImg],Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Click="changeBackImg_Click"/>
-                    <Button x:Name="delBackImg" Margin="0,0,10,0" Content="{Binding [Page_SettingsPage_SS_BI_DelBackImg],Source={x:Static lang:LanguageManager.Instance}}" VerticalAlignment="Center" Click="delBackImg_Click"/>
-                    <Button x:Name="WesternEgg" Content="{Binding [Page_SettingsPage_SS_WesternEgg],Source={x:Static lang:LanguageManager.Instance}}" Style="{StaticResource ButtonDanger}" HorizontalAlignment="Left" VerticalAlignment="Center" Click="WesternEgg_Click" MinWidth="100"/>
-                </WrapPanel>
-                <hc:UniformSpacingPanel Orientation="Horizontal" Spacing="5" Margin="0,0,0,5">
-                    <Label Content="{Binding [SettingsPage_LogColor],Source={x:Static lang:LanguageManager.Instance}}" Margin="0,0,10,0"/>
-                    <ComboBox x:Name="LogForeTypeCombo">
-                        <ComboBoxItem Content="INFO" IsSelected="True"/>
-                        <ComboBoxItem Content="WARN"/>
-                        <ComboBoxItem Content="ERROR"/>
-                        <ComboBoxItem Content="HIGHLIGHT"/>
-                    </ComboBox>
-                    <Button x:Name="ChangeLogForeColor" Content="{Binding [SettingsPage_PickColor],Source={x:Static lang:LanguageManager.Instance}}" Click="ChangeLogForeColor_Click"/>
-                    <Button x:Name="RestoreLogForeColor" Content="{Binding [SettingsPage_Reset],Source={x:Static lang:LanguageManager.Instance}}" Click="RestoreLogForeColor_Click"/>
-                </hc:UniformSpacingPanel>
-                <hc:UniformSpacingPanel Orientation="Horizontal" Spacing="5" Margin="0,0,0,5">
-                    <Label Content="{Binding [SettingsPage_LogFont],Source={x:Static lang:LanguageManager.Instance}}" Margin="0,0,10,0"/>
-                    <ComboBox x:Name="LogFontCombo" hc:InfoElement.Placeholder="{Binding [SettingsPage_SysDefault],Source={x:Static lang:LanguageManager.Instance}}" Style="{StaticResource ComboBoxExtend}"/>
-                    <Label Content="{Binding [SettingsPage_LogFontSize],Source={x:Static lang:LanguageManager.Instance}}" Margin="0,0,10,0"/>
-                    <TextBox x:Name="LogFontSizeBox" MinWidth="48"/>
-                    <Button x:Name="ApplyLogFontConfig" Content="{Binding [SettingsPage_Apply],Source={x:Static lang:LanguageManager.Instance}}" Click="ApplyLogFontConfig_Click"/>
-                </hc:UniformSpacingPanel>
-            </StackPanel>
-        </controls:MagicCard>
-        <controls:MagicCard Title="{Binding [Page_SettingsPage_Card_DeviceInfo],Source={x:Static lang:LanguageManager.Instance}}" Margin="0,0,0,20">
-            <StackPanel>
-                <StackPanel.Resources>
-                    <ResourceDictionary>
-                        <Style TargetType="RadioButton" BasedOn="{StaticResource RadioButtonBaseStyle}">
-                            <Setter Property="HorizontalAlignment" Value="Left"/>
-                            <Setter Property="VerticalAlignment" Value="Top"/>
-                            <Setter Property="IsEnabled" Value="False"/>
-                        </Style>
-                    </ResourceDictionary>
-                </StackPanel.Resources>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                    <Label Content="{Binding [Page_SettingsPage_DI_DeviceID],Source={x:Static lang:LanguageManager.Instance}}" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                    <Label Content="NULL" x:Name="DCID" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                    <Button Name="CopyDCID" Content="{Binding [Page_SettingsPage_DI_CopyDID],Source={x:Static lang:LanguageManager.Instance}}" Click="CopyDCID_Click"  />
-                </StackPanel>
-                <StackPanel Margin="0,0,0,5">
-                    <TextBlock Text="{Binding [Page_SettingsPage_DI_Tips1],Source={x:Static lang:LanguageManager.Instance}}" FontSize="14" TextWrapping="Wrap" Foreground="{DynamicResource PrimaryTextBrush}" Margin="5,0,10,10" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding [Page_SettingsPage_DI_Tips2],Source={x:Static lang:LanguageManager.Instance}}" FontSize="14" TextWrapping="Wrap" Foreground="{DynamicResource PrimaryTextBrush}" Margin="5,0,10,0" VerticalAlignment="Center"/>
-                </StackPanel>
-            </StackPanel>
-        </controls:MagicCard>
-    </controls:MagicScrollViewer>
+
+        <TabControl Grid.Row="1" ItemContainerStyle="{StaticResource SettingsTab}">
+            <TabControl.Template>
+                <ControlTemplate TargetType="TabControl">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Padding="3" Margin="0,0,0,10" CornerRadius="9" BorderThickness="1"
+                                Background="{DynamicResource SecondaryRegionBrush}" BorderBrush="{DynamicResource BorderBrush}">
+                            <UniformGrid Rows="1" IsItemsHost="True" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                        </Border>
+                        <ContentPresenter x:Name="PART_SelectedContentHost" Grid.Row="1" ContentSource="SelectedContent"/>
+                    </Grid>
+                </ControlTemplate>
+            </TabControl.Template>
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Kind="Tune" Style="{StaticResource PageActionIcon}"/>
+                        <TextBlock Text="{Binding [Page_SettingsPage_Card_ChangeFunctions], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center" FontSize="13"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <hc:ScrollViewer FontWeight="Normal" Foreground="{DynamicResource PrimaryTextBrush}"
+                                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsInertiaEnabled="True">
+                    <StackPanel>
+                        <controls:MagicCard Padding="16,6" Margin="0,0,0,10">
+                            <StackPanel>
+                                <HeaderedContentControl Style="{StaticResource SettingRow}" Header="{Binding [Page_SettingsPage_CF_Language], Source={x:Static langs:LanguageManager.Instance}}">
+                                    <ComboBox x:Name="ChangeLanguage" Width="152" Height="32" SelectionChanged="ChangeLanguage_SelectionChanged">
+                                        <ComboBoxItem Content="简体中文"/>
+                                        <ComboBoxItem Content="English"/>
+                                    </ComboBox>
+                                </HeaderedContentControl>
+                                <Border Style="{StaticResource SettingsDivider}"/>
+                                <HeaderedContentControl Style="{StaticResource SettingRow}" Header="{Binding [Page_SettingsPage_CF_BF_NotifyIcon], Source={x:Static langs:LanguageManager.Instance}}">
+                                    <ToggleButton x:Name="notifyIconbtn" Style="{StaticResource ToggleButtonSwitch}" Click="notifyIconbtn_Click"
+                                                  AutomationProperties.Name="{Binding [Page_SettingsPage_CF_BF_NotifyIcon], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                </HeaderedContentControl>
+                                <Border Style="{StaticResource SettingsDivider}"/>
+                                <HeaderedContentControl Style="{StaticResource SettingRow}" Header="{Binding [Page_SettingsPage_CF_BF_MSLTips], Source={x:Static langs:LanguageManager.Instance}}">
+                                    <ToggleButton x:Name="MSLTips" Style="{StaticResource ToggleButtonSwitch}" Click="MSLTips_Click"
+                                                  AutomationProperties.Name="{Binding [Page_SettingsPage_CF_BF_MSLTips], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                </HeaderedContentControl>
+                                <Border Style="{StaticResource SettingsDivider}"/>
+                                <HeaderedContentControl Style="{StaticResource SettingRow}" Header="{Binding [SettingsPage_CloseWindowHint], Source={x:Static langs:LanguageManager.Instance}}">
+                                    <ToggleButton x:Name="CloseWindowDialog" Style="{StaticResource ToggleButtonSwitch}" Click="CloseWindowDialog_Click"
+                                                  AutomationProperties.Name="{Binding [SettingsPage_CloseWindowHint], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                </HeaderedContentControl>
+                            </StackPanel>
+                        </controls:MagicCard>
+                        <controls:MagicCard Padding="16,12,16,16">
+                            <StackPanel>
+                                <DockPanel Margin="0,2,0,4">
+                                    <Button x:Name="OpenDownloadManager" DockPanel.Dock="Right" Click="OpenDownloadManager_Click" Height="32" Padding="12,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <iconPacks:PackIconMaterial Kind="FormatListBulleted" Style="{StaticResource PageActionIcon}"/>
+                                            <TextBlock Text="{Binding [Page_SettingsPage_CF_OpenTaskManager], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <iconPacks:PackIconMaterial Kind="DownloadOutline" Style="{StaticResource PageSectionIcon}"/>
+                                        <TextBlock Text="{Binding [SettingsPage_Downloads], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSectionText}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <HeaderedContentControl Style="{StaticResource SettingRow}" Header="{Binding [Page_SettingsPage_CF_DownloadThread], Source={x:Static langs:LanguageManager.Instance}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBox x:Name="downthreadCount" Width="76" Height="32" Text="4" TextAlignment="Center"/>
+                                        <Button x:Name="mulitDownthread" Height="32" MinWidth="68" Margin="8,0,0,0"
+                                                Content="{Binding [SettingsPage_Apply], Source={x:Static langs:LanguageManager.Instance}}" Click="mulitDownthread_Click"/>
+                                    </StackPanel>
+                                </HeaderedContentControl>
+                                <Grid Margin="0,5,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" FontSize="13.5" Foreground="{DynamicResource PrimaryTextBrush}"
+                                               Text="{Binding [Page_SettingsPage_CF_AddDownloadTask], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                    <TextBox x:Name="DownloadUrl" Grid.Column="1" Height="32" Margin="14,0,8,0" hc:InfoElement.Placeholder="https://"/>
+                                    <Button x:Name="AddDownloadTask" Grid.Column="2" MinWidth="68" Height="32" Content="{Binding [_Done], Source={x:Static langs:LanguageManager.Instance}}" Click="AddDownloadTask_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </controls:MagicCard>
+                    </StackPanel>
+                </hc:ScrollViewer>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Kind="LightningBoltOutline" Style="{StaticResource PageActionIcon}"/>
+                        <TextBlock Text="{Binding [Page_SettingsPage_Card_AutomationSettings], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center" FontSize="13"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <hc:ScrollViewer FontWeight="Normal" Foreground="{DynamicResource PrimaryTextBrush}"
+                                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsInertiaEnabled="True">
+                    <StackPanel>
+                        <controls:MagicCard Padding="16,6" Margin="0,0,0,10">
+                            <StackPanel>
+                                <HeaderedContentControl Style="{StaticResource SettingRow}" Header="{Binding [Page_SettingsPage_AS_AutoRunAtStartup], Source={x:Static langs:LanguageManager.Instance}}">
+                                    <ToggleButton x:Name="autoRunApp" Style="{StaticResource ToggleButtonSwitch}" Click="autoRunApp_Click"
+                                                  AutomationProperties.Name="{Binding [Page_SettingsPage_AS_AutoRunAtStartup], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                </HeaderedContentControl>
+                                <Border Style="{StaticResource SettingsDivider}"/>
+                                <HeaderedContentControl Style="{StaticResource SettingRow}" Header="{Binding [Page_SettingsPage_AS_AutoUpdate], Source={x:Static langs:LanguageManager.Instance}}">
+                                    <ToggleButton x:Name="autoUpdateApp" Style="{StaticResource ToggleButtonSwitch}" Click="autoUpdateApp_Click"
+                                                  AutomationProperties.Name="{Binding [Page_SettingsPage_AS_AutoUpdate], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                </HeaderedContentControl>
+                                <Border Style="{StaticResource SettingsDivider}"/>
+                                <HeaderedContentControl Style="{StaticResource SettingRow}" Header="{Binding [Page_SettingsPage_AS_ARASL_RecordPlayers], Source={x:Static langs:LanguageManager.Instance}}">
+                                    <ToggleButton x:Name="autoGetPlayerInfo" Style="{StaticResource ToggleButtonSwitch}" Click="autoGetPlayerInfo_Click"
+                                                  AutomationProperties.Name="{Binding [Page_SettingsPage_AS_ARASL_RecordPlayers], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                </HeaderedContentControl>
+                                <Border Style="{StaticResource SettingsDivider}"/>
+                                <HeaderedContentControl Style="{StaticResource SettingRow}" Header="{Binding [Page_SettingsPage_AS_ARASL_ShowSysOccupation], Source={x:Static langs:LanguageManager.Instance}}">
+                                    <ToggleButton x:Name="autoGetServerInfo" Style="{StaticResource ToggleButtonSwitch}" Click="autoGetServerInfo_Click"
+                                                  AutomationProperties.Name="{Binding [Page_SettingsPage_AS_ARASL_ShowSysOccupation], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                </HeaderedContentControl>
+                            </StackPanel>
+                        </controls:MagicCard>
+                        <controls:MagicCard Padding="16,14" Margin="0,0,0,10">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,12">
+                                    <ToggleButton x:Name="openserversOnStart" DockPanel.Dock="Right" Style="{StaticResource ToggleButtonSwitch}"
+                                                  AutomationProperties.Name="{Binding [Page_SettingsPage_AS_AutoLaunchServer], Source={x:Static langs:LanguageManager.Instance}}" Click="openserversOnStart_Click"/>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <iconPacks:PackIconMaterial Kind="ServerNetwork" Style="{StaticResource PageSectionIcon}"/>
+                                        <TextBlock Text="{Binding [Page_SettingsPage_AS_AutoLaunchServer], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSectionText}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding [Page_SettingsPage_AS_ALS_ServerList], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSecondaryText}" Margin="0,0,0,6"/>
+                                        <ListBox x:Name="ServersList" Height="116" SelectionMode="Extended" hc:Empty.ShowEmpty="True"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="12,20,12,0" VerticalAlignment="Center">
+                                        <Button x:Name="TransferIn" Width="32" Height="32" Padding="0" Click="TransferIn_Click"
+                                                ToolTip="{Binding [SettingsPage_AddToStartup], Source={x:Static langs:LanguageManager.Instance}}" AutomationProperties.Name="{Binding [SettingsPage_AddToStartup], Source={x:Static langs:LanguageManager.Instance}}">
+                                            <iconPacks:PackIconMaterial Kind="ArrowRight" Width="16" Height="16"/>
+                                        </Button>
+                                        <Button x:Name="TransferOut" Width="32" Height="32" Padding="0" Margin="0,8,0,0" Click="TransferOut_Click"
+                                                ToolTip="{Binding [SettingsPage_RemoveFromStartup], Source={x:Static langs:LanguageManager.Instance}}" AutomationProperties.Name="{Binding [SettingsPage_RemoveFromStartup], Source={x:Static langs:LanguageManager.Instance}}">
+                                            <iconPacks:PackIconMaterial Kind="ArrowLeft" Width="16" Height="16"/>
+                                        </Button>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding [Page_SettingsPage_AS_ALS_AutoLaunchServers], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSecondaryText}" Margin="0,0,0,6"/>
+                                        <ListBox x:Name="AutoStartServers" Height="116" SelectionMode="Extended" hc:Empty.ShowEmpty="True"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </controls:MagicCard>
+                        <controls:MagicCard Padding="16,14">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,12">
+                                    <ToggleButton x:Name="openfrpOnStart" DockPanel.Dock="Right" Style="{StaticResource ToggleButtonSwitch}"
+                                                  AutomationProperties.Name="{Binding [Page_SettingsPage_AS_AutoLaunchFrpc], Source={x:Static langs:LanguageManager.Instance}}" Click="openfrpOnStart_Click"/>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <iconPacks:PackIconMaterial Kind="LanConnect" Style="{StaticResource PageSectionIcon}"/>
+                                        <TextBlock Text="{Binding [Page_SettingsPage_AS_AutoLaunchFrpc], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSectionText}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding [Page_SettingsPage_AS_ALF_AvailableList], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSecondaryText}" Margin="0,0,0,6"/>
+                                        <ListBox x:Name="FrpcAvailableList" Height="116" SelectionMode="Extended" hc:Empty.ShowEmpty="True"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="12,20,12,0" VerticalAlignment="Center">
+                                        <Button x:Name="TransferFrpcIn" Width="32" Height="32" Padding="0" Click="TransferFrpcIn_Click"
+                                                ToolTip="{Binding [SettingsPage_AddToStartup], Source={x:Static langs:LanguageManager.Instance}}" AutomationProperties.Name="{Binding [SettingsPage_AddToStartup], Source={x:Static langs:LanguageManager.Instance}}">
+                                            <iconPacks:PackIconMaterial Kind="ArrowRight" Width="16" Height="16"/>
+                                        </Button>
+                                        <Button x:Name="TransferFrpcOut" Width="32" Height="32" Padding="0" Margin="0,8,0,0" Click="TransferFrpcOut_Click"
+                                                ToolTip="{Binding [SettingsPage_RemoveFromStartup], Source={x:Static langs:LanguageManager.Instance}}" AutomationProperties.Name="{Binding [SettingsPage_RemoveFromStartup], Source={x:Static langs:LanguageManager.Instance}}">
+                                            <iconPacks:PackIconMaterial Kind="ArrowLeft" Width="16" Height="16"/>
+                                        </Button>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="{Binding [Page_SettingsPage_AS_ALF_AutoLaunchList], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSecondaryText}" Margin="0,0,0,6"/>
+                                        <ListBox x:Name="AutoStartFrpcList" Height="116" SelectionMode="Extended" hc:Empty.ShowEmpty="True"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </controls:MagicCard>
+                    </StackPanel>
+                </hc:ScrollViewer>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Kind="PaletteOutline" Style="{StaticResource PageActionIcon}"/>
+                        <TextBlock Text="{Binding [Page_SettingsPage_Card_SkinSettings], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center" FontSize="13"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <hc:ScrollViewer FontWeight="Normal" Foreground="{DynamicResource PrimaryTextBrush}"
+                                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsInertiaEnabled="True">
+                    <StackPanel>
+                        <controls:MagicCard Padding="16,6" Margin="0,0,0,10">
+                            <StackPanel>
+                                <HeaderedContentControl Style="{StaticResource SettingRow}" Header="{Binding [Page_SettingsPage_SS_UseSysTheme], Source={x:Static langs:LanguageManager.Instance}}">
+                                    <ToggleButton x:Name="autoSetTheme" Style="{StaticResource ToggleButtonSwitch}" Click="autoSetTheme_Click"
+                                                  AutomationProperties.Name="{Binding [Page_SettingsPage_SS_UseSysTheme], Source={x:Static langs:LanguageManager.Instance}}" IsChecked="True"/>
+                                </HeaderedContentControl>
+                                <Border Style="{StaticResource SettingsDivider}"/>
+                                <HeaderedContentControl Style="{StaticResource SettingRow}" Header="{Binding [Page_SettingsPage_SS_DarkTheme], Source={x:Static langs:LanguageManager.Instance}}">
+                                    <ToggleButton x:Name="darkTheme" Style="{StaticResource ToggleButtonSwitch}" Click="darkTheme_Click"
+                                                  AutomationProperties.Name="{Binding [Page_SettingsPage_SS_DarkTheme], Source={x:Static langs:LanguageManager.Instance}}" IsEnabled="False"/>
+                                </HeaderedContentControl>
+                                <Border Style="{StaticResource SettingsDivider}"/>
+                                <HeaderedContentControl Style="{StaticResource SettingRow}" Header="{Binding [Page_SettingsPage_SS_ThemeColor], Source={x:Static langs:LanguageManager.Instance}}">
+                                    <Button x:Name="ChangeSkinColor" Click="ChangeSkinColor_Click" IsEnabled="False" Height="32">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="14" Height="14" Fill="{DynamicResource PrimaryBrush}" Margin="0,0,7,0"/>
+                                            <TextBlock Text="{Binding [SettingsPage_PickColor], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                        </StackPanel>
+                                    </Button>
+                                </HeaderedContentControl>
+                                <Border Style="{StaticResource SettingsDivider}"/>
+                                <HeaderedContentControl Style="{StaticResource SettingRow}" Header="{Binding [SettingsPage_UseMica], Source={x:Static langs:LanguageManager.Instance}}">
+                                    <ToggleButton x:Name="UseMicaEffect" Style="{StaticResource ToggleButtonSwitch}" Click="UseMicaEffect_Click"
+                                                  AutomationProperties.Name="{Binding [SettingsPage_UseMica], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                </HeaderedContentControl>
+                                <StackPanel>
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsChecked, ElementName=UseMicaEffect}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <Border Style="{StaticResource SettingsDivider}"/>
+                                    <HeaderedContentControl Style="{StaticResource SettingRow}" Header="{Binding [Page_SettingsPage_SS_Background], Source={x:Static langs:LanguageManager.Instance}}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button x:Name="changeBackImg" Content="{Binding [Page_SettingsPage_SS_BI_ChangeBackImg], Source={x:Static langs:LanguageManager.Instance}}" Height="32" Click="changeBackImg_Click"/>
+                                            <Button x:Name="delBackImg" Content="{Binding [Page_SettingsPage_SS_BI_DelBackImg], Source={x:Static langs:LanguageManager.Instance}}" Height="32" Margin="8,0,0,0" Click="delBackImg_Click"/>
+                                            <Button x:Name="WesternEgg" Content="{Binding [Page_SettingsPage_SS_WesternEgg], Source={x:Static langs:LanguageManager.Instance}}" Margin="8,0,0,0" Height="32"
+                                                    Foreground="{DynamicResource DangerBrush}" Click="WesternEgg_Click"/>
+                                        </StackPanel>
+                                    </HeaderedContentControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </controls:MagicCard>
+                        <controls:MagicCard Padding="16,10">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,6,0,4">
+                                    <iconPacks:PackIconMaterial Kind="Console" Style="{StaticResource PageSectionIcon}"/>
+                                    <TextBlock Text="{Binding [SettingsPage_Terminal], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSectionText}"/>
+                                </StackPanel>
+                                <HeaderedContentControl Style="{StaticResource SettingRow}" Header="{Binding [SettingsPage_LogColor], Source={x:Static langs:LanguageManager.Instance}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ComboBox x:Name="LogForeTypeCombo" Width="135" Height="32">
+                                            <ComboBoxItem Content="INFO" IsSelected="True"/>
+                                            <ComboBoxItem Content="WARN"/>
+                                            <ComboBoxItem Content="ERROR"/>
+                                            <ComboBoxItem Content="HIGHLIGHT"/>
+                                        </ComboBox>
+                                        <Button x:Name="ChangeLogForeColor" Margin="8,0,0,0" Height="32" Content="{Binding [SettingsPage_PickColor], Source={x:Static langs:LanguageManager.Instance}}" Click="ChangeLogForeColor_Click"/>
+                                        <Button x:Name="RestoreLogForeColor" Margin="8,0,0,0" Height="32" Content="{Binding [SettingsPage_Reset], Source={x:Static langs:LanguageManager.Instance}}" Click="RestoreLogForeColor_Click"/>
+                                    </StackPanel>
+                                </HeaderedContentControl>
+                                <Border Style="{StaticResource SettingsDivider}"/>
+                                <HeaderedContentControl Style="{StaticResource SettingRow}" Header="{Binding [SettingsPage_LogFont], Source={x:Static langs:LanguageManager.Instance}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <ComboBox x:Name="LogFontCombo" Width="190" Height="32" Style="{StaticResource ComboBoxExtend}"
+                                                  hc:InfoElement.Placeholder="{Binding [SettingsPage_SysDefault], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                        <TextBlock Text="{Binding [SettingsPage_LogFontSize], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSecondaryText}" Margin="12,0,8,0"/>
+                                        <TextBox x:Name="LogFontSizeBox" Width="52" Height="32" TextAlignment="Center"/>
+                                        <Button x:Name="ApplyLogFontConfig" Margin="8,0,0,0" Height="32" Content="{Binding [SettingsPage_Apply], Source={x:Static langs:LanguageManager.Instance}}" Click="ApplyLogFontConfig_Click"/>
+                                    </StackPanel>
+                                </HeaderedContentControl>
+                            </StackPanel>
+                        </controls:MagicCard>
+                    </StackPanel>
+                </hc:ScrollViewer>
+            </TabItem>
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconMaterial Kind="Monitor" Style="{StaticResource PageActionIcon}"/>
+                        <TextBlock Text="{Binding [Page_SettingsPage_Card_DeviceInfo], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center" FontSize="13"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <hc:ScrollViewer FontWeight="Normal" Foreground="{DynamicResource PrimaryTextBrush}"
+                                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsInertiaEnabled="True">
+                    <StackPanel>
+                        <controls:MagicCard Padding="16,14" Margin="0,0,0,10">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,12">
+                                    <Button x:Name="CopyDCID" DockPanel.Dock="Right" Click="CopyDCID_Click" Height="32" Padding="12,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <iconPacks:PackIconMaterial Kind="ContentCopy" Style="{StaticResource PageActionIcon}"/>
+                                            <TextBlock Text="{Binding [Page_SettingsPage_DI_CopyDID], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <iconPacks:PackIconMaterial Kind="Fingerprint" Style="{StaticResource PageSectionIcon}"/>
+                                        <TextBlock Text="{Binding [Page_SettingsPage_DI_DeviceID], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSectionText}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <Border Background="{DynamicResource SecondaryRegionBrush}" CornerRadius="7" Padding="12,10">
+                                    <TextBlock x:Name="DCID" FontFamily="Consolas" FontSize="14" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                </Border>
+                                <TextBlock Text="{Binding [Page_SettingsPage_DI_Tips1], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSecondaryText}" Margin="0,12,0,4"/>
+                                <TextBlock Text="{Binding [Page_SettingsPage_DI_Tips2], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSecondaryText}"/>
+                            </StackPanel>
+                        </controls:MagicCard>
+                        <controls:MagicCard Padding="16,14">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Button x:Name="setdefault" DockPanel.Dock="Right" Height="32" Margin="16,0,0,0" VerticalAlignment="Center"
+                                            Foreground="{DynamicResource DangerBrush}" Click="setdefault_Click" Content="{Binding [Page_SettingsPage_CF_BF_RecoveryBtn], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <iconPacks:PackIconMaterial Kind="Restore" Style="{StaticResource PageSectionIcon}"/>
+                                            <TextBlock Text="{Binding [SettingsPage_ResetTitle], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSectionText}"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding [SettingsPage_RecoveryWarning], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageSecondaryText}" Margin="0,6,0,0"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </StackPanel>
+                        </controls:MagicCard>
+                    </StackPanel>
+                </hc:ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
 </Page>

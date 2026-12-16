@@ -243,6 +243,8 @@
                         <ScrollViewer x:Name="GrowlScrollViewer" VerticalScrollBarVisibility="Hidden" HorizontalAlignment="Right" VerticalAlignment="Top">
                             <StackPanel x:Name="GrowlPanel" hc:Growl.GrowlParent="True" VerticalAlignment="Top" Margin="0,6,0,10" />
                         </ScrollViewer>
+                        <StackPanel x:Name="FlowMessagePanel" HorizontalAlignment="Center" VerticalAlignment="Top"
+                                    Margin="0,5,0,0" Panel.ZIndex="1"/>
                     </Grid>
                 </Border>
             </Border>

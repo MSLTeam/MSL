@@ -34,7 +34,7 @@ namespace MSL.utils
                 if (cfg.MicaEffect)
                 {
                     if (File.Exists("MSL\\Background.png")) DisposeBackImage(window, contentBorder);
-                    ChangeTitleStyle(window, true, isMica: true);
+                    window.SetValue(HandyControl.Controls.Window.NonClientAreaBackgroundProperty, Brushes.Transparent);
                     ThemeManager.Current.UsingSystemTheme = true;
                     window.SetValue(HandyControl.Controls.Window.SystemBackdropTypeProperty, BackdropType.Auto);
                     window.SetValue(HandyControl.Controls.Window.SystemBackdropTypeProperty, BackdropType.Mica);
@@ -54,10 +54,10 @@ namespace MSL.utils
                     window.SetValue(HandyControl.Controls.Window.SystemBackdropTypeProperty, BackdropType.Auto);
                     window.SetResourceReference(Control.BackgroundProperty, "BackgroundBrush");
                     bool hasBackImage = File.Exists("MSL\\Background.png");
-                    bool useTranslucentShell = hasBackImage || cfg.SemitransparentTitle;
 
                     if (hasBackImage)
                     {
+                        window.SetResourceReference(HandyControl.Controls.Window.NonClientAreaBackgroundProperty, "SideMenuBrush");
                         // 有自定义背景图时：外层容器完全透明不叠白纱，只保留左侧栏自身 0.7 半透明，让壁纸完整透出内容区
                         if (shellBodyGrid != null)
                             shellBodyGrid.Background = Brushes.Transparent;
@@ -66,14 +66,16 @@ namespace MSL.utils
                     }
                     else
                     {
+                        // 清除云母或自定义背景的覆盖值，恢复 ModernShellWindowStyle 的标题栏。
+                        window.ClearValue(HandyControl.Controls.Window.NonClientAreaBackgroundProperty);
                         if (shellBodyGrid != null)
-                            shellBodyGrid.SetResourceReference(Panel.BackgroundProperty, useTranslucentShell ? "SideMenuBrush" : "ShellSideMenuBrush");
+                            shellBodyGrid.SetResourceReference(Panel.BackgroundProperty, "ShellSideMenuBrush");
                         if (sideMenuPanel != null)
                         {
                             if (shellBodyGrid != null)
                                 sideMenuPanel.Background = Brushes.Transparent;
                             else
-                                sideMenuPanel.SetResourceReference(Panel.BackgroundProperty, useTranslucentShell ? "SideMenuBrush" : "ShellSideMenuBrush");
+                                sideMenuPanel.SetResourceReference(Panel.BackgroundProperty, "ShellSideMenuBrush");
                         }
                     }
 
@@ -93,8 +95,6 @@ namespace MSL.utils
                             catch { }
                         }
                     }
-
-                    ChangeTitleStyle(window, useTranslucentShell);
 
                     if (hasBackImage)
                     {
@@ -132,28 +132,6 @@ namespace MSL.utils
                 }
             }
             catch { }
-        }
-
-        public static void ChangeTitleStyle(Window window, bool isSemitransparent, bool isMica = false)
-        {
-            if (isMica)
-            {
-                window.SetValue(HandyControl.Controls.Window.NonClientAreaBackgroundProperty, Brushes.Transparent);
-            }
-            else if (isSemitransparent)
-            {
-                window.SetResourceReference(HandyControl.Controls.Window.NonClientAreaBackgroundProperty, "SideMenuBrush");
-            }
-            else
-            {
-                window.SetResourceReference(HandyControl.Controls.Window.NonClientAreaBackgroundProperty, "ShellTitleBarBrush");
-            }
-
-            window.SetResourceReference(HandyControl.Controls.Window.NonClientAreaForegroundProperty, "PrimaryTextBrush");
-            window.SetResourceReference(HandyControl.Controls.Window.CloseButtonForegroundProperty, "PrimaryTextBrush");
-            window.SetResourceReference(HandyControl.Controls.Window.OtherButtonForegroundProperty, "PrimaryTextBrush");
-            window.SetResourceReference(HandyControl.Controls.Window.OtherButtonHoverForegroundProperty, "PrimaryTextBrush");
-            window.SetResourceReference(HandyControl.Controls.Window.OtherButtonHoverBackgroundProperty, "SideMenuHoverBrush");
         }
 
         private static void DisposeBackImage(Window window, FrameworkElement contentBorder)

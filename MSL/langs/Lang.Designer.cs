@@ -5852,15 +5852,6 @@ namespace MSL.langs {
         }
         
         /// <summary>
-        ///   查找类似 半透明标题栏 的本地化字符串。
-        /// </summary>
-        public static string Page_SettingsPage_SS_SemitransparentTitle {
-            get {
-                return ResourceManager.GetString("Page_SettingsPage_SS_SemitransparentTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   查找类似 主题颜色： 的本地化字符串。
         /// </summary>
         public static string Page_SettingsPage_SS_ThemeColor {
@@ -9174,8 +9165,7 @@ namespace MSL.langs {
         }
         
         /// <summary>
-        ///   查找类似 服务器已关闭。倒计时结束后将自动重启，
-        ///您也可以提前点击按钮操作。 的本地化字符串。
+        ///   查找类似 服务器已关闭 的本地化字符串。
         /// </summary>
         public static string SR_RestartAutoTitle {
             get {
@@ -9202,8 +9192,7 @@ namespace MSL.langs {
         }
         
         /// <summary>
-        ///   查找类似 服务器已关闭。倒计时结束后将自动重启，
-        ///您也可以提前点击按钮操作。 的本地化字符串。
+        ///   查找类似 倒计时结束后将自动重启。关闭提示可取消本次重启。 的本地化字符串。
         /// </summary>
         public static string SR_RestartConfirmMsg {
             get {

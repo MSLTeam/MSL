@@ -307,32 +307,24 @@ Update log:</value>
     <value>About Software({0})</value>
   </data>
   <data name="Page_About_MainContent" xml:space="preserve">
-    <value>Minecraft Server Launcher(MSL) Copyright © 2021-2026 By MSLTeam
-This software has no affiliation with Microsoft or Mojang Studio (Mojang AB)
-This software is open-source, and any actions taken by users using this software are unrelated to the developer
-The third-party services integrated into this software are owned by the respective third parties
-The normal operation of the server relies heavily on the following download sources/sites. Special thanks to them:
-CurseForge/Modrinth - API for downloading mods and modpacks
-BMCLAPI - Domestic mirror source for Forge server installation files
-MSLAPI - MSL's proprietary server &amp; runtime image source
-And other official server and third-party download sources
-Thank you to all users who have used MSL, as well as those who have provided suggestions for improvement and reported bugs to MSL
-Thank you all for your support and trust!</value>
+    <value>MSL is not affiliated with Microsoft or Mojang Studio (Mojang AB).
+MSL is open source. Its developers are not responsible for how users use it.
+All rights to third-party services belong to their respective owners.</value>
   </data>
   <data name="Page_About_OpenSource" xml:space="preserve">
     <value>OpenSource(Github)</value>
   </data>
   <data name="Page_About_Package" xml:space="preserve">
-    <value>Package</value>
+    <value>Third-party notices</value>
   </data>
   <data name="Page_About_Sponsor" xml:space="preserve">
-    <value>Sponsor</value>
+    <value>Sponsors</value>
   </data>
   <data name="Page_About_SponsorText" xml:space="preserve">
-    <value>Software develop is not easy, you can sponsor us if you have the ability~</value>
+    <value>Thank you for supporting MSL development and maintenance.</value>
   </data>
   <data name="Page_About_Website" xml:space="preserve">
-    <value>Offical Website: https://www.mslmc.cn/</value>
+    <value>Website</value>
   </data>
   <data name="Page_FrpcPage_Close" xml:space="preserve">
     <value>Stop Frpc</value>
@@ -511,52 +503,52 @@ Do you want to create a new server?</value>
     <value>Enter the ID of the Frpc to auto-start (separate with commas):</value>
   </data>
   <data name="Page_SettingsPage_AS_ALF_AvailableList" xml:space="preserve">
-    <value>Frpc list:</value>
+    <value>Available tunnels</value>
   </data>
   <data name="Page_SettingsPage_AS_ALF_AutoLaunchList" xml:space="preserve">
-    <value>Startup list:</value>
+    <value>Startup list</value>
   </data>
   <data name="Page_SettingsPage_AS_ALS_AutoLaunchServers" xml:space="preserve">
-    <value>Startup list:</value>
+    <value>Startup list</value>
   </data>
   <data name="Page_SettingsPage_AS_ALS_ServerList" xml:space="preserve">
-    <value>Server list:</value>
+    <value>Available servers</value>
   </data>
   <data name="Page_SettingsPage_AS_ARASL_RecordPlayers" xml:space="preserve">
-    <value>Record players feature</value>
+    <value>Record player information on server start</value>
   </data>
   <data name="Page_SettingsPage_AS_ARASL_ShowSysOccupation" xml:space="preserve">
-    <value>Show system occupation feature</value>
+    <value>Show system usage on server start</value>
   </data>
   <data name="Page_SettingsPage_AS_AutoLaunchFrpc" xml:space="preserve">
-    <value>Automatically launch the Frpc-tunnels when software started</value>
+    <value>Start tunnels with MSL</value>
   </data>
   <data name="Page_SettingsPage_AS_AutoLaunchServer" xml:space="preserve">
-    <value>Automatically launch the servers when software started</value>
+    <value>Start servers with MSL</value>
   </data>
   <data name="Page_SettingsPage_AS_AutoRunAtServerLaunched" xml:space="preserve">
     <value>Automatically start when the server is launched</value>
   </data>
   <data name="Page_SettingsPage_AS_AutoRunAtStartup" xml:space="preserve">
-    <value>Automatically start MSL on boot:</value>
+    <value>Start MSL when Windows starts</value>
   </data>
   <data name="Page_SettingsPage_AS_AutoUpdate" xml:space="preserve">
-    <value>Automatically update MSL when an update is available:</value>
+    <value>Update MSL automatically</value>
   </data>
   <data name="Page_SettingsPage_Card_AutomationSettings" xml:space="preserve">
-    <value>Automation Settings</value>
+    <value>Automation</value>
   </data>
   <data name="Page_SettingsPage_Card_ChangeFunctions" xml:space="preserve">
-    <value>Change Functions</value>
+    <value>General</value>
   </data>
   <data name="Page_SettingsPage_Card_DeviceInfo" xml:space="preserve">
-    <value>Device Info</value>
+    <value>Device &amp; reset</value>
   </data>
   <data name="Page_SettingsPage_Card_SkinSettings" xml:space="preserve">
-    <value>Skin Settings</value>
+    <value>Appearance</value>
   </data>
   <data name="Page_SettingsPage_CF_AddDownloadTask" xml:space="preserve">
-    <value>Add download task:</value>
+    <value>Add download</value>
   </data>
   <data name="Page_SettingsPage_CF_BasicFunction" xml:space="preserve">
     <value>Basic functions:</value>
@@ -565,31 +557,31 @@ Do you want to create a new server?</value>
     <value>Check for updates</value>
   </data>
   <data name="Page_SettingsPage_CF_BF_MSLTips" xml:space="preserve">
-    <value>MSL tips:</value>
+    <value>MSL tips</value>
   </data>
   <data name="Page_SettingsPage_CF_BF_NotifyIcon" xml:space="preserve">
-    <value>NotifyIcon:</value>
+    <value>Show system tray icon</value>
   </data>
   <data name="Page_SettingsPage_CF_BF_RecoveryBtn" xml:space="preserve">
-    <value>Restore to default settings</value>
+    <value>Restore defaults</value>
   </data>
   <data name="Page_SettingsPage_CF_BF_SoftwareWiki" xml:space="preserve">
-    <value>Software documentation</value>
+    <value>Documentation</value>
   </data>
   <data name="Page_SettingsPage_CF_DownloadThread" xml:space="preserve">
-    <value>Download threads (default is 4, recommended not to exceed 16):</value>
+    <value>Download threads (default 4, recommended maximum 16)</value>
   </data>
   <data name="Page_SettingsPage_CF_Language" xml:space="preserve">
-    <value>Language:</value>
+    <value>Language</value>
   </data>
   <data name="Page_SettingsPage_CF_OpenTaskManager" xml:space="preserve">
-    <value>Open Task-Manager</value>
+    <value>Download queue</value>
   </data>
   <data name="Page_SettingsPage_DI_CopyDID" xml:space="preserve">
     <value>Copy device ID</value>
   </data>
   <data name="Page_SettingsPage_DI_DeviceID" xml:space="preserve">
-    <value>Device ID:</value>
+    <value>Device ID</value>
   </data>
   <data name="Page_SettingsPage_DI_Tips1" xml:space="preserve">
     <value>The device ID is an important reference for the MSL development team to track unexpected errors in MSL. Please provide it to us when necessary!</value>
@@ -598,13 +590,13 @@ Do you want to create a new server?</value>
     <value>The device ID is unique to each device (it only changes when reinstalling the system or switching users).</value>
   </data>
   <data name="Page_SettingsPage_SS_Background" xml:space="preserve">
-    <value>Background:</value>
+    <value>Background</value>
   </data>
   <data name="Page_SettingsPage_SS_BI_ChangeBackImg" xml:space="preserve">
-    <value>Change background image</value>
+    <value>Change image</value>
   </data>
   <data name="Page_SettingsPage_SS_BI_DelBackImg" xml:space="preserve">
-    <value>Clear background image</value>
+    <value>Clear image</value>
   </data>
   <data name="Page_SettingsPage_SS_BlueSkinBtn" xml:space="preserve">
     <value>Blue skin (default)</value>
@@ -627,11 +619,8 @@ Do you want to create a new server?</value>
   <data name="Page_SettingsPage_SS_RedSkinBtn" xml:space="preserve">
     <value>Red skin</value>
   </data>
-  <data name="Page_SettingsPage_SS_SemitransparentTitle" xml:space="preserve">
-    <value>Semitransparent title bar</value>
-  </data>
   <data name="Page_SettingsPage_SS_ThemeColor" xml:space="preserve">
-    <value>Theme color:</value>
+    <value>Accent color</value>
   </data>
   <data name="Page_SettingsPage_SS_UseSysTheme" xml:space="preserve">
     <value>Use system style</value>
@@ -879,7 +868,7 @@ You're awesome!</value>
     <value>I'm not sure QWQ</value>
   </data>
   <data name="SettingsPage_CloseWindowHint" xml:space="preserve">
-    <value>Prompt when server runner closes: </value>
+    <value>Ask before closing a server window</value>
   </data>
   <data name="SettingsPage_PickColor" xml:space="preserve">
     <value>Pick color</value>
@@ -888,19 +877,19 @@ You're awesome!</value>
     <value>Use Mica effect</value>
   </data>
   <data name="SettingsPage_LogColor" xml:space="preserve">
-    <value>Terminal log color:</value>
+    <value>Log color</value>
   </data>
   <data name="SettingsPage_Reset" xml:space="preserve">
     <value>Reset</value>
   </data>
   <data name="SettingsPage_LogFont" xml:space="preserve">
-    <value>Terminal log font:</value>
+    <value>Font</value>
   </data>
   <data name="SettingsPage_SysDefault" xml:space="preserve">
     <value>System default</value>
   </data>
   <data name="SettingsPage_LogFontSize" xml:space="preserve">
-    <value>Terminal log font size:</value>
+    <value>Size</value>
   </data>
   <data name="SettingsPage_Apply" xml:space="preserve">
     <value>Apply</value>
@@ -1431,14 +1420,13 @@ Do you want to carefully read the EULA terms (https://aka.ms/MinecraftEULA) and 
     <value>Detected that you configured third-party authentication AND disabled online mode verification. This is ineffective!!! Please enable online mode verification!!!</value>
   </data>
   <data name="SR_RestartConfirmMsg" xml:space="preserve">
-    <value>Server has been closed. It will automatically restart after the countdown.
-You can also click the button to operate in advance.</value>
+    <value>The server will restart when the countdown ends. Close this message to cancel the restart.</value>
   </data>
   <data name="SR_RestartConfirmTitle" xml:space="preserve">
     <value>Server closed, will auto-restart.</value>
   </data>
   <data name="SR_RestartAutoTitle" xml:space="preserve">
-    <value>Server closed, will auto-restart.</value>
+    <value>Server stopped</value>
   </data>
   <data name="SR_RestartNow" xml:space="preserve">
     <value>Restart Now</value>
@@ -2337,13 +2325,13 @@ To use external login + CMD launch, please start the server normally in MSL firs
     <value>Thanks to all the friends who starred MSL! Every Star is the greatest encouragement for this open-source project.</value>
   </data>
   <data name="Page_About_GitHubStar" xml:space="preserve">
-    <value>Like it? Leave a footprint on GitHub:</value>
+    <value>Star MSL on GitHub</value>
   </data>
   <data name="Page_About_LoadMore" xml:space="preserve">
     <value>Show More...</value>
   </data>
   <data name="Page_About_OpenSourceRepo" xml:space="preserve">
-    <value>Open Source Repository (Github)</value>
+    <value>Source and license</value>
   </data>
   <data name="Page_FrpcList_MyInfo" xml:space="preserve">
     <value>My MSL Frp Info</value>
@@ -3846,5 +3834,58 @@ After adding or removing a domain, restart your TCP tunnel for changes to take e
   </data>
   <data name="Frp_ConfirmDeleteBtn" xml:space="preserve">
     <value>Delete</value>
+  </data>
+  <data name="Page_Home_NewServer" xml:space="preserve">
+    <value>New server</value>
+  </data>
+  <data name="Page_Home_QuickStart" xml:space="preserve">
+    <value>Quick start</value>
+  </data>
+  <data name="Page_Home_NoServers" xml:space="preserve">
+    <value>No servers yet</value>
+  </data>
+  <data name="Page_About_Support" xml:space="preserve">
+    <value>Support on Afdian</value>
+  </data>
+  <data name="Page_About_GoldRole" xml:space="preserve">
+    <value>Gold sponsor</value>
+  </data>
+  <data name="Page_About_SponsorRole" xml:space="preserve">
+    <value>Sponsor</value>
+  </data>
+  <data name="Page_About_Founder" xml:space="preserve">
+    <value>MSL founder and developer</value>
+  </data>
+  <data name="Page_About_Developer" xml:space="preserve">
+    <value>MSL developer</value>
+  </data>
+  <data name="Page_About_ContributorFrp" xml:space="preserve">
+    <value>ME Frp and Java detection</value>
+  </data>
+  <data name="Page_About_CreditsTitle" xml:space="preserve">
+    <value>Acknowledgements</value>
+  </data>
+  <data name="Page_About_Credits" xml:space="preserve">
+    <value>Thanks to these services and the other official and third-party download providers that support MSL.
+CurseForge / Modrinth — Mod and modpack downloads
+BMCLAPI — Forge server installer mirror in China
+MSLAPI — MSL server and runtime mirrors
+
+Thank you to everyone who uses MSL, suggests improvements or reports bugs!</value>
+  </data>
+  <data name="SettingsPage_Downloads" xml:space="preserve">
+    <value>Downloads</value>
+  </data>
+  <data name="SettingsPage_AddToStartup" xml:space="preserve">
+    <value>Add to startup list</value>
+  </data>
+  <data name="SettingsPage_RemoveFromStartup" xml:space="preserve">
+    <value>Remove from startup list</value>
+  </data>
+  <data name="SettingsPage_Terminal" xml:space="preserve">
+    <value>Terminal logs</value>
+  </data>
+  <data name="SettingsPage_ResetTitle" xml:space="preserve">
+    <value>Reset settings</value>
   </data>
 </root>
