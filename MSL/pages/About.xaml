@@ -84,7 +84,7 @@
                     <iconPacks:PackIconMaterial Kind="InformationOutline" Style="{StaticResource PageHeaderIcon}"/>
                     <TextBlock Text="{Binding [MainWindow_Menu_About], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource PageHeaderText}"/>
                     <Border Style="{StaticResource PageBadge}">
-                        <TextBlock x:Name="VersionText" d:Text="v3.7.6.4"/>
+                        <TextBlock x:Name="VersionText" d:Text="v3.7.6.5"/>
                     </Border>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
