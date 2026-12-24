@@ -58,12 +58,12 @@
         </Style>
     </Page.Resources>
 
-    <Grid Margin="10">
+    <Grid Margin="10,10,0,10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <controls:MagicCard Padding="16,12" Margin="0,0,0,10">
+        <controls:MagicCard Padding="16,12" Margin="0,0,10,10">
             <DockPanel LastChildFill="False">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <iconPacks:PackIconMaterial Kind="CogOutline" Style="{StaticResource PageHeaderIcon}"/>
@@ -94,7 +94,7 @@
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
-                        <Border Padding="3" Margin="0,0,0,10" CornerRadius="9" BorderThickness="1"
+                        <Border Padding="3" Margin="0,0,10,10" CornerRadius="9" BorderThickness="1"
                                 Background="{DynamicResource SecondaryRegionBrush}" BorderBrush="{DynamicResource BorderBrush}">
                             <UniformGrid Rows="1" IsItemsHost="True" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Cycle"/>
                         </Border>
@@ -109,7 +109,7 @@
                         <TextBlock Text="{Binding [Page_SettingsPage_Card_ChangeFunctions], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center" FontSize="13"/>
                     </StackPanel>
                 </TabItem.Header>
-                <hc:ScrollViewer FontWeight="Normal" Foreground="{DynamicResource PrimaryTextBrush}"
+                <hc:ScrollViewer Padding="0,0,10,0" FontWeight="Normal" Foreground="{DynamicResource PrimaryTextBrush}"
                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsInertiaEnabled="True">
                     <StackPanel>
                         <controls:MagicCard Padding="16,6" Margin="0,0,0,10">
@@ -181,7 +181,7 @@
                         <TextBlock Text="{Binding [Page_SettingsPage_Card_AutomationSettings], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center" FontSize="13"/>
                     </StackPanel>
                 </TabItem.Header>
-                <hc:ScrollViewer FontWeight="Normal" Foreground="{DynamicResource PrimaryTextBrush}"
+                <hc:ScrollViewer Padding="0,0,10,0" FontWeight="Normal" Foreground="{DynamicResource PrimaryTextBrush}"
                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsInertiaEnabled="True">
                     <StackPanel>
                         <controls:MagicCard Padding="16,6" Margin="0,0,0,10">
@@ -291,7 +291,7 @@
                         <TextBlock Text="{Binding [Page_SettingsPage_Card_SkinSettings], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center" FontSize="13"/>
                     </StackPanel>
                 </TabItem.Header>
-                <hc:ScrollViewer FontWeight="Normal" Foreground="{DynamicResource PrimaryTextBrush}"
+                <hc:ScrollViewer Padding="0,0,10,0" FontWeight="Normal" Foreground="{DynamicResource PrimaryTextBrush}"
                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsInertiaEnabled="True">
                     <StackPanel>
                         <controls:MagicCard Padding="16,6" Margin="0,0,0,10">
@@ -381,7 +381,7 @@
                         <TextBlock Text="{Binding [Page_SettingsPage_Card_DeviceInfo], Source={x:Static langs:LanguageManager.Instance}}" VerticalAlignment="Center" FontSize="13"/>
                     </StackPanel>
                 </TabItem.Header>
-                <hc:ScrollViewer FontWeight="Normal" Foreground="{DynamicResource PrimaryTextBrush}"
+                <hc:ScrollViewer Padding="0,0,10,0" FontWeight="Normal" Foreground="{DynamicResource PrimaryTextBrush}"
                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsInertiaEnabled="True">
                     <StackPanel>
                         <controls:MagicCard Padding="16,14" Margin="0,0,0,10">

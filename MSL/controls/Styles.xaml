@@ -589,7 +589,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type local:MagicScrollViewer}">
-                    <hc:ScrollViewer Margin="10,0,5,0" Padding="0,0,5,0" IsInertiaEnabled="True">
+                    <hc:ScrollViewer Margin="10,0,0,0" Padding="0,0,10,0" IsInertiaEnabled="True">
                         <ItemsPresenter>
                             <ItemsPresenter.Resources>
                                 <Style TargetType="hc:UniformSpacingPanel">

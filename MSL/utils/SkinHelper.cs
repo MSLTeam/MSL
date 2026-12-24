@@ -47,7 +47,7 @@ namespace MSL.utils
                         sideMenuPanel.Background = Brushes.Transparent;
                     if (contentBorder is Border micaContentBorder)
                     {
-                        micaContentBorder.SetResourceReference(Border.BackgroundProperty, "ContentRegionBrush");
+                        micaContentBorder.Background = Brushes.Transparent;
                         micaContentBorder.BorderThickness = new Thickness(1);
                         micaContentBorder.Margin = new Thickness(0, 0, 8, 8);
                     }

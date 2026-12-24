@@ -268,10 +268,10 @@ namespace MSL.pages.serverrunner
                 }
 
                 double allMemory = data.TotalMemoryGB;
-                double usedMemory = allMemory - (data.RamAvailableMB / 1024.0);
-
-                string rawMemInfo = string.Format(LanguageManager.Instance["SR_MemInfoFormat"], $"{allMemory:f2}", $"{usedMemory:f2}", $"{data.RamAvailableMB / 1024f:f2}");
-                memoryInfoLab.Content = rawMemInfo.Replace("\r\n", " · ").Replace("\n", " · ");
+                double availableMemory = data.RamAvailableMB / 1024.0;
+                double usedMemory = allMemory - availableMemory;
+                memoryInfoLab.Text = string.Format(LanguageManager.Instance["SR_MemInfoFormat"],
+                    allMemory, usedMemory, availableMemory);
                 double usedPct = usedMemory / allMemory;
                 memoryInfoBar.Value = usedPct * 100;
                 processMemoryInfoBar.Value = (processMem / allMemory) * 100;

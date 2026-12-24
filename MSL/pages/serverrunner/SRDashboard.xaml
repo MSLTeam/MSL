@@ -242,12 +242,12 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <iconPacks:PackIconMaterial Grid.Column="0" Kind="Memory" Width="12.5" Height="12.5" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                        <Label x:Name="memoryInfoLab"
-                               Grid.Column="1"
-                               Style="{StaticResource FlatInfoLabelStyle}"
-                               Foreground="{DynamicResource SecondaryTextBrush}"
-                               FontSize="11"
-                               Content="{Binding [SR_MemUsage], Source={x:Static langs:LanguageManager.Instance}}"/>
+                        <Viewbox Grid.Column="1" Stretch="Uniform" StretchDirection="DownOnly"
+                                 HorizontalAlignment="Left" VerticalAlignment="Center">
+                            <TextBlock x:Name="memoryInfoLab" TextWrapping="NoWrap" FontSize="11.5"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                       Text="{Binding [SR_MemUsage], Source={x:Static langs:LanguageManager.Instance}}"/>
+                        </Viewbox>
                     </Grid>
                     <Label x:Name="usedMemoryLab"
                            Grid.Row="1"

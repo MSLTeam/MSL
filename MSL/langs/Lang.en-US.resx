@@ -1378,9 +1378,7 @@ It is recommended not to upload these mods to the server.</value>
     <value>Global "Auto Show Occupancy" is disabled. Enable it in settings first.</value>
   </data>
   <data name="SR_MemInfoFormat" xml:space="preserve">
-    <value>Total Memory: {0}G
-Used: {1}G
-Available: {2}G</value>
+    <value>Used {1:F2} / {0:F2} GB · Free {2:F2} GB</value>
   </data>
   <data name="SR_SysMemUsedFormat" xml:space="preserve">
     <value>System Used Memory: {0}</value>

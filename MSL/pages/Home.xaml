@@ -12,13 +12,13 @@
     <Page.Resources>
         <BooleanToVisibilityConverter x:Key="HasServersVisibility"/>
     </Page.Resources>
-    <Grid Margin="10">
+    <Grid Margin="10,10,0,10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <controls:MagicCard Padding="16,12" Margin="0,0,0,10">
+        <controls:MagicCard Padding="16,12" Margin="0,0,10,10">
             <DockPanel LastChildFill="False">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <iconPacks:PackIconMaterial Kind="HomeOutline" Style="{StaticResource PageHeaderIcon}"/>
@@ -42,7 +42,7 @@
             </DockPanel>
         </controls:MagicCard>
 
-        <hc:ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsInertiaEnabled="True">
+        <hc:ScrollViewer Grid.Row="1" Padding="0,0,10,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsInertiaEnabled="True">
             <!-- 末尾的留白随内容滚动，保证最后一条推荐能滚到悬浮按钮上方。 -->
             <StackPanel Margin="0,0,0,100">
                 <controls:MagicCard Padding="16,14">
@@ -75,7 +75,7 @@
         </hc:ScrollViewer>
 
         <Grid Grid.Row="1" Panel.ZIndex="1" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-              Width="250" Height="60" Margin="0,0,12,12">
+              Width="250" Height="60" Margin="0,0,22,12">
             <Grid.Effect>
                 <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.22" Color="#000000"/>
             </Grid.Effect>

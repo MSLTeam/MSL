@@ -1377,9 +1377,7 @@
     <value>全局"自动显示占用"已关闭，请在设置中开启后再使用此功能。</value>
   </data>
   <data name="SR_MemInfoFormat" xml:space="preserve">
-    <value>总内存: {0}G
-已使用: {1}G
-可使用: {2}G</value>
+    <value>已用 {1:F2} / {0:F2} GB · 可用 {2:F2} GB</value>
   </data>
   <data name="SR_SysMemUsedFormat" xml:space="preserve">
     <value>系统已用内存: {0}</value>

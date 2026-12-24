@@ -73,12 +73,12 @@
         </DataTemplate>
     </Page.Resources>
 
-    <Grid Margin="10">
+    <Grid Margin="10,10,0,10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <controls:MagicCard Padding="16,12" Margin="0,0,0,10">
+        <controls:MagicCard Padding="16,12" Margin="0,0,10,10">
             <DockPanel LastChildFill="False">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <iconPacks:PackIconMaterial Kind="InformationOutline" Style="{StaticResource PageHeaderIcon}"/>
@@ -104,7 +104,7 @@
             </DockPanel>
         </controls:MagicCard>
 
-        <hc:ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsInertiaEnabled="True">
+        <hc:ScrollViewer Grid.Row="1" Padding="0,0,10,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsInertiaEnabled="True">
             <StackPanel>
                 <controls:MagicCard Padding="16,14" Margin="0,0,0,10">
                     <DockPanel>
