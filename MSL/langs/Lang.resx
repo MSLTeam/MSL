@@ -1817,6 +1817,45 @@ AI日志分析入口：服务器控制台的更多操作栏，或"更多功能"�
   <data name="SR_CustomBackupPathLabel" xml:space="preserve">
     <value>自定义备份路径：</value>
   </data>
+  <data name="SR_BackupFilter" xml:space="preserve">
+    <value>备份范围</value>
+  </data>
+  <data name="SR_BackupDefault" xml:space="preserve">
+    <value>默认 · 全部世界存档</value>
+  </data>
+  <data name="SR_BackupAllowList" xml:space="preserve">
+    <value>白名单 · 仅备份列出的文件和目录</value>
+  </data>
+  <data name="SR_BackupBlockList" xml:space="preserve">
+    <value>黑名单 · 从世界存档中排除列出的路径</value>
+  </data>
+  <data name="SR_BackupRulesHint" xml:space="preserve">
+    <value>每行填写一个相对服务器目录的路径，例如 world/level.dat 或 world/playerdata/。目录包含所有子目录。请使用实际世界名，不支持通配符。</value>
+  </data>
+  <data name="SR_BackupAddFiles" xml:space="preserve">
+    <value>添加文件</value>
+  </data>
+  <data name="SR_BackupAddFolder" xml:space="preserve">
+    <value>添加目录</value>
+  </data>
+  <data name="SR_BackupOutsideRoot" xml:space="preserve">
+    <value>请选择服务器目录内的文件或子目录。</value>
+  </data>
+  <data name="SR_BackupInvalidMode" xml:space="preserve">
+    <value>请选择有效的备份范围。</value>
+  </data>
+  <data name="SR_BackupInvalidRule" xml:space="preserve">
+    <value>无效的备份路径「{0}」。请填写相对服务器目录的路径，不含 .. 或通配符。</value>
+  </data>
+  <data name="SR_BackupAllowListEmpty" xml:space="preserve">
+    <value>白名单不能为空。请至少添加一个文件或目录。</value>
+  </data>
+  <data name="SR_BackupNoMatches" xml:space="preserve">
+    <value>没有符合条件的文件，未生成备份。请检查备份范围和路径。</value>
+  </data>
+  <data name="SR_BackupBusy" xml:space="preserve">
+    <value>此实例正在备份，请等待本次备份完成。</value>
+  </data>
   <data name="SR_BackupCronTip" xml:space="preserve">
     <value>若需要启用自动备份，请在定时任务添加指令为'.backup'的任务即可！</value>
   </data>

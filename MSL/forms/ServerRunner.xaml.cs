@@ -1,6 +1,5 @@
 ﻿using HandyControl.Controls;
 using HandyControl.Tools;
-using ICSharpCode.SharpZipLib.Zip;
 using MSL.controls.dialogs;
 using MSL.langs;
 using MSL.pages;
@@ -390,20 +389,31 @@ namespace MSL
         #endregion
 
         #region 备份相关
+        private bool _backupInProgress;
+
         private async Task BackupWorldInternal()
         {
-            if (ServerService.CheckServerRunning())
+            if (_backupInProgress)
             {
-                ServerService.SendCommand("save-off");
-                await Task.Delay(1000);
-                ServerService.SendCommand("save-all");
-                ServerService.SendCommand("tellraw @a [{\"text\":\"[\",\"color\":\"yellow\"},{\"text\":\"MSL\",\"color\":\"green\"},{\"text\":\"]\",\"color\":\"yellow\"},{\"text\":\"" + LanguageManager.Instance["SR_TellrawBackupInProgress"] + "\",\"color\":\"aqua\"}]");
-                Growl.Info(LanguageManager.Instance["SR_BackupStarting"]);
-                _consolePage.PrintLog(LanguageManager.Instance["SR_BackupStartingLog"], System.Windows.Media.Colors.Blue);
+                _consolePage.PrintLog(LanguageManager.Instance["SR_BackupBusy"], System.Windows.Media.Colors.OrangeRed);
+                return;
             }
+
+            _backupInProgress = true;
+            bool savingPaused = false;
             try
             {
-                var backupConfig = ServerService.InstanceConfig.BackupConfigs;
+                if (ServerService.CheckServerRunning())
+                {
+                    savingPaused = ServerService.SendCommand("save-off");
+                    await Task.Delay(1000);
+                    ServerService.SendCommand("save-all");
+                    ServerService.SendCommand("tellraw @a [{\"text\":\"[\",\"color\":\"yellow\"},{\"text\":\"MSL\",\"color\":\"green\"},{\"text\":\"]\",\"color\":\"yellow\"},{\"text\":\"" + LanguageManager.Instance["SR_TellrawBackupInProgress"] + "\",\"color\":\"aqua\"}]");
+                    Growl.Info(LanguageManager.Instance["SR_BackupStarting"]);
+                    _consolePage.PrintLog(LanguageManager.Instance["SR_BackupStartingLog"], System.Windows.Media.Colors.Blue);
+                }
+
+                var backupConfig = ServerService.InstanceConfig.BackupConfigs ?? new ServerConfig.BackupConfig();
 
                 if (backupConfig.BackupSaveDelay >= 5 && ServerService.CheckServerRunning())
                 {
@@ -418,28 +428,6 @@ namespace MSL
                 if (string.IsNullOrEmpty(worldPath))
                 {
                     worldPath = "world";
-                }
-
-                string fullWorldPath = Path.Combine(ServerService.ServerBase, worldPath);
-                string fullNetherPath = Path.Combine(ServerService.ServerBase, worldPath + "_nether");
-                string fullEndPath = Path.Combine(ServerService.ServerBase, worldPath + "_the_end");
-
-                var foldersToCompress = new List<string>();
-                if (Directory.Exists(fullWorldPath)) foldersToCompress.Add(fullWorldPath);
-                if (Directory.Exists(fullNetherPath)) foldersToCompress.Add(fullNetherPath);
-                if (Directory.Exists(fullEndPath)) foldersToCompress.Add(fullEndPath);
-
-                if (foldersToCompress.Count == 0)
-                {
-                    Growl.Error(LanguageManager.Instance["SR_NoWorldFolder"]);
-                    _consolePage.PrintLog(LanguageManager.Instance["SR_NoWorldFolder"], System.Windows.Media.Colors.Red);
-                    LogHelper.Write.Error("未找到任何世界存档文件夹（包括主世界、下界、末地），备份失败！");
-                    if (ServerService.CheckServerRunning())
-                    {
-                        ServerService.SendCommand("save-on");
-                        ServerService.SendCommand("tellraw @a [{\"text\":\"[\",\"color\":\"yellow\"},{\"text\":\"MSL\",\"color\":\"green\"},{\"text\":\"]\",\"color\":\"yellow\"},{\"text\":\"" + LanguageManager.Instance["SR_TellrawBackupNoWorld"] + "\",\"color\":\"red\"}]");
-                    }
-                    return;
                 }
 
                 string backupDir = Path.Combine(ServerService.ServerBase, "msl-backups");
@@ -460,19 +448,21 @@ namespace MSL
                         break;
                 }
 
-                string backupPath = Path.Combine(backupDir, $"msl-backup_{DateTime.Now:yyyyMMdd_HHmmss}.zip");
+                string backupPath = Path.GetFullPath(Path.Combine(backupDir, $"msl-backup_{DateTime.Now:yyyyMMdd_HHmmss}.zip"));
 
-                if (!Directory.Exists(backupDir))
-                {
-                    Directory.CreateDirectory(backupDir);
-                }
+                _consolePage.PrintLog(LanguageManager.Instance["SR_BackupCompressing"], System.Windows.Media.Colors.Blue);
+                LogHelper.Write.Info("正在压缩存档文件，请稍等···");
+                string serverBase = ServerService.ServerBase;
+                await Task.Run(() => BackupArchive.Create(serverBase, worldPath, backupPath, backupConfig));
 
+                // 新的 ZIP 已经写入成功，再按保留上限清理旧备份。
                 int maxBackups = backupConfig.BackupMaxLimit >= 0 ? backupConfig.BackupMaxLimit : 20;
 
                 try
                 {
                     var backupFiles = Directory.GetFiles(backupDir, "msl-backup_*.zip")
                                                .Select(path => new FileInfo(path))
+                                               .Where(fi => !string.Equals(fi.FullName, backupPath, StringComparison.OrdinalIgnoreCase))
                                                .OrderBy(fi => fi.Name)
                                                .ToList();
 
@@ -502,17 +492,6 @@ namespace MSL
                     LogHelper.Write.Error("检查并清理旧备份时发生错误：" + ex);
                 }
 
-                _consolePage.PrintLog(LanguageManager.Instance["SR_BackupCompressing"], System.Windows.Media.Colors.Blue);
-                LogHelper.Write.Info("正在压缩存档文件，请稍等···");
-                using (ZipOutputStream zipStream = new ZipOutputStream(File.Create(backupPath)))
-                {
-                    zipStream.SetLevel(5);
-                    foreach (var folderPath in foldersToCompress)
-                    {
-                        await CompressFolder(ServerService.ServerBase, folderPath, zipStream);
-                    }
-                }
-
                 if (ServerService.CheckServerRunning())
                 {
                     try
@@ -535,14 +514,12 @@ namespace MSL
                         tellrawMessage += $"{{\"text\":\"{LanguageManager.Instance["SR_TellrawFileSize"]}\",\"color\":\"gray\"}},";
                         tellrawMessage += $"{{\"text\":\"{formattedSize}\",\"color\":\"white\"}}";
                         tellrawMessage += "]";
-                        ServerService.SendCommand("save-on");
                         ServerService.SendCommand(tellrawMessage);
                     }
                     catch (Exception ex)
                     {
                         _consolePage.PrintLog(string.Format(LanguageManager.Instance["SR_BackupFileInfoFailed"], ex.Message), System.Windows.Media.Colors.OrangeRed);
                         LogHelper.Write.Warn("无法获取备份文件信息：" + ex);
-                        ServerService.SendCommand("save-on");
                         ServerService.SendCommand("tellraw @a [{\"text\":\"[\",\"color\":\"yellow\"},{\"text\":\"MSL\",\"color\":\"green\"},{\"text\":\"]\",\"color\":\"yellow\"},{\"text\":\"" + LanguageManager.Instance["SR_TellrawBackupDone"] + "\",\"color\":\"aqua\"}]");
                     }
                 }
@@ -558,45 +535,14 @@ namespace MSL
                 LogHelper.Write.Error("备份失败！" + ex);
                 if (ServerService.CheckServerRunning())
                 {
-                    ServerService.SendCommand("save-on");
                     ServerService.SendCommand("tellraw @a [{\"text\":\"[\",\"color\":\"yellow\"},{\"text\":\"MSL\",\"color\":\"green\"},{\"text\":\"]\",\"color\":\"yellow\"},{\"text\":\"" + LanguageManager.Instance["SR_TellrawBackupError"] + "\",\"color\":\"red\"}]");
                 }
-                return;
             }
-        }
-
-        private async Task CompressFolder(string rootPath, string currentPath, ZipOutputStream zipStream)
-        {
-            string[] files = Directory.GetFiles(currentPath);
-            foreach (string file in files)
+            finally
             {
-                if (Path.GetFileName(file).Equals("session.lock", StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                string entryName = file.Substring(rootPath.Length + 1);
-                ZipEntry entry = new ZipEntry(entryName);
-                entry.DateTime = DateTime.Now;
-                zipStream.PutNextEntry(entry);
-
-                try
-                {
-                    using (FileStream fs = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-                    {
-                        await fs.CopyToAsync(zipStream);
-                    }
-                }
-                catch (IOException ex)
-                {
-                    throw new IOException(string.Format(LanguageManager.Instance["SR_ExclusiveLockError"], entryName, ex.Message), ex);
-                }
-            }
-
-            string[] folders = Directory.GetDirectories(currentPath);
-            foreach (string folder in folders)
-            {
-                await CompressFolder(rootPath, folder, zipStream);
+                _backupInProgress = false;
+                if (savingPaused)
+                    ServerService.SendCommand("save-on");
             }
         }
         #endregion

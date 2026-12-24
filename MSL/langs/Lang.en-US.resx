@@ -1813,6 +1813,45 @@ Click OK to try another mode.</value>
   <data name="SR_CustomBackupPathLabel" xml:space="preserve">
     <value>Custom Backup Path:</value>
   </data>
+  <data name="SR_BackupFilter" xml:space="preserve">
+    <value>Backup scope</value>
+  </data>
+  <data name="SR_BackupDefault" xml:space="preserve">
+    <value>Default · All world saves</value>
+  </data>
+  <data name="SR_BackupAllowList" xml:space="preserve">
+    <value>Allowlist · Only listed files and folders</value>
+  </data>
+  <data name="SR_BackupBlockList" xml:space="preserve">
+    <value>Blocklist · Exclude listed paths from world saves</value>
+  </data>
+  <data name="SR_BackupRulesHint" xml:space="preserve">
+    <value>Enter one path per line relative to the server folder, e.g. world/level.dat or world/playerdata/. Folders include all subfolders. Use your actual world name. Wildcards are not supported.</value>
+  </data>
+  <data name="SR_BackupAddFiles" xml:space="preserve">
+    <value>Add files</value>
+  </data>
+  <data name="SR_BackupAddFolder" xml:space="preserve">
+    <value>Add folder</value>
+  </data>
+  <data name="SR_BackupOutsideRoot" xml:space="preserve">
+    <value>Select a file or subfolder inside the server folder.</value>
+  </data>
+  <data name="SR_BackupInvalidMode" xml:space="preserve">
+    <value>Choose a valid backup scope.</value>
+  </data>
+  <data name="SR_BackupInvalidRule" xml:space="preserve">
+    <value>Invalid backup path “{0}”. Use a server-relative path without .. or wildcards.</value>
+  </data>
+  <data name="SR_BackupAllowListEmpty" xml:space="preserve">
+    <value>Add at least one file or folder to the allowlist.</value>
+  </data>
+  <data name="SR_BackupNoMatches" xml:space="preserve">
+    <value>No files matched. No backup was created. Check the backup scope and paths.</value>
+  </data>
+  <data name="SR_BackupBusy" xml:space="preserve">
+    <value>A backup is already in progress for this instance.</value>
+  </data>
   <data name="SR_BackupCronTip" xml:space="preserve">
     <value>To enable auto backup, add a scheduled task with command '.backup'!</value>
   </data>

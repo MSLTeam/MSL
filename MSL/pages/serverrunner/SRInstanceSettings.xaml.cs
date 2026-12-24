@@ -148,6 +148,8 @@ namespace MSL.pages.serverrunner
                     TextBackupMaxLimitCount.Text = backupConfig.BackupMaxLimit.ToString();
                     TextBackupPath.Text = backupConfig.BackupCustomPath;
                     TextBackupDelay.Text = backupConfig.BackupSaveDelay.ToString();
+                    BackupFilter.SelectedIndex = (int)backupConfig.FilterMode;
+                    BackupRules.Text = string.Join(Environment.NewLine, backupConfig.FilterPaths ?? new List<string>());
                 }
             }
             catch
@@ -261,6 +263,17 @@ namespace MSL.pages.serverrunner
                 }
             }
             catch { }
+            var filterMode = (ServerConfig.BackupFilterMode)BackupFilter.SelectedIndex;
+            List<string> filterPaths;
+            try
+            {
+                filterPaths = BackupArchive.NormalizePaths(filterMode, BackupRules.Text.Split('\n'));
+            }
+            catch (ArgumentException ex)
+            {
+                MagicShow.ShowMsgDialog(_parent, ex.Message, LanguageManager.Instance["SR_BackupParamsError"]);
+                return;
+            }
             try
             {
                 doneBtn1.IsEnabled = false;
@@ -469,7 +482,10 @@ namespace MSL.pages.serverrunner
                     BackupMode = ComboBackupPath.SelectedIndex,
                     BackupMaxLimit = int.Parse(TextBackupMaxLimitCount.Text),
                     BackupCustomPath = TextBackupPath.Text,
-                    BackupSaveDelay = int.Parse(TextBackupDelay.Text)
+                    BackupSaveDelay = int.Parse(TextBackupDelay.Text),
+                    FilterMode = filterMode,
+                    FilterPaths = filterPaths,
+                    AdditionalData = _serverService.InstanceConfig.BackupConfigs?.AdditionalData ?? new Dictionary<string, JToken>()
                 };
 
                 ServerConfig.Current.Save();
@@ -746,6 +762,39 @@ namespace MSL.pages.serverrunner
         #endregion
 
         #region 备份设置
+
+        private void AddBackupFiles_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new OpenFileDialog { InitialDirectory = _serverService.ServerBase, Multiselect = true };
+            if (dialog.ShowDialog(_parent) == true)
+                AppendBackupRules(dialog.FileNames);
+        }
+
+        private void AddBackupFolder_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new VistaFolderBrowserDialog { SelectedPath = _serverService.ServerBase };
+            if (dialog.ShowDialog(_parent) == true)
+                AppendBackupRules(new[] { dialog.SelectedPath });
+        }
+
+        private void AppendBackupRules(IEnumerable<string> paths)
+        {
+            string root = Path.GetFullPath(_serverService.ServerBase).TrimEnd('\\', '/') + "\\";
+            var rules = BackupRules.Text.Split('\n').Select(s => s.Trim().Replace('\\', '/'))
+                .Where(s => s.Length > 0).ToList();
+            foreach (string path in paths)
+            {
+                string fullPath = Path.GetFullPath(path);
+                if (!fullPath.StartsWith(root, StringComparison.OrdinalIgnoreCase) || fullPath.Length == root.Length)
+                {
+                    Growl.Error(LanguageManager.Instance["SR_BackupOutsideRoot"]);
+                    return;
+                }
+                rules.Add(fullPath.Substring(root.Length).Replace('\\', '/'));
+            }
+            BackupRules.Text = string.Join(Environment.NewLine, rules.Distinct(StringComparer.OrdinalIgnoreCase));
+            BackupRules.ScrollToEnd();
+        }
 
         private void ComboBackupPath_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {

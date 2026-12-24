@@ -235,6 +235,35 @@
                                             </Grid>
                                             <Grid Margin="0,10,0,0">
                                                 <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="BackupPathLabel" MinWidth="135"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Label Content="{Binding [SR_BackupFilter], Source={x:Static langs:LanguageManager.Instance}}" Style="{StaticResource MagicLabel14}" Padding="0" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                                <ComboBox Grid.Column="1" x:Name="BackupFilter" SelectedIndex="0" HorizontalAlignment="Left" MinWidth="200">
+                                                    <ComboBoxItem Content="{Binding [SR_BackupDefault], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                                    <ComboBoxItem Content="{Binding [SR_BackupAllowList], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                                    <ComboBoxItem Content="{Binding [SR_BackupBlockList], Source={x:Static langs:LanguageManager.Instance}}"/>
+                                                </ComboBox>
+                                            </Grid>
+                                            <StackPanel Margin="0,8,0,0">
+                                                <StackPanel.Style>
+                                                    <Style TargetType="StackPanel">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding SelectedIndex, ElementName=BackupFilter}" Value="0">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </StackPanel.Style>
+                                                <TextBlock Text="{Binding [SR_BackupRulesHint], Source={x:Static langs:LanguageManager.Instance}}" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}" FontSize="12.5"/>
+                                                <TextBox x:Name="BackupRules" Margin="0,6" MinLines="3" MaxLines="8" AcceptsReturn="True" VerticalContentAlignment="Top" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
+                                                <WrapPanel>
+                                                    <Button Content="{Binding [SR_BackupAddFiles], Source={x:Static langs:LanguageManager.Instance}}" Click="AddBackupFiles_Click" Padding="12,4" Margin="0,0,8,0"/>
+                                                    <Button Content="{Binding [SR_BackupAddFolder], Source={x:Static langs:LanguageManager.Instance}}" Click="AddBackupFolder_Click" Padding="12,4"/>
+                                                </WrapPanel>
+                                            </StackPanel>
+                                            <Grid Margin="0,10,0,0">
+                                                <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="*"/>
                                                 </Grid.ColumnDefinitions>

@@ -14,12 +14,21 @@ namespace MSL.utils.Config
         public static ServerConfig Current => _current ??= Load();
 
         #region 数据模型
+        public enum BackupFilterMode
+        {
+            Disabled = 0,
+            AllowList = 1,
+            BlockList = 2
+        }
+
         public class BackupConfig
         {
             public int BackupMode { get; set; } = 0;
             public int BackupMaxLimit { get; set; } = 20;
             public string BackupCustomPath { get; set; } = string.Empty;
             public int BackupSaveDelay { get; set; } = 10;
+            public BackupFilterMode FilterMode { get; set; } = BackupFilterMode.Disabled;
+            public List<string> FilterPaths { get; set; } = new();
 
             [JsonExtensionData]
             public IDictionary<string, JToken> AdditionalData { get; set; } = new Dictionary<string, JToken>();
