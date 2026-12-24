@@ -16,6 +16,7 @@ namespace MSL.controls.dialogs
         private readonly DownloadManager _downloadManager;
         private readonly ObservableCollection<DownloadItemViewModel> _downloadItems;
         private readonly DispatcherTimer _uiUpdateTimer;
+        private bool _disposed;
         public bool AutoRemoveCompletedItems { get; set; } = false;
 
         // 记录当前"独占显示"的组ID，null表示不限制
@@ -39,17 +40,21 @@ namespace MSL.controls.dialogs
             _uiUpdateTimer.Tick += UiUpdateTimer_Tick;
         }
 
-        public void Dispose()
+        public void Dispose() => Dispatcher.Invoke(() =>
         {
-            ClearAllItems();
+            if (_disposed) return;
+            _disposed = true;
+            ClearAllItemsCore();
             _downloadManager.DownloadItemCompleted -= DownloadManager_DownloadItemCompleted;
             _downloadManager.DownloadGroupCompleted -= DownloadManager_DownloadGroupCompleted;
             _uiUpdateTimer.Stop();
             _uiUpdateTimer.Tick -= UiUpdateTimer_Tick;
-        }
+        });
 
         public void AddDownloadGroup(string groupId, bool updateExisting = false, bool autoRemove = false, bool onlyShowMe = false)
+            => Dispatcher.Invoke(() =>
         {
+            if (_disposed) return;
             var items = _downloadManager.GetGroupItems(groupId);
 
             // 如果开启 onlyShowMe，先将所有非本组的项隐藏
@@ -70,7 +75,7 @@ namespace MSL.controls.dialogs
                 if (existingItem != null)
                 {
                     if (updateExisting)
-                        UpdateDownloadItemUI(item);
+                        existingItem.UpdateFromModel(item);
 
                     // 确保本组项可见
                     if (onlyShowMe)
@@ -92,13 +97,16 @@ namespace MSL.controls.dialogs
                 _uiUpdateTimer.Start();
 
             UpdateSummaryInfo();
-        }
+        });
 
         /// <summary>
         /// 恢复所有项的可见性，取消独占显示模式
         /// </summary>
-        public void ShowAllItems()
+        public void ShowAllItems() => Dispatcher.Invoke(ShowAllItemsCore);
+
+        private void ShowAllItemsCore()
         {
+            if (_disposed) return;
             _exclusiveGroupId = null;
             foreach (var vm in _downloadItems)
                 vm.IsVisible = true;
@@ -106,23 +114,25 @@ namespace MSL.controls.dialogs
             UpdateSummaryInfo();
         }
 
-        public void RemoveDownloadItem(string itemId)
+        public void RemoveDownloadItem(string itemId) => Dispatcher.Invoke(() =>
         {
+            if (_disposed) return;
             var item = _downloadItems.FirstOrDefault(i => i.ItemId == itemId);
             if (item != null)
-            {
-                Dispatcher.Invoke(() =>
-                {
-                    _downloadItems.Remove(item);
-                });
-            }
+                _downloadItems.Remove(item);
             UpdateSummaryInfo();
-        }
+        });
 
-        public void ClearAllItems()
+        public void ClearAllItems() => Dispatcher.Invoke(() =>
+        {
+            if (!_disposed)
+                ClearAllItemsCore();
+        });
+
+        private void ClearAllItemsCore()
         {
             _exclusiveGroupId = null;
-            Dispatcher.Invoke(_downloadItems.Clear);
+            _downloadItems.Clear();
             UpdateSummaryInfo();
         }
 
@@ -130,29 +140,38 @@ namespace MSL.controls.dialogs
 
         private async void DownloadManager_DownloadItemCompleted(string groupId, string itemId, Exception error = null)
         {
-            UpdateDownloadItemUI(_downloadManager.GetDownloadItem(itemId));
-
-            var item = _downloadItems.FirstOrDefault(i => i.ItemId == itemId);
-            if (item != null &&
-                (item.Status == DownloadStatus.Completed || item.Status == DownloadStatus.Cancelled || item.Status == DownloadStatus.Failed) &&
-                (AutoRemoveCompletedItems || item.AutoRemove))
+            // 工作线程触发完成事件，查找、更新和移除判断要在同一次 UI 调度中完成。
+            var pendingRemoval = Dispatcher.Invoke(() =>
             {
-                await Task.Delay(1000);
-                RemoveDownloadItem(itemId);
-            }
+                if (_disposed) return null;
+                var item = UpdateDownloadItemUI(_downloadManager.GetDownloadItem(itemId));
+                return item != null && IsTerminal(item.Status) && (AutoRemoveCompletedItems || item.AutoRemove)
+                    ? item : null;
+            });
+
+            if (pendingRemoval == null) return;
+            await Task.Delay(1000).ConfigureAwait(false);
+
+            // 延迟期间可能已重试或重新添加同 ID 的项，只移除原来的视图模型。
+            _ = Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (_disposed) return;
+                var current = _downloadManager.GetDownloadItem(itemId);
+                if (current != null && !IsTerminal(current.Status)) return;
+                if (_downloadItems.Remove(pendingRemoval))
+                    UpdateSummaryInfo();
+            }));
         }
 
         private void DownloadManager_DownloadGroupCompleted(string groupId, bool allSuccess)
+            => Dispatcher.Invoke(() =>
         {
-            if (_downloadItems.Count == 0)
-                _uiUpdateTimer.Stop();
-
-            // 若完成的组正是当前独占组，自动恢复显示所有项
+            if (_disposed) return;
             if (_exclusiveGroupId == groupId)
-                ShowAllItems();
-
-            UpdateSummaryInfo();
-        }
+                ShowAllItemsCore();
+            else
+                UpdateSummaryInfo();
+        });
 
         private void UiUpdateTimer_Tick(object sender, EventArgs e)
         {
@@ -198,7 +217,7 @@ namespace MSL.controls.dialogs
                         _downloadManager.CancelDownloadItem(itemId);
                         UpdateDownloadItemUI(item);
                     }
-                    else if (item.Status == DownloadStatus.Cancelled || item.Status == DownloadStatus.Completed || item.Status == DownloadStatus.Failed)
+                    else if (IsTerminal(item.Status))
                     {
                         RemoveDownloadItem(itemId);
                     }
@@ -246,12 +265,7 @@ namespace MSL.controls.dialogs
             {
                 var item = _downloadItems.FirstOrDefault(i => i.ItemId == itemId);
                 if (item != null)
-                {
-                    Dispatcher.Invoke(() =>
-                    {
-                        _downloadItems.Remove(item);
-                    });
-                }
+                    _downloadItems.Remove(item);
             }
             UpdateSummaryInfo();
         }
@@ -260,31 +274,38 @@ namespace MSL.controls.dialogs
 
         #region 辅助方法
 
-        private void UpdateDownloadItemUI(DownloadItem item)
-        {
-            if (item == null) return;
+        internal static bool IsTerminal(DownloadStatus status) =>
+            status == DownloadStatus.Completed || status == DownloadStatus.Cancelled || status == DownloadStatus.Failed;
 
-            Dispatcher.Invoke(() =>
+        private DownloadItemViewModel UpdateDownloadItemUI(DownloadItem item)
+        {
+            Dispatcher.VerifyAccess();
+            if (item == null) return null;
+
+            var viewModel = _downloadItems.FirstOrDefault(vm => vm.ItemId == item.ItemId);
+            if (viewModel == null)
             {
-                var viewModel = _downloadItems.FirstOrDefault(vm => vm.ItemId == item.ItemId);
-                if (viewModel != null)
-                    viewModel.UpdateFromModel(item);
-                else
-                    _downloadItems.Add(new DownloadItemViewModel(item));
-            });
+                viewModel = new DownloadItemViewModel(item);
+                _downloadItems.Add(viewModel);
+            }
+            else
+                viewModel.UpdateFromModel(item);
+
+            return viewModel;
         }
 
         private void UpdateSummaryInfo()
         {
-            Dispatcher.Invoke(() =>
-            {
-                // 只统计当前可见项中的活跃下载
-                int activeDownloads = _downloadItems.Count(item =>
-                    item.IsVisible &&
-                    (item.Status == DownloadStatus.InProgress || item.Status == DownloadStatus.Pending));
+            Dispatcher.VerifyAccess();
+            if (_downloadItems.Count == 0)
+                _uiUpdateTimer.Stop();
 
-                ActiveDownloadsTextBlock.Text = activeDownloads.ToString();
-            });
+            // 只统计当前可见项中的活跃下载
+            int activeDownloads = _downloadItems.Count(item =>
+                item.IsVisible &&
+                (item.Status == DownloadStatus.InProgress || item.Status == DownloadStatus.Pending));
+
+            ActiveDownloadsTextBlock.Text = activeDownloads.ToString();
         }
 
         #endregion
