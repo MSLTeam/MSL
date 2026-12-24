@@ -1,5 +1,6 @@
 ﻿using HandyControl.Controls;
 using HandyControl.Tools;
+using MSL.controls;
 using MSL.controls.dialogs;
 using MSL.langs;
 using MSL.pages;
@@ -20,7 +21,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 
 namespace MSL
 {
@@ -34,13 +34,19 @@ namespace MSL
         public static event App.DeleControl ServerStateChange;
         
         public void NotifyServerStateChange() => ServerStateChange?.Invoke();
-        public void NotifySaveConfig() => SaveConfigEvent?.Invoke();
+        public void NotifySaveConfig()
+        {
+            RefreshServerIcon();
+            SaveConfigEvent?.Invoke();
+        }
         #endregion
 
         #region 字段&属性
         public readonly int RserverID;
         private readonly short FirstStartTab;
         public MCServerService ServerService { get; private set; }
+        private readonly ImageSource _defaultIcon;
+        internal string ServerIconPath => Path.Combine(ServerService.ServerBase, "server-icon.png");
 
         // 子页面
         private readonly List<UserControl> _pages;
@@ -57,6 +63,7 @@ namespace MSL
         public ServerRunner(int serverID, short controlTab = 0)
         {
             InitializeComponent();
+            _defaultIcon = Icon;
 
             RserverID = serverID;
             FirstStartTab = controlTab;
@@ -136,17 +143,15 @@ namespace MSL
             _moreFunctionsPage.LoadConfig(config);
 
             this.Title = ServerService.ServerName;
-
-            if (File.Exists(ServerService.ServerBase + "\\server-icon.png"))
-            {
-                try
-                {
-                    Icon = new BitmapImage(new Uri(ServerService.ServerBase + "\\server-icon.png"));
-                }
-                catch { }
-            }
+            RefreshServerIcon();
 
             return true;
+        }
+
+        private void RefreshServerIcon()
+        {
+            var path = ServerIconPath;
+            Icon = File.Exists(path) ? ImagePathConverter.LoadImage(path) ?? _defaultIcon : _defaultIcon;
         }
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)

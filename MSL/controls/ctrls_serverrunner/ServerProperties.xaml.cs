@@ -422,20 +422,22 @@ namespace MSL.controls.ctrls_serverrunner
                     MagicShow.ShowMsgDialog(FatherControl, "服务器运行时无法更换图标！", "错误");
                     return;
                 }
-                if (File.Exists(Rserverbase + "\\server-icon.png"))
+                var iconPath = FatherControl.ServerIconPath;
+                if (File.Exists(iconPath))
                 {
                     bool dialogret = await MagicShow.ShowMsgDialogAsync(FatherControl, "检测到服务器已设置有图标，是否删除该图标？", "警告", true, "取消");
                     if (dialogret)
                     {
                         try
                         {
-                            File.Delete(Rserverbase + "\\server-icon.png");
+                            File.Delete(iconPath);
                         }
                         catch (Exception ex)
                         {
                             MagicShow.ShowMsgDialog(FatherControl, "图标删除失败！请检查服务器是否关闭！\n错误代码：" + ex.Message, "错误");
                             return;
                         }
+                        FatherControl.NotifySaveConfig();
                         bool _dialogret = await MagicShow.ShowMsgDialogAsync(FatherControl, "原图标已删除，是否继续操作？", "提示", true, "取消");
                         if (!_dialogret)
                         {
@@ -461,13 +463,15 @@ namespace MSL.controls.ctrls_serverrunner
                 {
                     try
                     {
-                        File.Copy(openfile.FileName, Rserverbase + "\\server-icon.png", true);
-                        MagicShow.ShowMsgDialog(FatherControl, "图标更换完成！", "信息");
+                        File.Copy(openfile.FileName, iconPath, true);
                     }
                     catch (Exception ex)
                     {
                         MagicShow.ShowMsgDialog(FatherControl, "图标更换失败！请检查服务器是否关闭！\n错误代码：" + ex.Message, "错误");
+                        return;
                     }
+                    FatherControl.NotifySaveConfig();
+                    MagicShow.ShowMsgDialog(FatherControl, "图标更换完成！", "信息");
                 }
             }
             catch
